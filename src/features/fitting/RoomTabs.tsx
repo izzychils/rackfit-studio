@@ -1,4 +1,4 @@
-import { Segments } from '@/components/controls';
+import { Segments } from '@/components/ui';
 import type { Product } from '@/domain/catalog/schema';
 import { useStudio, type Room } from '@/features/studio/store';
 

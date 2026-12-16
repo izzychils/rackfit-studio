@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { create } from 'zustand';
-import type { Insets } from '@/features/three/framing';
+import type { Insets } from '@/three/scene/framing';
 
 type Edge = keyof Insets;
 
@@ -26,7 +26,9 @@ export function useReportInset<T extends HTMLElement>(id: string, edgeFor: () =>
     const measure = () => {
       const side = edge.current();
       const rect = element.getBoundingClientRect();
-      const px = side === 'top' || side === 'bottom' ? rect.height : rect.width;
+      const size = side === 'top' || side === 'bottom' ? rect.height : rect.width;
+      const margin = parseFloat(getComputedStyle(element)[side]);
+      const px = size + (Number.isFinite(margin) ? Math.max(0, margin) : 0);
       useInsetStore.setState((s) => ({ sizes: { ...s.sizes, [id]: { edge: side, px } } }));
     };
     const observer = new ResizeObserver(measure);

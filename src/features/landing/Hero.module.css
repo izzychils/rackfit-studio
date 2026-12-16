@@ -1,0 +1,81 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  max-width: calc(var(--page) + var(--gutter) * 2);
+  min-height: calc(100svh - var(--header));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(20px, 2.2vw, 34px);
+  padding: 40px 0;
+}
+
+.title {
+  font-size: var(--title-xl);
+}
+
+.lead {
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: var(--text-l);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.show {
+  position: relative;
+  display: grid;
+  height: min(88svh, 900px);
+  min-height: 560px;
+}
+
+/* A tall arch, like the niche a shop puts its best mannequin in. */
+.show::before {
+  content: '';
+  position: absolute;
+  inset: 7% 6% 4%;
+  border: var(--border-width) solid rgb(24 20 31 / 0.1);
+  border-radius: 999px 999px var(--radius-l) var(--radius-l);
+  background: var(--tone);
+  transition: background-color 700ms;
+}
+
+.stage {
+  position: absolute;
+  inset: 0 0 13%;
+  min-height: 0;
+}
+
+.picker {
+  position: absolute;
+  bottom: 6.5%;
+  left: 50%;
+  width: min(92%, 400px);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 899px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .text {
+    padding: 44px 0 20px;
+  }
+
+  .show {
+    height: 78svh;
+  }
+}

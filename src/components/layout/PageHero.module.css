@@ -1,0 +1,19 @@
+.hero {
+  display: grid;
+  gap: clamp(16px, 1.8vw, 26px);
+  width: 100%;
+  max-width: calc(var(--page) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: clamp(44px, 6.5vw, 100px) var(--gutter) 0;
+}
+
+.title {
+  max-width: 15ch;
+  font-size: var(--title-l);
+}
+
+.lead {
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: var(--text-l);
+}

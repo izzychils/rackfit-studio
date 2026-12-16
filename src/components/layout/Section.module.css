@@ -1,0 +1,10 @@
+.section {
+  width: 100%;
+  max-width: calc(var(--page) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: clamp(64px, 9vw, 136px) var(--gutter) 0;
+}
+
+.close {
+  padding-top: clamp(28px, 3.6vw, 52px);
+}

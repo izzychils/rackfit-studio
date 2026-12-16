@@ -2,6 +2,7 @@
   position: relative;
   height: 100dvh;
   overflow: hidden;
+  background: linear-gradient(176deg, var(--wall-top) 0%, var(--wall-mid) 52%, var(--wall-low) 100%);
 }
 
 /* The 2D route is an ordinary page and scrolls like one. */
@@ -22,14 +23,6 @@
 
 .canvas:active {
   cursor: grabbing;
-}
-
-.main {
-  outline: none;
-}
-
-.main:focus-visible {
-  box-shadow: none;
 }
 
 .skip {

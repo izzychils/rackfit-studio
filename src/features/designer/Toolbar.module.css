@@ -1,0 +1,78 @@
+.toolbar,
+.edit {
+  display: grid;
+  gap: 16px;
+}
+
+.edit {
+  padding-top: 18px;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gap {
+  flex: 1;
+}
+
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.stamps button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  transition:
+    border-color var(--quick),
+    background-color var(--quick);
+}
+
+.stamps button:hover,
+.stamps button:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.stamps svg {
+  width: 52%;
+  fill: var(--accent);
+}
+
+.inks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ink {
+  width: 38px;
+  height: 38px;
+  border: var(--border-width) solid rgb(24 20 31 / 0.25);
+  border-radius: 50%;
+  transition: transform 200ms var(--ease);
+}
+
+.ink:hover {
+  transform: scale(1.1);
+}
+
+.ink[aria-pressed='true'],
+.ink:focus-visible {
+  border: 4px solid var(--border-strong);
+}
+
+.tip {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

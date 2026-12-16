@@ -1,0 +1,30 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(40px, 8vw, 96px) 24px;
+  border: var(--border-width) dashed var(--border-strong);
+  border-radius: var(--radius-l);
+  text-align: center;
+}
+
+.empty h2 {
+  font-size: var(--title-s);
+  font-weight: 600;
+}
+
+.empty p {
+  max-width: 46ch;
+  margin-bottom: 8px;
+  color: var(--ink-2);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+}

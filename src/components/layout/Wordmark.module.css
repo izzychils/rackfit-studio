@@ -1,0 +1,25 @@
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 21px;
+  font-stretch: 84%;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.mark svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 50% 4px;
+  transition: transform 700ms cubic-bezier(0.3, 2.4, 0.4, 0.7);
+}
+
+.mark:hover svg {
+  transform: rotate(9deg);
+}

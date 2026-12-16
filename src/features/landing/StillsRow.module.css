@@ -1,0 +1,25 @@
+.band {
+  margin-top: clamp(28px, 4vw, 60px);
+  padding: 26px 0;
+  border-block: var(--border-width) solid var(--border);
+  background: var(--card);
+}
+
+.piece {
+  display: grid;
+  place-items: center;
+  width: clamp(124px, 13vw, 200px);
+  margin-right: clamp(20px, 2.6vw, 46px);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-m);
+  transition: transform 420ms var(--ease);
+}
+
+.piece:hover {
+  transform: translateY(-8px) rotate(-2deg);
+}
+
+.piece img {
+  width: 100%;
+  height: auto;
+}

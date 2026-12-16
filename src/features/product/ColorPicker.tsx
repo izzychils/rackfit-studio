@@ -1,9 +1,14 @@
-import type { Selection } from '@/domain/catalog/catalog';
-import { useStudio } from '@/features/studio/store';
+import type { Product } from '@/domain/catalog/schema';
 import styles from './ColorPicker.module.css';
 
-export function ColorPicker({ selection: { product, colorway } }: { selection: Selection }) {
-  const selectColor = useStudio((s) => s.selectColor);
+interface ColorPickerProps {
+  product: Product;
+  value: string;
+  onChange: (colorId: string) => void;
+}
+
+export function ColorPicker({ product, value, onChange }: ColorPickerProps) {
+  const current = product.colorways.find((c) => c.id === value);
   return (
     <fieldset className={styles.picker}>
       <legend className="sr-only">Colour</legend>
@@ -14,16 +19,16 @@ export function ColorPicker({ selection: { product, colorway } }: { selection: S
               type="radio"
               name="colour"
               value={c.id}
-              checked={c.id === colorway.id}
+              checked={c.id === value}
               disabled={!c.available}
-              onChange={() => selectColor(c.id)}
+              onChange={() => onChange(c.id)}
             />
             <span className={styles.dot} style={{ background: c.hex }} />
             <span className="sr-only">{c.label}</span>
           </label>
         ))}
         <p className={styles.label} aria-hidden>
-          {colorway.label}
+          {current?.label}
         </p>
       </div>
     </fieldset>

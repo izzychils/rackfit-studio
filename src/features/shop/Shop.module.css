@@ -1,0 +1,32 @@
+.shop {
+  display: grid;
+  gap: 22px;
+}
+
+.controls {
+  display: grid;
+  gap: 18px;
+}
+
+.search {
+  max-width: 620px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.count {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

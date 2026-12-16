@@ -1,0 +1,63 @@
+.teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  border: var(--border-width) solid #d5caf7;
+  border-radius: calc(var(--radius-l) * 1.4);
+  overflow: hidden;
+  background: var(--accent-wash);
+}
+
+.text {
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+  padding: clamp(28px, 5vw, 80px);
+}
+
+.text h2 {
+  font-size: clamp(40px, 5vw, 78px);
+}
+
+.text p {
+  max-width: 42ch;
+  color: var(--ink-2);
+  font-size: var(--text-l);
+}
+
+.shirt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.shirt img {
+  width: min(100%, 520px);
+  height: auto;
+  filter: drop-shadow(0 26px 34px rgb(60 40 120 / 0.2));
+}
+
+.shirt svg {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 21%;
+  fill: var(--accent);
+  mix-blend-mode: multiply;
+  transform: translate(-50%, -50%);
+  animation: spin 24s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .teaser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,26 @@
+.page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  min-height: 74vh;
+  padding: 60px var(--gutter);
+  text-align: center;
+}
+
+.page h1 {
+  font-size: var(--title-l);
+}
+
+.page p {
+  max-width: 44ch;
+  color: var(--ink-2);
+  font-size: var(--text-l);
+}
+
+.page div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}

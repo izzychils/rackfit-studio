@@ -1,4 +1,4 @@
-import { RoundButton } from '@/components/controls';
+import { IconButton } from '@/components/ui';
 import { formatPrice } from '@/domain/catalog/price';
 import { useReportInset } from '@/features/studio/insets';
 import { isShelved, piecesIn } from '@/features/studio/pieces';
@@ -65,11 +65,11 @@ export function BrowseCaption() {
 
       {!shelved && (
         <div className={styles.steps}>
-          <RoundButton icon="back" label="Previous piece" disabled={position === 0} onClick={() => moveTo(position - 1)} />
+          <IconButton icon="back" label="Previous piece" disabled={position === 0} onClick={() => moveTo(position - 1)} />
           <p className={`${styles.count} numeric`}>
             {position + 1} of {pieces.length}
           </p>
-          <RoundButton
+          <IconButton
             icon="next"
             label="Next piece"
             disabled={position === pieces.length - 1}

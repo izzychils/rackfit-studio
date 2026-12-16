@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Button } from '@/components/controls';
+import { Button } from '@/components/ui';
 import { toVariantId, type Selection } from '@/domain/catalog/catalog';
 import type { PhotoStatus } from '@/domain/try-on/contract';
 import { RoomTabs } from '@/features/fitting/RoomTabs';
@@ -32,7 +32,7 @@ export function PhotoRoom({ selection }: { selection: Selection }) {
           <h1>{product.name}</h1>
           <p>{colorway.label}</p>
         </div>
-        <ColorPicker selection={selection} />
+        <ColorPicker product={selection.product} value={selection.colorway.id} onChange={useStudio.getState().selectColor} />
       </div>
 
       {status?.mode === 'off' ? (

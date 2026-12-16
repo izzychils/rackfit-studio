@@ -22,10 +22,10 @@
 .title h1 {
   font-family: var(--font-display);
   font-size: 27px;
-  font-stretch: 87.5%;
-  font-weight: 450;
+  font-stretch: 78%;
+  font-weight: 640;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .title p {
@@ -147,7 +147,8 @@
 .message h2 {
   font-family: var(--font-display);
   font-size: 25px;
-  font-stretch: 87.5%;
+  font-stretch: 78%;
+  font-weight: 640;
   line-height: 1.1;
 }
 
@@ -156,7 +157,7 @@
   justify-items: start;
   gap: 6px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: var(--border-width) solid var(--border);
   color: var(--ink-2);
   font-size: 14px;
 }

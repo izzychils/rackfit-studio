@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Segments, Slider } from '@/components/controls';
+import { Segments, Slider } from '@/components/ui';
 import { MORPHS, PRESET_IDS, PRESETS, SKIN_TONES, type AvatarProfile, type Morph } from '@/domain/avatar/profile';
 import { FIT_POINT_INFO } from '@/domain/measurements';
 import { useStudio, volumeOf } from '@/features/studio/store';

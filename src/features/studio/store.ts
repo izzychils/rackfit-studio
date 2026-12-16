@@ -10,7 +10,7 @@ import {
   type PresetId,
   type SkinToneId,
 } from '@/domain/avatar/profile';
-import { toVariantId, type Selection, type SelectionIds } from '@/domain/catalog/catalog';
+import type { Selection, SelectionIds } from '@/domain/catalog/catalog';
 import type { Category } from '@/domain/catalog/schema';
 import { pieceIndex, piecesIn } from './pieces';
 
@@ -22,10 +22,6 @@ import { pieceIndex, piecesIn } from './pieces';
 export type Stage = 'browse' | 'detail' | 'fitting';
 export type Room = 'avatar' | 'photo';
 export type Display = '3d' | 'list';
-
-export interface SavedLook extends SelectionIds {
-  savedAt: string;
-}
 
 export interface StudioState {
   /** False until the address bar and saved look have been read. */
@@ -41,10 +37,13 @@ export interface StudioState {
   compareSizeId: string | null;
   room: Room;
   profile: AvatarProfile;
+  /** True once the shopper has picked or changed the body themselves. */
+  bodyChosen: boolean;
+  /** Dresses the avatar in a whole outfit around the piece being tried. */
+  styled: boolean;
   display: Display;
   /** Why the app left 3D by itself, so it can say so. */
   displayReason: 'choice' | 'no-webgl' | 'slow' | null;
-  saved: SavedLook | null;
 }
 
 export interface StudioActions {
@@ -63,7 +62,7 @@ export interface StudioActions {
   setVolume: (volume: number) => void;
   setBody: (morph: Morph, cm: number, source: 'slider' | 'measured') => void;
   setSkinTone: (tone: SkinToneId) => void;
-  toggleSaved: () => void;
+  setStyled: (styled: boolean) => void;
   hydrate: (state: Partial<StudioState>) => void;
 }
 
@@ -78,9 +77,10 @@ function initialState(): StudioState {
     compareSizeId: null,
     room: 'avatar',
     profile: defaultProfile(),
+    bodyChosen: false,
+    styled: true,
     display: '3d',
     displayReason: null,
-    saved: null,
   };
 }
 
@@ -95,6 +95,17 @@ export function suggestCompareSize({ product, size }: Selection): string | null 
   const [a, b] = product.compareSizeIds ?? [];
   if (!a || !b) return null;
   return size.id === b ? a : b;
+}
+
+/**
+ * Skirts are sampled on the woman mannequin, so that is where they open. The
+ * shopper's own choice of body always wins.
+ */
+function startingBody({ bodyChosen, profile }: StudioState, productId: string): AvatarProfile {
+  const skirt = catalog.find(productId)?.asset.kind === 'skirt';
+  if (bodyChosen) return profile;
+  const presetId = skirt ? 'woman' : 'man';
+  return profile.presetId === presetId ? profile : defaultProfile(presetId, profile.skinToneId);
 }
 
 function opened(selection: Selection, state: StudioState): Partial<StudioState> {
@@ -158,7 +169,8 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
       return s.compareSizeId ? { compareSizeId: sizeId, selection: { ...s.selection, sizeId: s.compareSizeId } } : s;
     }),
 
-  enterRoom: (room) => set((s) => (s.selection ? { stage: 'fitting', room } : s)),
+  enterRoom: (room) =>
+    set((s) => (s.selection ? { stage: 'fitting', room, profile: startingBody(s, s.selection.productId) } : s)),
 
   back: () =>
     set((s) => {
@@ -170,26 +182,19 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
 
   // Switching preset starts from that preset's own numbers. Carrying one body's
   // measurements onto another mesh would describe neither.
-  setPreset: (presetId) => set((s) => ({ profile: defaultProfile(presetId, s.profile.skinToneId) })),
-  setVolume: (volume) => set((s) => ({ profile: applyVolume(s.profile, volume) })),
-  setBody: (morph, cm, source) => set((s) => ({ profile: setDimension(s.profile, morph, cm, source) })),
+  setPreset: (presetId) => set((s) => ({ bodyChosen: true, profile: defaultProfile(presetId, s.profile.skinToneId) })),
+  setVolume: (volume) => set((s) => ({ bodyChosen: true, profile: applyVolume(s.profile, volume) })),
+  setBody: (morph, cm, source) => set((s) => ({ bodyChosen: true, profile: setDimension(s.profile, morph, cm, source) })),
   setSkinTone: (skinToneId) => set((s) => ({ profile: { ...s.profile, skinToneId } })),
 
-  toggleSaved: () =>
-    set((s) => {
-      if (!s.selection) return s;
-      const same =
-        s.saved?.productId === s.selection.productId &&
-        s.saved.colorId === s.selection.colorId &&
-        s.saved.sizeId === s.selection.sizeId;
-      return { saved: same ? null : { ...s.selection, savedAt: new Date().toISOString() } };
-    }),
+  setStyled: (styled) => set({ styled }),
 
   hydrate: (state) =>
     set((s) => {
-      const { facing, category } = { ...s, ...state };
+      const { facing, category, selection } = { ...s, ...state };
+      const profile = selection ? startingBody({ ...s, ...state }, selection.productId) : s.profile;
       // A link names a piece. The rail has to be standing at it.
-      return facing === null ? state : { ...state, position: { ...s.position, [category]: facing } };
+      return facing === null ? state : { ...state, profile, position: { ...s.position, [category]: facing } };
     }),
 }));
 
@@ -197,10 +202,6 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
 export function useSelection(): Selection | null {
   const ids = useStudio((s) => s.selection);
   return ids ? (catalog.resolve(ids) ?? null) : null;
-}
-
-export function useVariantId(): string | null {
-  return useStudio((s) => (s.selection ? toVariantId(s.selection.productId, s.selection.colorId) : null));
 }
 
 /** Where the body volume slider sits for the current dimensions. */

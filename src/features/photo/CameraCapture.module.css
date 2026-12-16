@@ -57,7 +57,8 @@
   color: #fff;
   font-family: var(--font-display);
   font-size: 148px;
-  font-stretch: 87.5%;
+  font-stretch: 78%;
+  font-weight: 640;
   text-shadow: 0 4px 40px rgb(20 15 26 / 0.6);
 }
 

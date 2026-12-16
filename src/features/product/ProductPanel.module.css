@@ -26,9 +26,10 @@
 
 /* A wall is a quiet background. A shelf full of shoes is not. */
 .panel[data-solid='true'] {
-  padding-top: 18px;
-  background: var(--panel);
-  border-radius: 22px 22px 0 0;
+  padding-top: 20px;
+  border-top: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--card);
 }
 
 @keyframes arrive {
@@ -59,11 +60,11 @@
 .title h1 {
   padding: 0 36px;
   font-family: var(--font-display);
-  font-size: clamp(32px, 9vw, 44px);
-  font-stretch: 87.5%;
-  font-weight: 450;
+  font-size: clamp(34px, 9vw, 46px);
+  font-stretch: 78%;
+  font-weight: 640;
   line-height: 1.04;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.03em;
 }
 
 .price {
@@ -78,7 +79,7 @@
 .save {
   position: absolute;
   top: 8px;
-  right: -8px;
+  right: 0;
 }
 
 .turn {
@@ -131,16 +132,16 @@
   .panel,
   .layout[data-flat='true'] .panel {
     position: absolute;
-    top: 0;
-    left: auto;
+    inset: 16px 16px 16px auto;
     align-content: safe center;
-    gap: 20px;
+    gap: 22px;
     width: 440px;
     max-height: none;
-    padding: 80px 44px 40px;
+    padding: 32px 36px;
     overflow-y: auto;
-    background: var(--panel);
-    border-radius: 0;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--card);
     animation-name: arrive-side;
   }
 
@@ -149,7 +150,7 @@
   }
 
   .layout[data-flat='true'] .panel {
-    min-height: 100dvh;
+    min-height: calc(100dvh - 32px);
   }
 
   .still {
@@ -171,6 +172,6 @@
 
   .title h1 {
     padding: 0 40px 0 0;
-    font-size: 52px;
+    font-size: 54px;
   }
 }

@@ -1,0 +1,65 @@
+.card {
+  position: relative;
+  display: grid;
+  aspect-ratio: 0.72;
+  border: var(--border-width) solid rgb(24 20 31 / 0.09);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.card img {
+  position: absolute;
+  inset: 5% 0 0;
+  width: 100%;
+  height: 92%;
+  object-fit: contain;
+  transition: transform 900ms var(--ease);
+}
+
+.card:hover img {
+  transform: scale(1.05);
+}
+
+.card > div {
+  position: relative;
+  align-self: end;
+  margin: 12px;
+  padding: 14px 18px 16px;
+  border-radius: var(--radius-m);
+  background: rgb(255 255 255 / 0.84);
+  backdrop-filter: blur(10px);
+}
+
+.card p {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.card :is(h2, h3) {
+  font-size: 26px;
+}
+
+.card :is(h2, h3) a {
+  text-decoration: none;
+}
+
+.card :is(h2, h3) a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 620px) {
+  .card > div {
+    margin: 8px;
+    padding: 9px 13px 11px;
+  }
+
+  .card p {
+    display: none;
+  }
+
+  .card :is(h2, h3) {
+    font-size: 20px;
+  }
+}

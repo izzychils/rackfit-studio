@@ -10,7 +10,7 @@ export interface Piece {
 }
 
 /** Fewer styles than this would leave a rail looking bare. */
-const FULL_RAIL = 6;
+const FULL_RAIL = 5;
 
 function arrange(category: Category): Piece[] {
   const products = catalog.inCategory(category);

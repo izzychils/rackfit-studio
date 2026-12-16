@@ -59,9 +59,7 @@
 }
 
 .compare:has(input:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 7px var(--lime);
+  border-color: var(--accent);
 }
 
 .tag {

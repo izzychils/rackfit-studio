@@ -35,6 +35,15 @@ const config: NextConfig = {
   reactStrictMode: true,
   // The try-on route reads garment stills from disk at run time.
   outputFileTracingIncludes: { '/api/try-ons': ['./public/assets/garments/*.png'] },
+  // The studio used to be the home page. Links people saved still open it.
+  async redirects() {
+    return ['item', 'rail'].map((key) => ({
+      source: '/',
+      has: [{ type: 'query' as const, key }],
+      destination: '/studio',
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {

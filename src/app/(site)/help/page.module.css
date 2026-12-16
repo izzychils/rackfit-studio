@@ -1,0 +1,21 @@
+.groups {
+  display: grid;
+  gap: clamp(36px, 5vw, 72px);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 18px 40px;
+}
+
+.group h2 {
+  font-size: var(--title-s);
+  font-weight: 620;
+}
+
+@media (max-width: 800px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

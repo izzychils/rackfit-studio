@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Segments } from '@/components/controls';
+import { Segments, Switch } from '@/components/ui';
 import manifest from '@/content/asset-manifest.json';
 import { bodyMeasurements, isMeasured, MORPHS, PRESETS, type AvatarProfile } from '@/domain/avatar/profile';
 import { previewAvailability, type AssetManifest, type PreviewAvailability } from '@/domain/catalog/assets';
@@ -32,6 +32,7 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
   const ref = useReportInset<HTMLElement>('fitting', panelEdge);
   const profile = useStudio((s) => s.profile);
   const display = useStudio((s) => s.display);
+  const styled = useStudio((s) => s.styled);
   const compareSizeId = useStudio((s) => s.compareSizeId);
   const [active, setActive] = useState<FitPoint | null>(null);
   const comparable = product.modes.includes('fit');
@@ -84,7 +85,7 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
         <RoomTabs product={product} />
         <div className={styles.title}>
           <h1 id="room-title">{product.name}</h1>
-          <ColorPicker selection={selection} />
+          <ColorPicker product={selection.product} value={selection.colorway.id} onChange={useStudio.getState().selectColor} />
         </div>
         {comparable ? (
           <FitReport
@@ -106,6 +107,9 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
               : 'It has no fit data.'}
           </p>
         )}
+        <Switch checked={styled} onChange={useStudio.getState().setStyled}>
+          Dress the whole outfit
+        </Switch>
         <BodyControls profile={profile} />
       </section>
     </>

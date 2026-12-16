@@ -1,0 +1,13 @@
+.bone {
+  display: block;
+  border-radius: var(--radius-s);
+  background: linear-gradient(90deg, var(--paper-2) 25%, #f9f7fb 45%, var(--paper-2) 65%);
+  background-size: 240% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -140% 0;
+  }
+}

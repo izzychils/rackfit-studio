@@ -1,0 +1,166 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + 16px);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 16px/1.5 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/*
+ * Keyboard focus. No outline is ever drawn: bordered controls change their
+ * border and fill, and plain links get a wash. The transparent outline is
+ * invisible, and shows up only in Windows high-contrast mode, which replaces
+ * every other colour on the page.
+ */
+:focus {
+  outline: 2px solid transparent;
+}
+
+:focus-visible {
+  border-color: var(--accent);
+}
+
+a:focus-visible {
+  border-radius: 6px;
+  background-color: var(--accent-wash);
+  text-decoration-color: var(--accent);
+}
+
+::selection {
+  color: var(--ink);
+  background: var(--lime);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Headline style: the text face, condensed and tight. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+.display em {
+  font-family: var(--font-accent);
+  font-stretch: 100%;
+  font-style: italic;
+  font-weight: 480;
+  letter-spacing: -0.03em;
+}
+
+.eyebrow {
+  color: var(--accent-ink);
+  font-size: var(--text-s);
+  font-weight: 600;
+}

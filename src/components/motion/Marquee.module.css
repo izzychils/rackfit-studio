@@ -1,0 +1,35 @@
+.window {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: drift linear infinite;
+}
+
+.window:hover .track,
+.window:focus-within .track {
+  animation-play-state: paused;
+}
+
+.run {
+  display: flex;
+  flex: none;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    overflow-x: auto;
+  }
+
+  .track {
+    animation: none;
+  }
+}

@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans, Playfair } from 'next/font/google';
 import type { ReactNode } from 'react';
-import './globals.css';
+import '@/styles/globals.css';
 
-const display = Playfair({ subsets: ['latin'], axes: ['opsz', 'wdth'], variable: '--font-playfair', display: 'swap' });
+const accent = Playfair({
+  subsets: ['latin'],
+  style: ['italic'],
+  axes: ['opsz', 'wdth'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
 const text = Instrument_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--font-instrument', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -16,12 +22,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f7f3f2',
+  themeColor: '#f7f5f9',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" className={`${accent.variable} ${text.variable}`}>
       <body>{children}</body>
     </html>
   );

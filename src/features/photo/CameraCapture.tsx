@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, RoundButton } from '@/components/controls';
+import { Button, IconButton } from '@/components/ui';
 import styles from './CameraCapture.module.css';
 import { FRAME_ADVICE, judgeFrame, toGrey, type FrameQuality } from './frame-quality';
 import { useCamera } from './use-camera';
@@ -89,10 +89,10 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
           {live ? (quality ? FRAME_ADVICE[quality] : 'Fit your head and shoulders in the outline') : 'Starting the camera'}
         </p>
         <div className={styles.close}>
-          <RoundButton icon="close" label="Close the camera" onClick={onClose} />
+          <IconButton icon="close" label="Close the camera" onClick={onClose} />
         </div>
         <div className={styles.flip}>
-          <RoundButton icon="flip" label={lens === 'user' ? 'Use the rear camera' : 'Use the front camera'} onClick={flip} />
+          <IconButton icon="flip" label={lens === 'user' ? 'Use the rear camera' : 'Use the front camera'} onClick={flip} />
         </div>
       </div>
       <p className={styles.note}>One adult, facing the camera. The live picture stays on this device.</p>

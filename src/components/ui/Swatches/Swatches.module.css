@@ -1,0 +1,11 @@
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.row li {
+  width: 16px;
+  height: 16px;
+  border: var(--border-width) solid rgb(24 20 31 / 0.16);
+  border-radius: 50%;
+}

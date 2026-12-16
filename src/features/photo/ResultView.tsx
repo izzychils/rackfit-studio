@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/controls';
+import { Button } from '@/components/ui';
 import { toVariantId, type Selection } from '@/domain/catalog/catalog';
 import type { TryOnView } from '@/domain/try-on/contract';
 import { useStudio } from '@/features/studio/store';

@@ -1,0 +1,26 @@
+.card {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.padded {
+  padding: clamp(20px, 2.4vw, 34px);
+}
+
+.lively {
+  transition:
+    border-color var(--quick),
+    transform 320ms var(--ease),
+    box-shadow 320ms;
+}
+
+.lively:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-m);
+  transform: translateY(-4px);
+}
+
+.lively:focus-within {
+  border-color: var(--accent);
+}

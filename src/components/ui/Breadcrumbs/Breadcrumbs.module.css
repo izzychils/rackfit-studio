@@ -1,0 +1,26 @@
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.trail li + li::before {
+  content: '/';
+  margin-right: 8px;
+  color: var(--border-strong);
+}
+
+.trail a {
+  text-decoration: none;
+}
+
+.trail a:hover {
+  text-decoration: underline;
+}
+
+.trail [aria-current] {
+  color: var(--ink);
+  font-weight: 560;
+}

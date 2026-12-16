@@ -1,0 +1,13 @@
+.list {
+  display: grid;
+  gap: 18px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

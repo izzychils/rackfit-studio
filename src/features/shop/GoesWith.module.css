@@ -1,0 +1,8 @@
+.block {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 36px);
+}
+
+.block h2 {
+  font-size: var(--title-m);
+}

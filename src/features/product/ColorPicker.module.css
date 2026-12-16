@@ -1,8 +1,12 @@
+.picker {
+  min-width: 0;
+}
+
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  gap: 8px;
 }
 
 .swatch {
@@ -24,24 +28,29 @@
 }
 
 .dot {
-  width: 18px;
-  height: 18px;
+  width: 34px;
+  height: 34px;
+  border: var(--border-width) solid rgb(24 20 31 / 0.2);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(29 24 36 / 0.16);
   transition:
     width 200ms var(--ease),
-    height 200ms var(--ease);
+    height 200ms var(--ease),
+    border-color var(--quick);
 }
 
+.swatch input:hover + .dot {
+  border-color: var(--ink);
+}
+
+/* The chosen colour grows and takes a solid ink border. */
 .swatch input:checked + .dot {
-  width: 24px;
-  height: 24px;
-  outline: 1.5px solid var(--ink);
-  outline-offset: 3px;
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--ink);
 }
 
 .swatch input:focus-visible + .dot {
-  box-shadow: 0 0 0 8px var(--lime);
+  border: 3px solid var(--accent);
 }
 
 .swatch input:disabled + .dot {
@@ -50,12 +59,6 @@
 
 .label {
   margin-left: 6px;
-  font-size: 14px;
-}
-
-@media (min-width: 900px) {
-  .row {
-    justify-content: flex-start;
-    margin-left: -10px;
-  }
+  color: var(--ink-2);
+  font-size: var(--text-s);
 }

@@ -1,7 +1,9 @@
 import Image from 'next/image';
-import { Button, RoundButton } from '@/components/controls';
+import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
+import { isFitted } from '@/domain/catalog/kinds';
 import { formatPrice } from '@/domain/catalog/price';
+import { SaveButton } from '@/features/saved/SaveButton';
 import { useReportInset } from '@/features/studio/insets';
 import { panelEdge } from '@/features/studio/panel-edge';
 import { isShelved, pieceIndex, piecesIn, stillPath } from '@/features/studio/pieces';
@@ -12,22 +14,14 @@ import { FootLength } from './FootLength';
 import { MeasurementTable } from './MeasurementTable';
 import styles from './ProductPanel.module.css';
 import { SizePicker } from './SizePicker';
-
-const STRETCH = {
-  none: 'No stretch.',
-  low: 'A little stretch.',
-  high: 'Stretches easily.',
-  unknown: 'Stretch not stated.',
-} as const;
+import { stretchNote } from './stretch';
 
 export function ProductPanel({ selection }: { selection: Selection }) {
   const { product, colorway, size } = selection;
   const ref = useReportInset<HTMLElement>('product', panelEdge);
   const display = useStudio((s) => s.display);
-  const saved = useStudio((s) => s.saved);
-  const { enterRoom, toggleSaved } = useStudio.getState();
-  const isSaved = saved?.productId === product.id && saved.colorId === colorway.id && saved.sizeId === size.id;
-  const hangs = product.asset.kind === 'top' || product.asset.kind === 'trousers';
+  const { enterRoom, selectColor, selectSize } = useStudio.getState();
+  const hangs = isFitted(product.asset.kind);
   const flat = display === 'list';
 
   return (
@@ -54,17 +48,12 @@ export function ProductPanel({ selection }: { selection: Selection }) {
           </p>
           {!flat && hangs && <TurnToggle />}
           <div className={styles.save}>
-            <RoundButton
-              icon="bookmark"
-              filled={isSaved}
-              label={isSaved ? 'Remove saved look' : 'Save this look'}
-              onClick={toggleSaved}
-            />
+            <SaveButton ids={{ productId: product.id, colorId: colorway.id, sizeId: size.id }} name={product.name} />
           </div>
         </div>
 
-        <ColorPicker selection={selection} />
-        <SizePicker selection={selection} />
+        <ColorPicker product={product} value={colorway.id} onChange={selectColor} />
+        <SizePicker product={product} value={size.id} onChange={selectSize} />
 
         <div className={styles.actions}>
           {product.modes.includes('avatar') && (
@@ -90,7 +79,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
         <div className={styles.about}>
           <p>{product.summary}</p>
           <p>
-            {product.material}. {STRETCH[product.stretch ?? 'unknown']}
+            {product.material}. {stretchNote(product)}
           </p>
         </div>
         {hangs && <MeasurementTable product={product} activeSizeId={size.id} />}

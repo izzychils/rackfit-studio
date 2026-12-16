@@ -2,13 +2,14 @@
   display: grid;
   gap: 18px;
   padding-top: 20px;
-  border-top: 1px solid var(--line);
+  border-top: var(--border-width) solid var(--border);
 }
 
 .body h2 {
   font-family: var(--font-display);
   font-size: 23px;
-  font-stretch: 87.5%;
+  font-stretch: 78%;
+  font-weight: 640;
   line-height: 1.1;
 }
 
@@ -44,18 +45,27 @@
 }
 
 .tones label > span:first-of-type {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
+  border: var(--border-width) solid rgb(24 20 31 / 0.2);
   border-radius: 50%;
+  transition:
+    width 200ms var(--ease),
+    height 200ms var(--ease);
 }
 
-.tones input:checked + span {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+.tones input:hover + span {
+  border-color: var(--ink);
 }
 
-.tones input:focus-visible + span {
-  box-shadow: 0 0 0 9px var(--lime);
+.tones label > input:checked + span {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink);
+}
+
+.tones label > input:focus-visible + span {
+  border: 3px solid var(--accent);
 }
 
 .measures > p {
@@ -103,12 +113,16 @@
 .field input {
   width: 70px;
   height: 44px;
-  border: 1px solid var(--line-strong);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius-s);
   color: var(--ink);
   background: #fff;
   font-size: 16px;
   text-align: center;
+}
+
+.field input:focus-visible {
+  border-color: var(--accent);
 }
 
 .field input[aria-invalid='true'] {

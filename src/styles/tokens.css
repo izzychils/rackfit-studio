@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+
+  /* Paper and ink. Every grey leans violet, so the accents sit with it. */
+  --paper: #f7f5f9;
+  --paper-2: #eeeaf3;
+  --card: #ffffff;
+  --ink: #18141f;
+  --ink-2: #50485b;
+  --ink-3: #746b80;
+
+  /* Edges. The interface is drawn with borders, never with outlines. */
+  --border: #ddd6e5;
+  --border-strong: #b6abc4;
+  --border-width: 1.5px;
+
+  --accent: #6747e0;
+  --accent-ink: #4a30b3;
+  --accent-wash: #ece7ff;
+  --lilac: #a993d6;
+  --lilac-wash: #ebe4f6;
+  --lime: #cdf24a;
+  --good: #26704a;
+  --good-wash: #e0f2e6;
+  --alert: #a3341f;
+  --alert-wash: #fae7e1;
+
+  /* The studio wall. */
+  --wall-top: #f7f5f9;
+  --wall-mid: #eeeaf2;
+  --wall-low: #dcd5e3;
+
+  --font-display: var(--font-instrument), system-ui, sans-serif;
+  --font-accent: var(--font-playfair), 'Times New Roman', serif;
+  --font-text: var(--font-instrument), system-ui, sans-serif;
+
+  --text-xs: 13px;
+  --text-s: 14px;
+  --text-m: 16px;
+  --text-l: 19px;
+  --title-s: clamp(21px, 1.2vw + 16px, 26px);
+  --title-m: clamp(28px, 2.4vw + 18px, 44px);
+  --title-l: clamp(38px, 4.6vw + 20px, 84px);
+  --title-xl: clamp(52px, 8.4vw + 16px, 148px);
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 26px;
+  --pill: 999px;
+  --gutter: clamp(18px, 3.4vw, 48px);
+  --page: 1360px;
+  --header: 72px;
+
+  --shadow-s: 0 1px 2px rgb(24 20 31 / 0.05), 0 4px 14px rgb(24 20 31 / 0.05);
+  --shadow-m: 0 2px 6px rgb(24 20 31 / 0.06), 0 18px 44px rgb(24 20 31 / 0.11);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --quick: 160ms;
+  --slow: 480ms;
+
+  /* Older names, still used by the photo room. */
+  --panel: var(--card);
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  --lilac-ink: var(--accent-ink);
+}

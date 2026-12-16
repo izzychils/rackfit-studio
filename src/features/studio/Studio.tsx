@@ -8,21 +8,13 @@ import { ProductPanel } from '@/features/product/ProductPanel';
 import { BrowseCaption } from '@/features/rack/BrowseCaption';
 import { ProductGrid } from '@/features/rack/ProductGrid';
 import { Header } from './Header';
-import { useReducedMotion } from './motion-preference';
-import { keepSavedLook, loadSavedLook } from './persistence';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { hasWebGl } from '@/lib/webgl';
 import { useSelection, useStudio } from './store';
 import styles from './Studio.module.css';
 import { fromSearch, toSearch } from './url';
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false });
-
-function hasWebGl(): boolean {
-  try {
-    return document.createElement('canvas').getContext('webgl2') !== null;
-  } catch {
-    return false;
-  }
-}
 
 /** Keeps the address bar and the store saying the same thing. */
 function useAddressBar(): void {
@@ -30,8 +22,7 @@ function useAddressBar(): void {
     const read = () => useStudio.getState().hydrate(fromSearch(window.location.search));
     read();
     if (!hasWebGl()) useStudio.getState().setDisplay('list', 'no-webgl');
-    useStudio.getState().hydrate({ saved: loadSavedLook(), ready: true });
-    const stopSaving = keepSavedLook();
+    useStudio.getState().hydrate({ ready: true });
     const unsubscribe = useStudio.subscribe((s, before) => {
       const search = toSearch(s);
       if (search === window.location.search) return;
@@ -41,7 +32,6 @@ function useAddressBar(): void {
     });
     window.addEventListener('popstate', read);
     return () => {
-      stopSaving();
       unsubscribe();
       window.removeEventListener('popstate', read);
     };

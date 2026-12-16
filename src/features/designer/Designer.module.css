@@ -1,0 +1,109 @@
+.designer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+}
+
+.board,
+.view {
+  display: grid;
+  gap: 20px;
+  padding: clamp(16px, 1.9vw, 28px);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.head > :first-child {
+  min-width: 190px;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: var(--border-width) dashed var(--border-strong);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  transition: background-color 400ms;
+}
+
+/* Fabric.js sizes its own canvases. This scales them together to fit. */
+.paper :global(.canvas-container) {
+  width: min(100%, 420px) !important;
+  height: auto !important;
+  aspect-ratio: 420 / 504;
+}
+
+.paper :global(.canvas-container canvas) {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.empty {
+  position: absolute;
+  padding: 0 24px;
+  color: var(--ink-2);
+  text-align: center;
+  pointer-events: none;
+}
+
+.empty[data-dark='true'] {
+  color: #fff;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  max-height: 72vh;
+  width: 100%;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: linear-gradient(172deg, #fdfcfe, var(--paper-2) 78%, #ded6e8);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 32px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+@media (max-width: 899px) {
+  .designer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view {
+    order: -1;
+  }
+}

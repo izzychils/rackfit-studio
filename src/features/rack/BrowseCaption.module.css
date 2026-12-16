@@ -30,17 +30,27 @@
 
 .name {
   display: grid;
+  padding: 10px 22px 12px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  background: rgb(255 255 255 / 0.86);
   text-align: left;
+  transition: border-color var(--quick);
   animation: rise 320ms var(--ease);
+}
+
+.name:hover,
+.name:focus-visible {
+  border-color: var(--accent);
 }
 
 .name strong {
   font-family: var(--font-display);
   font-size: 31px;
-  font-stretch: 87.5%;
-  font-weight: 450;
+  font-stretch: 78%;
+  font-weight: 640;
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .name span {
@@ -58,7 +68,7 @@
 .steps {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   flex: none;
 }
 

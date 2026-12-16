@@ -54,7 +54,8 @@
   margin: 0 auto;
   padding: 12px 14px;
   border-radius: var(--radius-m);
-  background: rgb(251 249 248 / 0.95);
+  border: var(--border-width) solid var(--border);
+  background: rgb(255 255 255 / 0.95);
   font-size: 14px;
   line-height: 1.4;
 }
@@ -80,14 +81,15 @@
   width: 19px;
   height: 19px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 1px 5px rgb(29 24 36 / 0.3);
+  border: var(--border-width) solid var(--border-strong);
+  background: rgb(255 255 255 / 0.96);
   font-size: 11px;
   font-weight: 600;
   transition: transform 200ms var(--ease);
 }
 
 .pins button[data-active='true'] span {
+  border-color: var(--ink);
   background: var(--lime);
   transform: scale(1.3);
 }
@@ -96,7 +98,7 @@
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 218px;
+  width: 230px;
   padding: 2px 4px 8px;
   pointer-events: auto;
   transform: translateX(-50%);
@@ -107,7 +109,7 @@
 }
 
 .views fieldset > div {
-  background: rgb(251 249 248 / 0.8);
+  background: rgb(255 255 255 / 0.86);
 }
 
 .flat {
@@ -138,8 +140,9 @@
   padding: 14px var(--gutter) calc(28px + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--panel);
-  border-radius: 22px 22px 0 0;
+  border-top: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  background: var(--card);
 }
 
 .panel[data-flat='true'] {
@@ -158,10 +161,10 @@
 .title h1 {
   font-family: var(--font-display);
   font-size: 27px;
-  font-stretch: 87.5%;
-  font-weight: 450;
+  font-stretch: 78%;
+  font-weight: 640;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .visualOnly {
@@ -171,7 +174,7 @@
 
 @media (min-width: 900px) {
   .stage {
-    right: 460px;
+    right: 476px;
     bottom: 24px;
   }
 
@@ -189,22 +192,22 @@
   .panel,
   .panel[data-flat='true'] {
     position: absolute;
-    top: 0;
-    left: auto;
+    inset: 16px 16px 16px auto;
     gap: 22px;
     width: 460px;
     height: auto;
-    padding: 72px 40px 48px;
+    padding: 28px 34px 40px;
     overflow-y: auto;
-    border-radius: 0;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-l);
   }
 
   .panel[data-flat='true'] {
-    min-height: 100dvh;
+    min-height: calc(100dvh - 32px);
   }
 
   .flat {
-    width: calc(100vw - 460px);
+    width: calc(100vw - 476px);
     min-height: calc(100dvh - 60px);
     align-content: center;
   }

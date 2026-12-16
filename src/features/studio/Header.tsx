@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { RoundButton } from '@/components/controls';
-import { Icon } from '@/components/Icon';
-import { catalog } from '@/content';
+import { Wordmark } from '@/components/layout/Wordmark';
+import { Button, Icon, IconButton } from '@/components/ui';
 import { CATEGORIES } from '@/domain/catalog/schema';
+import { useSavedPieces } from '@/features/saved/store';
 import styles from './Header.module.css';
 import { useReportInset } from './insets';
 import { CATEGORY_LABEL } from './pieces';
@@ -14,44 +14,38 @@ export function Header() {
   const category = useStudio((s) => s.category);
   const display = useStudio((s) => s.display);
   const reason = useStudio((s) => s.displayReason);
-  const saved = useStudio((s) => s.saved);
-  const { showCategory, setDisplay, open, back } = useStudio.getState();
-  const look = saved && catalog.resolve(saved);
+  const { pieces } = useSavedPieces();
+  const { showCategory, setDisplay, back } = useStudio.getState();
   const browsing = stage === 'browse';
 
   return (
     <header ref={ref} className={styles.header}>
       <div className={styles.bar} data-docked={!browsing}>
         {browsing ? (
-          <button type="button" className={styles.wordmark} onClick={() => showCategory('tops')}>
-            RackFit
-          </button>
+          <Wordmark />
         ) : (
-          <RoundButton
+          <IconButton
             icon="back"
             label={stage === 'fitting' ? 'Back to the piece' : `Back to ${CATEGORY_LABEL[category].toLowerCase()}`}
             onClick={back}
           />
         )}
         <div className={styles.actions}>
-          {look && (
-            <button type="button" className={styles.saved} onClick={() => open(saved)}>
-              <Icon name="bookmark" size={17} filled />
-              <span>
-                <span className="sr-only">Saved look: </span>
-                {look.product.name}, {look.size.label}
-              </span>
-            </button>
+          {browsing && (
+            <Link href="/saved" className={styles.saved} aria-label={`Saved pieces, ${pieces.length}`}>
+              <Icon name="bookmark" size={19} filled={pieces.length > 0} />
+              {pieces.length > 0 && <span aria-hidden>{pieces.length}</span>}
+            </Link>
           )}
-          <button
-            type="button"
-            className={styles.display}
+          <Button
+            tone="secondary"
+            size="small"
+            icon={display === '3d' ? 'list' : 'rack'}
             disabled={reason === 'no-webgl'}
             onClick={() => setDisplay(display === '3d' ? 'list' : '3d')}
           >
-            <Icon name={display === '3d' ? 'list' : 'rack'} size={18} />
             {display === '3d' ? 'List view' : '3D view'}
-          </button>
+          </Button>
         </div>
       </div>
       {browsing && (
@@ -75,9 +69,6 @@ export function Header() {
           )}
         </p>
       )}
-      <Link href="/privacy" className={styles.privacy}>
-        Privacy
-      </Link>
     </header>
   );
 }
