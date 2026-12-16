@@ -1,6 +1,15 @@
+import { networkInterfaces } from 'node:os';
 import type { NextConfig } from 'next';
 
 const development = process.env.NODE_ENV === 'development';
+
+/**
+ * This computer's own addresses. Next.js only trusts "localhost" in development
+ * and never starts the page anywhere else, which leaves 127.0.0.1 and a phone
+ * on the same Wi-Fi with a blank rack and buttons that do nothing.
+ */
+const ownAddresses = () =>
+  Object.values(networkInterfaces()).flatMap((list) => (list ?? []).filter((a) => a.family === 'IPv4').map((a) => a.address));
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -22,6 +31,7 @@ const config: NextConfig = {
   // tools/assets/stills.ts builds apart from an open dev server.
   distDir: process.env['NEXT_DIST_DIR'] ?? '.next',
   poweredByHeader: false,
+  ...(development && { allowedDevOrigins: ownAddresses() }),
   reactStrictMode: true,
   // The try-on route reads garment stills from disk at run time.
   outputFileTracingIncludes: { '/api/try-ons': ['./public/assets/garments/*.png'] },

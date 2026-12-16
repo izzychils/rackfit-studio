@@ -15,6 +15,7 @@ export function BrowseCaption() {
   const category = useStudio((s) => s.category);
   const position = useStudio((s) => s.position[s.category]);
   const facing = useStudio((s) => s.facing);
+  const ready = useStudio((s) => s.ready);
   const { moveTo, tapPiece } = useStudio.getState();
   const pieces = piecesIn(category);
   const faced = facing === null ? undefined : pieces[facing];
@@ -53,10 +54,11 @@ export function BrowseCaption() {
             </span>
           </button>
         ) : (
+          // Until the page is live, do not invite a tap that would do nothing.
           <p className={styles.hint}>
-            {shelved ? 'Tap one to bring it forward.' : 'Tap a piece to turn it.'}
+            {!ready ? 'Getting the rack ready.' : shelved ? 'Tap one to bring it forward.' : 'Tap a piece to turn it.'}
             <br />
-            Tap again to look closer.
+            {ready && 'Tap again to look closer.'}
           </p>
         )}
       </div>

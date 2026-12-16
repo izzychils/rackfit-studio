@@ -79,6 +79,21 @@ test('a suggestion appears only after real measurements', async ({ page }) => {
   expect(page.url()).not.toContain('84');
 });
 
+test('every tab changes what is on the rack', async ({ page }) => {
+  await page.goto('/');
+  for (const [tab, piece] of [
+    ['Bottoms', /^Column Trouser, Stone/],
+    ['Shoes', /^Orbit Low, Bone/],
+    ['Accessories', /^Ribline Beanie, Iris/],
+    ['Tops', /^Halo Bomber, Lilac/],
+  ] as const) {
+    await page.getByRole('button', { name: tab, exact: true }).click();
+    await expect(page.getByRole('button', { name: tab, exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', { name: piece })).toBeAttached();
+    await expect(page.locator('canvas')).toBeVisible();
+  }
+});
+
 test('the back button returns to the same place', async ({ page }) => {
   await page.goto('/?rail=bottoms');
   await openPiece(page, /^Drift Jean, Washed/);

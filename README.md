@@ -15,7 +15,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Nothing needs configuring: the rack, avatar and size comparison work straight away, and photo try-on says it is not connected.
+Open http://localhost:3000. The "Network" address it prints works too, so you can open it on a phone on the same Wi-Fi. Phones only allow the camera over https; run `npx next dev --experimental-https` to test that.
+
+Nothing needs configuring: the rack, avatar and size comparison work straight away, and photo try-on says it is not connected.
 
 To try the photo flow without a key, put `PHOTO_PROVIDER=simulated` in `.env.local`. Its images are stamped "Simulated" and are never presented as Clothsy results. For the real service, copy `.env.example` to `.env.local` and set `CLOTHSY_API_KEY`.
 

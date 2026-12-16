@@ -12,6 +12,7 @@ interface CameraCaptureProps {
 const PROBLEM = {
   denied: 'The camera is blocked for this site. Allow it in your browser’s settings, or upload a photo instead.',
   missing: 'No camera was found on this device. Upload a photo instead.',
+  insecure: 'Browsers only allow the camera on a secure (https) address. Upload a photo instead.',
   failed: 'The camera did not start. Another app may be using it. Try again, or upload a photo.',
 } as const;
 
@@ -60,7 +61,7 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
     return () => clearTimeout(timer);
   }, [count, capture]);
 
-  if (state === 'denied' || state === 'missing' || state === 'failed') {
+  if (state === 'denied' || state === 'missing' || state === 'insecure' || state === 'failed') {
     return (
       <div className={styles.problem} role="alert">
         <p>{PROBLEM[state]}</p>

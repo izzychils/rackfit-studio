@@ -30,6 +30,12 @@ export interface PhotoActions {
   clear: () => Promise<void>;
 }
 
+/**
+ * A fresh idempotency key. crypto.randomUUID would be shorter, but browsers only
+ * offer it on https and localhost, not to a phone testing over the local network.
+ */
+const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
 const POLL_MS = 2500;
 /** Roughly half a minute of dropped connections. */
 const MAX_MISSES = 12;
@@ -44,7 +50,7 @@ interface Options {
 export function createPhotoStore({
   api = photoApi,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
-  newKey = () => crypto.randomUUID(),
+  newKey = randomKey,
   now = Date.now,
 }: Options = {}) {
   const running = new Map<string, AbortController>();

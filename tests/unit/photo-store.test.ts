@@ -87,6 +87,28 @@ describe('photo try-ons', () => {
     expect(keys).toEqual(['key-1', 'key-2']);
   });
 
+  it('makes keys the server accepts without needing a secure address', async () => {
+    const keys: string[] = [];
+    const api: PhotoApi = {
+      start: async ({ key }) => {
+        keys.push(key);
+        return ready('job');
+      },
+      check: async (id) => ready(id),
+      status: async () => ({ mode: 'live', remaining: 3 }),
+      clear: async () => {},
+    };
+    // What a phone sees at http://192.168.x.x: no randomUUID.
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+    const store = createPhotoStore({ api });
+    store.getState().usePhoto({ blob: new Blob(['x']), url: 'blob:x', width: 1, height: 1, release: () => {} });
+    await store.getState().run('a.b');
+    await store.getState().run('a.b');
+    vi.unstubAllGlobals();
+    expect(new Set(keys).size).toBe(2);
+    for (const key of keys) expect(key).toMatch(/^[A-Za-z0-9_-]{16,64}$/);
+  });
+
   it('ignores an answer that arrives after the photo was replaced', async () => {
     let finish = () => {};
     const { store, release } = setup({ check: (id) => new Promise((done) => (finish = () => done(ready(id)))) });

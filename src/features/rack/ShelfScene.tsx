@@ -87,7 +87,7 @@ export function ShelfScene({ category, still }: { category: Category; still: boo
       const [x, y] = home(facing ?? 0);
       const subject = detail
         ? { x, y: y + 0.11, width: 0.4, height: 0.26, align: 0.5 }
-        : { x: 0, y: 0, width: columns * CELL.width + 0.02, height: rows * CELL.height + 0.02, align: portrait ? 0.3 : 0.5 };
+        : { x: 0, y: 0, width: columns * CELL.width + 0.14, height: rows * CELL.height + 0.02, align: portrait ? 0.3 : 0.5 };
       const goal = frame(camera, size, currentInsets(), subject);
       // The chosen pair stands proud of the shelf, so keep the same distance to it.
       if (detail) goal.z += 0.3;
@@ -166,7 +166,7 @@ function Shelved({ piece, index, still }: { piece: Piece; index: number; still: 
   const path = assets.products[product.id]?.display?.path;
   if (!path) throw new Error(`No display asset for ${product.id}. Run npm run assets:bake.`);
   const first = useGarment(path, product, colorway, !still);
-  if (product.asset.kind !== 'shoe') return <primitive object={first} position={[0, 0.095, 0]} />;
+  if (product.asset.kind !== 'shoe') return <primitive object={first} position={[0, 0.043, 0]} />;
   return (
     <>
       <primitive object={first} position={[0.058, 0, 0.012]} />

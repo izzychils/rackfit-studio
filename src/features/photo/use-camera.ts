@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type CameraState = 'starting' | 'live' | 'denied' | 'missing' | 'failed';
+export type CameraState = 'starting' | 'live' | 'denied' | 'missing' | 'insecure' | 'failed';
 export type Lens = 'user' | 'environment';
 
 const REASONS: Record<string, CameraState> = {
@@ -30,6 +30,8 @@ export function useCamera() {
   useEffect(() => {
     let cancelled = false;
     const open = async () => {
+      // Browsers hide the camera entirely on plain http.
+      if (!window.isSecureContext) return setState('insecure');
       if (!navigator.mediaDevices?.getUserMedia) return setState('missing');
       try {
         const next = await navigator.mediaDevices.getUserMedia({
