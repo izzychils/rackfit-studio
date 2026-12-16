@@ -1,0 +1,52 @@
+# RackFit Studio
+
+Browse a wardrobe, see a piece on your own photo, and compare how two sizes of it sit on a body like yours. Built for HackTheFashion Global '26.
+
+- **Rack and shelf.** Slide 3D garments along a rail, tap to turn one, tap again to open it. Everything also works as a 2D list and from the keyboard.
+- **Compare sizes.** The same piece in two sizes, side by side from one camera, with the measurements that explain the difference.
+- **On my photo.** One consented photo goes to [Clothsy AI](https://clothsyai.fabricvton.com/docs) and comes back as a labelled AI preview.
+
+## Run it
+
+Needs Node 22.18 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Nothing needs configuring: the rack, avatar and size comparison work straight away, and photo try-on says it is not connected.
+
+To try the photo flow without a key, put `PHOTO_PROVIDER=simulated` in `.env.local`. Its images are stamped "Simulated" and are never presented as Clothsy results. For the real service, copy `.env.example` to `.env.local` and set `CLOTHSY_API_KEY`.
+
+## Commands
+
+| Command                 | What it does                                                              |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `npm run check`         | Lint, types and unit tests                                                |
+| `npm run test:e2e`      | Full journeys in Chromium against a production build                      |
+| `npm run assets:bake`   | Rebuilds the 3D garments from the catalogue's measurements. Takes a while |
+| `npm run assets:stills` | Re-photographs each colour for the 2D view and Clothsy                    |
+
+## Add a garment
+
+1. Add it to `src/content/`, with its measurements, colours and intended ease. The catalogue is checked when the app starts, so a mistake fails the build.
+2. Add how it is made (neckline, closure, pockets) to `tools/assets/styles.ts`.
+3. Run `npm run assets:bake -- your-product-id`, then `npm run assets:stills -- your-product-id`.
+
+No component changes. What a product offers comes from its `modes`, not from code that checks its category.
+
+## Deploy
+
+Any Node host works. On Vercel, or anywhere with more than one instance, also set:
+
+- `CLOTHSY_API_KEY` and `SESSION_SECRET`
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, so every instance sees the same try-ons and limits
+
+`GET /api/health` reports whether the environment is valid and whether photo try-on is live.
+
+## More
+
+- [docs/architecture.md](docs/architecture.md): how it fits together and why
+- [docs/assets.md](docs/assets.md): how the garments are made, and who owns what
+- [docs/status.md](docs/status.md): what is done against the PRD, what is not, and the sign-off checklist
