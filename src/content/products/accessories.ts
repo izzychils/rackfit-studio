@@ -1,0 +1,77 @@
+import { accessory } from './define.ts';
+
+export const accessories = [
+  accessory({
+    id: 'ribline-beanie',
+    name: 'Ribline Beanie',
+    summary: 'Deep-cuff rib knit.',
+    material: 'Merino blend',
+    price: 34,
+    finish: 'knit',
+    kind: 'headwear',
+    stretch: 'high',
+    colors: [
+      ['iris', 'Iris', '#6f5fb3', '#6f5fb3'],
+      ['ember', 'Ember', '#b9502f', '#b9502f'],
+      ['soot', 'Soot', '#36363c', '#36363c'],
+    ],
+  }),
+  accessory({
+    id: 'signal-cap',
+    name: 'Signal Cap',
+    summary: 'Six-panel cap with a curved peak and a low profile.',
+    material: 'Brushed cotton twill',
+    price: 38,
+    finish: 'twill',
+    kind: 'headwear',
+    fresh: true,
+    colors: [
+      ['forest', 'Forest', '#2f4d3e', '#253d31'],
+      ['stone', 'Stone', '#cabfa9', '#b5a98f'],
+      ['navy', 'Navy', '#28324e', '#1f273e'],
+    ],
+  }),
+  accessory({
+    id: 'shade-bucket',
+    name: 'Shade Bucket',
+    summary: 'Soft bucket hat with rows of stitching that keep the brim in shape.',
+    material: 'Washed canvas',
+    price: 42,
+    finish: 'canvas',
+    kind: 'headwear',
+    fresh: true,
+    colors: [
+      ['sun', 'Sun', '#e0b75a', '#c99f43'],
+      ['ink', 'Ink', '#2b2d38', '#20212a'],
+    ],
+  }),
+  accessory({
+    id: 'prism-sunglasses',
+    name: 'Prism Sunglasses',
+    summary: 'Rounded-square frames with dark lenses.',
+    material: 'Acetate, tinted lenses',
+    price: 88,
+    finish: 'acetate',
+    kind: 'eyewear',
+    fresh: true,
+    colors: [
+      ['tortoise', 'Tortoise', '#5a3621', '#3b2416'],
+      ['black', 'Black', '#1d1c1f', '#121113'],
+      ['rosewater', 'Rosewater', '#d9a7a5', '#8a5d5f'],
+    ],
+  }),
+  accessory({
+    id: 'market-tote',
+    name: 'Market Tote',
+    summary: 'A heavy canvas tote with long handles and a deep hem.',
+    material: '18 oz cotton canvas',
+    price: 46,
+    finish: 'canvas',
+    kind: 'bag',
+    fresh: true,
+    colors: [
+      ['natural', 'Natural', '#e3d9c4', '#8a6a4a'],
+      ['lilac', 'Lilac', '#b6a4dc', '#8d78bd'],
+    ],
+  }),
+];

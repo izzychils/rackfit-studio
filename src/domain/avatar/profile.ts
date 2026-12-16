@@ -70,11 +70,6 @@ export function defaultProfile(presetId: PresetId = 'man', skinToneId: SkinToneI
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export function clampToPreset(presetId: PresetId, morph: Morph, cm: number): number {
-  const [min, max] = PRESETS[presetId].range[morph];
-  return clamp(cm, min, max);
-}
-
 export function isInAuthoredRange(presetId: PresetId, morph: Morph, cm: number): boolean {
   const [min, max] = PRESETS[presetId].range[morph];
   return cm >= min && cm <= max;

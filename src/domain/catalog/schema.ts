@@ -17,16 +17,33 @@ export const modeSchema = z.enum(MODES);
 export type Mode = z.infer<typeof modeSchema>;
 
 /** Surface the renderer gives the main cloth. */
-export const finishSchema = z.enum(['nylon', 'canvas', 'fleece', 'jersey', 'twill', 'denim', 'ripstop', 'suede', 'knit']);
+export const finishSchema = z.enum([
+  'nylon',
+  'canvas',
+  'fleece',
+  'jersey',
+  'poplin',
+  'linen',
+  'twill',
+  'denim',
+  'corduroy',
+  'ripstop',
+  'suede',
+  'leather',
+  'mesh',
+  'knit',
+  'acetate',
+]);
 export type Finish = z.infer<typeof finishSchema>;
 
 /** How the asset pipeline and the renderer should treat the geometry. */
-export const assetKindSchema = z.enum(['top', 'trousers', 'shoe', 'headwear']);
+export const assetKindSchema = z.enum(['top', 'trousers', 'skirt', 'shoe', 'headwear', 'eyewear', 'bag']);
 export type AssetKind = z.infer<typeof assetKindSchema>;
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const hex = z.string().regex(/^#[0-9a-f]{6}$/);
-const cm = z.number().positive().max(250);
+/** A pleated hem is the widest thing on the rack, at about two and a half metres. */
+const cm = z.number().positive().max(320);
 
 export const colorwaySchema = z.object({
   id: slug,
@@ -100,6 +117,8 @@ export const productSchema = z
     stretch: z.enum(['none', 'low', 'high']).nullable(),
     price: z.object({ amount: z.number().positive(), currency: z.literal('USD'), placeholder: z.boolean() }),
     hero: z.boolean().default(false),
+    /** Shown as new in the shop. */
+    fresh: z.boolean().default(false),
     modes: z.array(modeSchema),
     colorways: z.array(colorwaySchema).min(1),
     sizes: z.array(sizeSpecSchema).min(1),
@@ -112,6 +131,8 @@ export const productSchema = z
       finish: finishSchema,
       /** Bumped when geometry changes, so a cached asset is never mismatched. */
       version: z.number().int().positive(),
+      /** Footwear only: height of foot that cannot be seen inside it. 0 for a slide. */
+      coversFootCm: z.number().min(0).max(40).default(0),
       /** Size IDs that have their own avatar geometry. */
       fittedSizeIds: z.array(slug).default([]),
     }),

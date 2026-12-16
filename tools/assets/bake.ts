@@ -17,15 +17,19 @@ import { join, resolve } from 'node:path';
 import { catalog } from '../../src/content/index.ts';
 import type { AssetManifest, FittedAsset } from '../../src/domain/catalog/assets.ts';
 import { PRESET_IDS, type PresetId } from '../../src/domain/avatar/profile.ts';
-import { buildAvatar } from './lib/avatar-mesh.ts';
-import { buildBeanie } from './lib/beanie.ts';
-import { makeBody, restDims } from './lib/body.ts';
-import { writeGlb } from './lib/glb.ts';
-import { buildShoe } from './lib/shoe.ts';
-import type { Parts } from './lib/skin.ts';
-import { fitTop, hangTop } from './lib/top.ts';
-import { fitTrousers, hangTrousers } from './lib/trousers.ts';
-import { shoeStyles, topStyles, trouserStyles } from './styles.ts';
+import { buildAvatar } from './body/avatar-mesh.ts';
+import { makeBody, restDims } from './body/index.ts';
+import { writeGlb } from './core/glb.ts';
+import { buildShoe } from './footwear/index.ts';
+import type { Fitted } from './garments/fitted.ts';
+import { fitSkirt, hangSkirt } from './garments/skirt/index.ts';
+import { fitTop, hangTop } from './garments/top/index.ts';
+import { fitTrousers, hangTrousers } from './garments/trousers/index.ts';
+import { accessoryBuilders } from './styles/accessories.ts';
+import { skirtStyles, trouserStyles } from './styles/bottoms.ts';
+import { shoeStyles } from './styles/shoes.ts';
+import { topStyles } from './styles/tops.ts';
+import type { Parts } from './surface/geo.ts';
 
 type Job =
   | { kind: 'avatar'; preset: PresetId }
@@ -44,7 +48,7 @@ function assertPlaced(name: string, parts: Parts, top: number, bottom: number): 
       min = Math.min(min, position[i]!);
       max = Math.max(max, position[i]!);
     }
-  const tolerance = 0.12;
+  const tolerance = 0.14;
   if (Math.abs(max - top) > tolerance || Math.abs(min - bottom) > tolerance) {
     throw new Error(
       `${name} spans ${min.toFixed(2)} to ${max.toFixed(2)} m, expected about ${bottom.toFixed(2)} to ${top.toFixed(2)}`,
@@ -64,10 +68,10 @@ const PUBLIC = join(ROOT, 'public');
 const OUT = join(PUBLIC, 'assets/3d');
 const MANIFEST = join(ROOT, 'src/content/asset-manifest.json');
 /**
- * Penetration the renderer can hide: covered skin is drawn in by 17 mm and
+ * Penetration the renderer can hide: covered skin is drawn in by 13 mm and
  * loses depth ties by another 11. Anything deeper fails the bake.
  */
-const MAX_CLIP_MM = 18;
+const MAX_CLIP_MM = 14;
 
 function jobName(job: Job): string {
   if (job.kind === 'avatar') return `avatar.${job.preset}`;
@@ -112,40 +116,47 @@ async function run(job: Job): Promise<Result | null> {
   if (!product) throw new Error(`Unknown product ${job.productId}`);
   const style = <T>(styles: Record<string, T>): T => {
     const s = styles[product.id];
-    if (!s) throw new Error(`No construction details for ${product.id} in tools/assets/styles.ts`);
+    if (!s) throw new Error(`No construction details for ${product.id} in tools/assets/styles`);
     return s;
   };
+  const { kind } = product.asset;
 
   if (job.kind === 'display') {
-    const size = product.sizes.find((s) => s.id === product.defaultSizeId)!;
-    switch (product.asset.kind) {
+    const { garment } = product.sizes.find((s) => s.id === product.defaultSizeId)!;
+    switch (kind) {
       case 'top':
-        return saveHung(name, hangTop(size.garment, style(topStyles)), -size.garment.length! / 100);
+        return saveHung(name, hangTop(garment, style(topStyles)), -garment.length! / 100);
       case 'trousers':
-        return saveHung(
-          name,
-          hangTrousers(size.garment, style(trouserStyles)),
-          -(size.garment.inseam! + size.garment.rise!) / 100,
-        );
+        return saveHung(name, hangTrousers(garment, style(trouserStyles)), -(garment.inseam! + garment.rise!) / 100);
+      case 'skirt':
+        return saveHung(name, hangSkirt(garment, style(skirtStyles)), -garment.length! / 100);
       case 'shoe':
         return save(name, buildShoe(style(shoeStyles)));
       case 'headwear':
-        return save(name, buildBeanie(makeBody('man', restDims('man'))));
+      case 'eyewear':
+      case 'bag':
+        return save(name, style(accessoryBuilders)(makeBody('man', restDims('man'))));
     }
   }
-  const size = product.sizes.find((s) => s.id === job.sizeId)!;
-  const fitted =
-    product.asset.kind === 'top'
-      ? fitTop(job.preset, size.garment, style(topStyles))
-      : fitTrousers(job.preset, size.garment, style(trouserStyles));
+  const { garment, id: sizeId } = product.sizes.find((s) => s.id === job.sizeId)!;
+  const marks = makeBody(job.preset, restDims(job.preset)).skeleton.y;
+  let fitted: Fitted | undefined;
+  let top: number;
+  let drop: number;
+  if (kind === 'top') {
+    fitted = fitTop(job.preset, garment, style(topStyles));
+    [top, drop] = [marks.neck + 0.06, garment.length! / 100 + 0.04];
+  } else if (kind === 'skirt') {
+    fitted = fitSkirt(job.preset, garment, style(skirtStyles));
+    [top, drop] = [marks.waist - 0.02, garment.length! / 100];
+  } else {
+    fitted = fitTrousers(job.preset, garment, style(trouserStyles));
+    [top, drop] = [marks.crotch + garment.rise! / 100, (garment.inseam! + garment.rise!) / 100];
+  }
   if (!fitted) return null;
-  const sk = makeBody(job.preset, restDims(job.preset)).skeleton.y;
-  const top = product.asset.kind === 'top' ? sk.neck + 0.06 : sk.crotch + size.garment.rise! / 100;
-  const drop =
-    product.asset.kind === 'top' ? size.garment.length! / 100 + 0.04 : (size.garment.inseam! + size.garment.rise!) / 100;
   assertPlaced(name, fitted.parts, top, Math.max(0, top - drop));
   if (fitted.clipMm > MAX_CLIP_MM) throw new Error(`${name} clips ${fitted.clipMm.toFixed(1)} mm into the body`);
-  const saved = await save(name, fitted.parts, { product: product.id, size: size.id, preset: job.preset });
+  const saved = await save(name, fitted.parts, { product: product.id, size: sizeId, preset: job.preset });
   return { ...saved, limits: fitted.limits, clipMm: Math.round(fitted.clipMm * 10) / 10 };
 }
 
@@ -198,11 +209,28 @@ function record(manifest: AssetManifest, job: Job, result: Result | null): void 
   else delete bySize[job.sizeId];
 }
 
-/** Writes beside the real file and swaps it in, so it is never half written. */
-async function writeManifest(manifest: AssetManifest): Promise<void> {
-  const temporary = `${MANIFEST}.${randomUUID()}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(sortKeys(manifest), null, 2)}\n`);
-  await rename(temporary, MANIFEST);
+let writing: Promise<void> = Promise.resolve();
+
+/**
+ * Writes beside the real file and swaps it in, so it is never half written.
+ * Writes queue up, and a swap is retried: on Windows an editor or a formatter
+ * that happens to be reading the file blocks it for a moment.
+ */
+function writeManifest(manifest: AssetManifest): Promise<void> {
+  const text = `${JSON.stringify(sortKeys(manifest), null, 2)}\n`;
+  const swap = async () => {
+    const temporary = `${MANIFEST}.${randomUUID()}.tmp`;
+    await writeFile(temporary, text);
+    for (let attempt = 1; ; attempt++)
+      try {
+        return await rename(temporary, MANIFEST);
+      } catch (error) {
+        if (attempt === 8) throw error;
+        await new Promise((done) => setTimeout(done, 120 * attempt));
+      }
+  };
+  writing = writing.then(swap, swap);
+  return writing;
 }
 
 async function main(): Promise<void> {

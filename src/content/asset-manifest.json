@@ -1,731 +1,1470 @@
 {
   "avatars": {
     "man": {
-      "bytes": 157796,
-      "path": "/assets/3d/avatar.man.ccb57c0e7c.glb"
+      "bytes": 231104,
+      "path": "/assets/3d/avatar.man.0fb2b440ea.glb"
     },
     "woman": {
-      "bytes": 159244,
-      "path": "/assets/3d/avatar.woman.e9f568f440.glb"
+      "bytes": 232232,
+      "path": "/assets/3d/avatar.woman.c7ca623dbe.glb"
     }
   },
   "products": {
     "anchor-tee": {
       "display": {
-        "bytes": 51124,
-        "path": "/assets/3d/anchor-tee.display.f2be2711dc.glb"
+        "bytes": 86836,
+        "path": "/assets/3d/anchor-tee.display.22c6d8ec51.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 182984,
+            "bytes": 254112,
             "limits": {
               "chest": 104,
               "hip": 104,
               "shoulder": 50,
               "waist": 104
             },
-            "path": "/assets/3d/anchor-tee.m.man.43677605e8.glb"
+            "path": "/assets/3d/anchor-tee.m.man.942fc66b45.glb"
           },
           "xxl": {
-            "bytes": 233808,
+            "bytes": 307616,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/anchor-tee.xxl.man.f19bff3eae.glb"
+            "path": "/assets/3d/anchor-tee.xxl.man.b4c383b369.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 189044,
+            "bytes": 265432,
             "limits": {
               "chest": 104,
               "hip": 104,
               "shoulder": 46,
               "waist": 104
             },
-            "path": "/assets/3d/anchor-tee.m.woman.deffb3fbc1.glb"
+            "path": "/assets/3d/anchor-tee.m.woman.bf2a022caf.glb"
           },
           "xxl": {
-            "bytes": 241492,
+            "bytes": 319180,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/anchor-tee.xxl.woman.a8c9949a72.glb"
+            "path": "/assets/3d/anchor-tee.xxl.woman.0de4d90e96.glb"
+          }
+        }
+      }
+    },
+    "atlas-varsity": {
+      "display": {
+        "bytes": 150712,
+        "path": "/assets/3d/atlas-varsity.display.f3f98d329a.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 376664,
+            "limits": {
+              "chest": 112,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 110
+            },
+            "path": "/assets/3d/atlas-varsity.m.man.83cc6002e8.glb"
+          },
+          "xxl": {
+            "bytes": 471752,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/atlas-varsity.xxl.man.a76403feaf.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 411620,
+            "limits": {
+              "chest": 112,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 110
+            },
+            "path": "/assets/3d/atlas-varsity.m.woman.04a90d3bf9.glb"
+          },
+          "xxl": {
+            "bytes": 497308,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/atlas-varsity.xxl.woman.48a266f5f4.glb"
+          }
+        }
+      }
+    },
+    "borough-chelsea": {
+      "display": {
+        "bytes": 63496,
+        "path": "/assets/3d/borough-chelsea.display.bc967b19be.glb"
+      },
+      "fitted": {}
+    },
+    "canyon-cord": {
+      "display": {
+        "bytes": 116748,
+        "path": "/assets/3d/canyon-cord.display.22b801a7cd.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 231560,
+            "limits": {
+              "chest": 124,
+              "hip": 106,
+              "shoulder": 51,
+              "waist": 86
+            },
+            "path": "/assets/3d/canyon-cord.m.man.3747c4de76.glb"
+          },
+          "xl": {
+            "bytes": 249608,
+            "limits": {
+              "chest": 124,
+              "hip": 119,
+              "shoulder": 51,
+              "waist": 102
+            },
+            "path": "/assets/3d/canyon-cord.xl.man.252c61dc8e.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 235488,
+            "limits": {
+              "chest": 124,
+              "hip": 106,
+              "shoulder": 46,
+              "waist": 86
+            },
+            "path": "/assets/3d/canyon-cord.m.woman.0b798f42ff.glb"
+          },
+          "xl": {
+            "bytes": 257080,
+            "limits": {
+              "chest": 124,
+              "hip": 119,
+              "shoulder": 46,
+              "waist": 102
+            },
+            "path": "/assets/3d/canyon-cord.xl.woman.51d79e4680.glb"
           }
         }
       }
     },
     "column-trouser": {
       "display": {
-        "bytes": 72980,
-        "path": "/assets/3d/column-trouser.display.f393cd19d4.glb"
+        "bytes": 128980,
+        "path": "/assets/3d/column-trouser.display.923314e3e5.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 189464,
+            "bytes": 261796,
             "limits": {
               "chest": 124,
               "hip": 107,
               "shoulder": 51,
               "waist": 86
             },
-            "path": "/assets/3d/column-trouser.m.man.41bc131e73.glb"
+            "path": "/assets/3d/column-trouser.m.man.c0d8e33d5d.glb"
           },
           "xl": {
-            "bytes": 215492,
+            "bytes": 278836,
             "limits": {
               "chest": 124,
               "hip": 120,
               "shoulder": 51,
               "waist": 102
             },
-            "path": "/assets/3d/column-trouser.xl.man.4bc5835395.glb"
+            "path": "/assets/3d/column-trouser.xl.man.70ea3873f4.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 189012,
+            "bytes": 267720,
             "limits": {
               "chest": 124,
               "hip": 107,
               "shoulder": 46,
               "waist": 86
             },
-            "path": "/assets/3d/column-trouser.m.woman.fc1e3effb8.glb"
+            "path": "/assets/3d/column-trouser.m.woman.c6ddaef4a1.glb"
           },
           "xl": {
-            "bytes": 217788,
+            "bytes": 289212,
             "limits": {
               "chest": 124,
               "hip": 120,
               "shoulder": 46,
               "waist": 102
             },
-            "path": "/assets/3d/column-trouser.xl.woman.4505cbe7c4.glb"
+            "path": "/assets/3d/column-trouser.xl.woman.e3b5573927.glb"
+          }
+        }
+      }
+    },
+    "court-high": {
+      "display": {
+        "bytes": 101852,
+        "path": "/assets/3d/court-high.display.f15527036f.glb"
+      },
+      "fitted": {}
+    },
+    "cove-camp-shirt": {
+      "display": {
+        "bytes": 136192,
+        "path": "/assets/3d/cove-camp-shirt.display.e9779c1f60.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 336136,
+            "limits": {
+              "chest": 110,
+              "hip": 110,
+              "shoulder": 50,
+              "waist": 110
+            },
+            "path": "/assets/3d/cove-camp-shirt.m.man.be3eed72db.glb"
+          },
+          "xxl": {
+            "bytes": 407216,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/cove-camp-shirt.xxl.man.024fb459f3.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 351576,
+            "limits": {
+              "chest": 110,
+              "hip": 110,
+              "shoulder": 46,
+              "waist": 110
+            },
+            "path": "/assets/3d/cove-camp-shirt.m.woman.07a242ce8d.glb"
+          },
+          "xxl": {
+            "bytes": 421640,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/cove-camp-shirt.xxl.woman.0e1bf59a4b.glb"
           }
         }
       }
     },
     "dock-hoodie": {
       "display": {
-        "bytes": 87168,
-        "path": "/assets/3d/dock-hoodie.display.4a7caffcdd.glb"
+        "bytes": 152984,
+        "path": "/assets/3d/dock-hoodie.display.798b564043.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 280852,
+            "bytes": 382808,
             "limits": {
               "chest": 112,
               "hip": 124,
               "shoulder": 51,
               "waist": 110
             },
-            "path": "/assets/3d/dock-hoodie.m.man.be6a735a93.glb"
+            "path": "/assets/3d/dock-hoodie.m.man.dd3958dbe6.glb"
           },
           "xxl": {
-            "bytes": 345752,
+            "bytes": 445404,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/dock-hoodie.xxl.man.991f2801a0.glb"
+            "path": "/assets/3d/dock-hoodie.xxl.man.509eba9d48.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 291360,
+            "bytes": 414172,
             "limits": {
               "chest": 112,
               "hip": 130,
               "shoulder": 46,
               "waist": 110
             },
-            "path": "/assets/3d/dock-hoodie.m.woman.326fc5da88.glb"
+            "path": "/assets/3d/dock-hoodie.m.woman.9269edee6b.glb"
           },
           "xxl": {
-            "bytes": 356548,
+            "bytes": 475272,
             "limits": {
               "chest": 124,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/dock-hoodie.xxl.woman.d112ad3100.glb"
+            "path": "/assets/3d/dock-hoodie.xxl.woman.767f5590f1.glb"
           }
         }
       }
     },
     "drift-jean": {
       "display": {
-        "bytes": 69464,
-        "path": "/assets/3d/drift-jean.display.9cdbcf2c33.glb"
+        "bytes": 117752,
+        "path": "/assets/3d/drift-jean.display.be006d90af.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 181876,
+            "bytes": 235452,
             "limits": {
               "chest": 124,
               "hip": 104,
               "shoulder": 51,
               "waist": 86
             },
-            "path": "/assets/3d/drift-jean.m.man.d231a319c6.glb"
+            "path": "/assets/3d/drift-jean.m.man.e6e7ea46cf.glb"
           },
           "xl": {
-            "bytes": 213232,
+            "bytes": 263112,
             "limits": {
               "chest": 124,
               "hip": 117,
               "shoulder": 51,
               "waist": 102
             },
-            "path": "/assets/3d/drift-jean.xl.man.6bfb781f39.glb"
+            "path": "/assets/3d/drift-jean.xl.man.6659f1870f.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 184952,
+            "bytes": 240444,
             "limits": {
               "chest": 124,
               "hip": 104,
               "shoulder": 46,
               "waist": 86
             },
-            "path": "/assets/3d/drift-jean.m.woman.2ed6092ba0.glb"
+            "path": "/assets/3d/drift-jean.m.woman.60acdd0328.glb"
           },
           "xl": {
-            "bytes": 215604,
+            "bytes": 269308,
             "limits": {
               "chest": 124,
               "hip": 117,
               "shoulder": 46,
               "waist": 102
             },
-            "path": "/assets/3d/drift-jean.xl.woman.5a0b7a0079.glb"
+            "path": "/assets/3d/drift-jean.xl.woman.4f8f67e377.glb"
+          }
+        }
+      }
+    },
+    "dune-slide": {
+      "display": {
+        "bytes": 36380,
+        "path": "/assets/3d/dune-slide.display.3e682097f7.glb"
+      },
+      "fitted": {}
+    },
+    "ease-jogger": {
+      "display": {
+        "bytes": 115640,
+        "path": "/assets/3d/ease-jogger.display.212d75d810.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 231304,
+            "limits": {
+              "chest": 124,
+              "hip": 109,
+              "shoulder": 51,
+              "waist": 94
+            },
+            "path": "/assets/3d/ease-jogger.m.man.20b477e695.glb"
+          },
+          "xl": {
+            "bytes": 257188,
+            "limits": {
+              "chest": 124,
+              "hip": 122,
+              "shoulder": 51,
+              "waist": 112
+            },
+            "path": "/assets/3d/ease-jogger.xl.man.2d21249059.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 232264,
+            "limits": {
+              "chest": 124,
+              "hip": 109,
+              "shoulder": 46,
+              "waist": 94
+            },
+            "path": "/assets/3d/ease-jogger.m.woman.fef242e13d.glb"
+          },
+          "xl": {
+            "bytes": 259720,
+            "limits": {
+              "chest": 124,
+              "hip": 122,
+              "shoulder": 46,
+              "waist": 112
+            },
+            "path": "/assets/3d/ease-jogger.xl.woman.1637603a58.glb"
           }
         }
       }
     },
     "field-overshirt": {
       "display": {
-        "bytes": 94004,
-        "path": "/assets/3d/field-overshirt.display.f4f506a26c.glb"
+        "bytes": 177952,
+        "path": "/assets/3d/field-overshirt.display.771cdb269d.glb"
       },
       "fitted": {
         "man": {
           "l": {
-            "bytes": 315600,
+            "bytes": 435508,
             "limits": {
               "chest": 118,
               "hip": 118,
               "shoulder": 51,
               "waist": 116
             },
-            "path": "/assets/3d/field-overshirt.l.man.08f5f3982e.glb"
+            "path": "/assets/3d/field-overshirt.l.man.c649f303bb.glb"
           },
           "m": {
-            "bytes": 297768,
+            "bytes": 406936,
             "limits": {
               "chest": 110,
               "hip": 110,
               "shoulder": 49,
               "waist": 108
             },
-            "path": "/assets/3d/field-overshirt.m.man.d126eb60c3.glb"
+            "path": "/assets/3d/field-overshirt.m.man.c35e23ada5.glb"
           },
           "s": {
-            "bytes": 283436,
+            "bytes": 397596,
             "limits": {
               "chest": 102,
               "hip": 102,
               "shoulder": 47,
               "waist": 100
             },
-            "path": "/assets/3d/field-overshirt.s.man.75c422138b.glb"
+            "path": "/assets/3d/field-overshirt.s.man.a6db7b2e19.glb"
           },
           "xl": {
-            "bytes": 351680,
+            "bytes": 470164,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/field-overshirt.xl.man.a25bf0735f.glb"
+            "path": "/assets/3d/field-overshirt.xl.man.64f7be8d5a.glb"
           },
           "xxl": {
-            "bytes": 379352,
+            "bytes": 501488,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/field-overshirt.xxl.man.c12e294511.glb"
+            "path": "/assets/3d/field-overshirt.xxl.man.f6ad85f2c5.glb"
           }
         },
         "woman": {
           "l": {
-            "bytes": 335676,
+            "bytes": 477264,
             "limits": {
               "chest": 118,
               "hip": 118,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/field-overshirt.l.woman.cd69408e96.glb"
+            "path": "/assets/3d/field-overshirt.l.woman.0fa7b848c4.glb"
           },
           "m": {
-            "bytes": 310392,
+            "bytes": 450196,
             "limits": {
               "chest": 110,
               "hip": 110,
               "shoulder": 46,
               "waist": 108
             },
-            "path": "/assets/3d/field-overshirt.m.woman.990d758bc7.glb"
+            "path": "/assets/3d/field-overshirt.m.woman.419d26951c.glb"
           },
           "s": {
-            "bytes": 293872,
+            "bytes": 429604,
             "limits": {
               "chest": 102,
               "hip": 102,
               "shoulder": 46,
               "waist": 100
             },
-            "path": "/assets/3d/field-overshirt.s.woman.7a0823a2f5.glb"
+            "path": "/assets/3d/field-overshirt.s.woman.c35c0d8215.glb"
           },
           "xl": {
-            "bytes": 355556,
+            "bytes": 506812,
             "limits": {
               "chest": 124,
               "hip": 126,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/field-overshirt.xl.woman.0126eb0e20.glb"
+            "path": "/assets/3d/field-overshirt.xl.woman.d0fa613bd4.glb"
           },
           "xxl": {
-            "bytes": 386672,
+            "bytes": 550524,
             "limits": {
               "chest": 124,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/field-overshirt.xxl.woman.b4a469c1b1.glb"
+            "path": "/assets/3d/field-overshirt.xxl.woman.a85668d3de.glb"
           }
         }
       }
     },
     "halo-bomber": {
       "display": {
-        "bytes": 88872,
-        "path": "/assets/3d/halo-bomber.display.7e7c7b9401.glb"
+        "bytes": 147992,
+        "path": "/assets/3d/halo-bomber.display.98c8ac48b8.glb"
       },
       "fitted": {
         "man": {
           "l": {
-            "bytes": 308352,
+            "bytes": 394204,
             "limits": {
               "chest": 114,
               "hip": 124,
               "shoulder": 51,
               "waist": 110
             },
-            "path": "/assets/3d/halo-bomber.l.man.214ffc2b55.glb"
+            "path": "/assets/3d/halo-bomber.l.man.8eec9309de.glb"
           },
           "m": {
-            "bytes": 282380,
+            "bytes": 363000,
             "limits": {
               "chest": 106,
               "hip": 124,
               "shoulder": 50,
               "waist": 102
             },
-            "path": "/assets/3d/halo-bomber.m.man.327078a50c.glb"
+            "path": "/assets/3d/halo-bomber.m.man.377780fe6a.glb"
           },
           "s": {
-            "bytes": 249500,
+            "bytes": 327928,
             "limits": {
               "chest": 92,
               "hip": 124,
               "shoulder": 46,
               "waist": 90
             },
-            "path": "/assets/3d/halo-bomber.s.man.9af1cb181f.glb"
+            "path": "/assets/3d/halo-bomber.s.man.8de3e8ff12.glb"
           },
           "xl": {
-            "bytes": 340968,
+            "bytes": 417552,
             "limits": {
               "chest": 122,
               "hip": 124,
               "shoulder": 51,
               "waist": 118
             },
-            "path": "/assets/3d/halo-bomber.xl.man.7a3dfd2a12.glb"
+            "path": "/assets/3d/halo-bomber.xl.man.4471bc8c72.glb"
           },
           "xxl": {
-            "bytes": 378912,
+            "bytes": 467848,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/halo-bomber.xxl.man.08dc863b97.glb"
+            "path": "/assets/3d/halo-bomber.xxl.man.4a7862b2dc.glb"
           }
         },
         "woman": {
           "l": {
-            "bytes": 320192,
+            "bytes": 425688,
             "limits": {
               "chest": 114,
               "hip": 130,
               "shoulder": 46,
               "waist": 110
             },
-            "path": "/assets/3d/halo-bomber.l.woman.63948921a0.glb"
+            "path": "/assets/3d/halo-bomber.l.woman.2ffc2c193f.glb"
           },
           "m": {
-            "bytes": 289176,
+            "bytes": 393460,
             "limits": {
               "chest": 106,
               "hip": 130,
               "shoulder": 46,
               "waist": 102
             },
-            "path": "/assets/3d/halo-bomber.m.woman.eeed62f8cf.glb"
+            "path": "/assets/3d/halo-bomber.m.woman.f03df760ab.glb"
           },
           "s": {
-            "bytes": 259180,
+            "bytes": 352620,
             "limits": {
               "chest": 92,
               "hip": 130,
               "shoulder": 46,
               "waist": 90
             },
-            "path": "/assets/3d/halo-bomber.s.woman.2516406a03.glb"
+            "path": "/assets/3d/halo-bomber.s.woman.8c71f72c78.glb"
           },
           "xl": {
-            "bytes": 354124,
+            "bytes": 452392,
             "limits": {
               "chest": 122,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/halo-bomber.xl.woman.cbb7e0f566.glb"
+            "path": "/assets/3d/halo-bomber.xl.woman.0b54f43f51.glb"
           },
           "xxl": {
-            "bytes": 384876,
+            "bytes": 496268,
             "limits": {
               "chest": 124,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/halo-bomber.xxl.woman.a2fb64d9c4.glb"
+            "path": "/assets/3d/halo-bomber.xxl.woman.94100bf26d.glb"
+          }
+        }
+      }
+    },
+    "harbor-polo": {
+      "display": {
+        "bytes": 117744,
+        "path": "/assets/3d/harbor-polo.display.cda3b65da6.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 293444,
+            "limits": {
+              "chest": 102,
+              "hip": 102,
+              "shoulder": 49,
+              "waist": 100
+            },
+            "path": "/assets/3d/harbor-polo.m.man.58a1226927.glb"
+          },
+          "xxl": {
+            "bytes": 345452,
+            "limits": {
+              "chest": 122,
+              "hip": 122,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/harbor-polo.xxl.man.84198b0c31.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 306756,
+            "limits": {
+              "chest": 102,
+              "hip": 102,
+              "shoulder": 46,
+              "waist": 100
+            },
+            "path": "/assets/3d/harbor-polo.m.woman.26ea221420.glb"
+          },
+          "xxl": {
+            "bytes": 356820,
+            "limits": {
+              "chest": 122,
+              "hip": 122,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/harbor-polo.xxl.woman.29576a3cdc.glb"
           }
         }
       }
     },
     "kite-mid": {
       "display": {
-        "bytes": 104004,
-        "path": "/assets/3d/kite-mid.display.347e468f61.glb"
+        "bytes": 98724,
+        "path": "/assets/3d/kite-mid.display.1cf13efb77.glb"
       },
       "fitted": {}
     },
     "loft-crew": {
       "display": {
-        "bytes": 68184,
-        "path": "/assets/3d/loft-crew.display.219718338c.glb"
+        "bytes": 117096,
+        "path": "/assets/3d/loft-crew.display.85c0bfac3f.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 238208,
+            "bytes": 299380,
             "limits": {
               "chest": 106,
               "hip": 124,
               "shoulder": 51,
               "waist": 104
             },
-            "path": "/assets/3d/loft-crew.m.man.fac8f8bf74.glb"
+            "path": "/assets/3d/loft-crew.m.man.aedc6ffa5e.glb"
           },
           "xxl": {
-            "bytes": 304396,
+            "bytes": 367720,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/loft-crew.xxl.man.e49c321a07.glb"
+            "path": "/assets/3d/loft-crew.xxl.man.0caed33e9a.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 252624,
+            "bytes": 327080,
             "limits": {
               "chest": 106,
               "hip": 130,
               "shoulder": 46,
               "waist": 104
             },
-            "path": "/assets/3d/loft-crew.m.woman.f9d85c8aec.glb"
+            "path": "/assets/3d/loft-crew.m.woman.eb9a76951a.glb"
           },
           "xxl": {
-            "bytes": 306056,
+            "bytes": 401332,
             "limits": {
               "chest": 124,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/loft-crew.xxl.woman.3414e33182.glb"
+            "path": "/assets/3d/loft-crew.xxl.woman.71c07b10ff.glb"
           }
         }
       }
     },
-    "mason-chore-coat": {
+    "lumen-pleat-skirt": {
       "display": {
-        "bytes": 94500,
-        "path": "/assets/3d/mason-chore-coat.display.bf96c4bee7.glb"
+        "bytes": 158156,
+        "path": "/assets/3d/lumen-pleat-skirt.display.f1030c9d5f.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 312644,
+            "bytes": 283860,
+            "limits": {
+              "chest": 124,
+              "hip": 103,
+              "shoulder": 51,
+              "waist": 78
+            },
+            "path": "/assets/3d/lumen-pleat-skirt.m.man.fffaf34572.glb"
+          },
+          "xl": {
+            "bytes": 309396,
+            "limits": {
+              "chest": 124,
+              "hip": 119,
+              "shoulder": 51,
+              "waist": 96
+            },
+            "path": "/assets/3d/lumen-pleat-skirt.xl.man.c057d872c8.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 289540,
+            "limits": {
+              "chest": 124,
+              "hip": 103,
+              "shoulder": 46,
+              "waist": 78
+            },
+            "path": "/assets/3d/lumen-pleat-skirt.m.woman.abf3600a7d.glb"
+          },
+          "xl": {
+            "bytes": 318968,
+            "limits": {
+              "chest": 124,
+              "hip": 119,
+              "shoulder": 46,
+              "waist": 96
+            },
+            "path": "/assets/3d/lumen-pleat-skirt.xl.woman.0a7f643b23.glb"
+          }
+        }
+      }
+    },
+    "market-tote": {
+      "display": {
+        "bytes": 49468,
+        "path": "/assets/3d/market-tote.display.db0ca62009.glb"
+      },
+      "fitted": {}
+    },
+    "mason-chore-coat": {
+      "display": {
+        "bytes": 177112,
+        "path": "/assets/3d/mason-chore-coat.display.5452f7175c.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 418308,
             "limits": {
               "chest": 112,
               "hip": 114,
               "shoulder": 50,
               "waist": 112
             },
-            "path": "/assets/3d/mason-chore-coat.m.man.69960dd369.glb"
+            "path": "/assets/3d/mason-chore-coat.m.man.9b02752c32.glb"
           },
           "xxl": {
-            "bytes": 393140,
+            "bytes": 512404,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/mason-chore-coat.xxl.man.5b99226280.glb"
+            "path": "/assets/3d/mason-chore-coat.xxl.man.b0a745ad7f.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 325868,
+            "bytes": 456756,
             "limits": {
               "chest": 112,
               "hip": 114,
               "shoulder": 46,
               "waist": 112
             },
-            "path": "/assets/3d/mason-chore-coat.m.woman.698ee9eedb.glb"
+            "path": "/assets/3d/mason-chore-coat.m.woman.9022f14d2a.glb"
           },
           "xxl": {
-            "bytes": 394840,
+            "bytes": 541248,
             "limits": {
               "chest": 124,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/mason-chore-coat.xxl.woman.2f0c18486b.glb"
+            "path": "/assets/3d/mason-chore-coat.xxl.woman.036f3aba15.glb"
+          }
+        }
+      }
+    },
+    "meadow-midi": {
+      "display": {
+        "bytes": 161708,
+        "path": "/assets/3d/meadow-midi.display.0e5dbc7bb5.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 293228,
+            "limits": {
+              "chest": 124,
+              "hip": 103,
+              "shoulder": 51,
+              "waist": 78
+            },
+            "path": "/assets/3d/meadow-midi.m.man.b5049053a6.glb"
+          },
+          "xl": {
+            "bytes": 316836,
+            "limits": {
+              "chest": 124,
+              "hip": 119,
+              "shoulder": 51,
+              "waist": 96
+            },
+            "path": "/assets/3d/meadow-midi.xl.man.01effebbb4.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 294604,
+            "limits": {
+              "chest": 124,
+              "hip": 103,
+              "shoulder": 46,
+              "waist": 78
+            },
+            "path": "/assets/3d/meadow-midi.m.woman.809044b355.glb"
+          },
+          "xl": {
+            "bytes": 322120,
+            "limits": {
+              "chest": 124,
+              "hip": 119,
+              "shoulder": 46,
+              "waist": 96
+            },
+            "path": "/assets/3d/meadow-midi.xl.woman.566a0a6e7b.glb"
           }
         }
       }
     },
     "orbit-low": {
       "display": {
-        "bytes": 100976,
-        "path": "/assets/3d/orbit-low.display.18cb908b2c.glb"
+        "bytes": 96244,
+        "path": "/assets/3d/orbit-low.display.67bba0d3c3.glb"
+      },
+      "fitted": {}
+    },
+    "penny-loafer": {
+      "display": {
+        "bytes": 62772,
+        "path": "/assets/3d/penny-loafer.display.6b8d8784ee.glb"
       },
       "fitted": {}
     },
     "pier-slip-on": {
       "display": {
-        "bytes": 73676,
-        "path": "/assets/3d/pier-slip-on.display.717a73f37f.glb"
+        "bytes": 72720,
+        "path": "/assets/3d/pier-slip-on.display.2c422f0686.glb"
       },
       "fitted": {}
     },
-    "relay-vest": {
+    "prism-sunglasses": {
       "display": {
-        "bytes": 53116,
-        "path": "/assets/3d/relay-vest.display.28bba884e7.glb"
+        "bytes": 27232,
+        "path": "/assets/3d/prism-sunglasses.display.0dc1e1cb09.glb"
+      },
+      "fitted": {}
+    },
+    "pulse-runner": {
+      "display": {
+        "bytes": 100660,
+        "path": "/assets/3d/pulse-runner.display.b7a24349fe.glb"
+      },
+      "fitted": {}
+    },
+    "quill-oxford": {
+      "display": {
+        "bytes": 164732,
+        "path": "/assets/3d/quill-oxford.display.9805592109.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 187340,
+            "bytes": 378456,
             "limits": {
               "chest": 108,
-              "hip": 124,
-              "shoulder": 45,
+              "hip": 108,
+              "shoulder": 49,
               "waist": 106
             },
-            "path": "/assets/3d/relay-vest.m.man.8bb1992aee.glb"
+            "path": "/assets/3d/quill-oxford.m.man.8c5e52cbf9.glb"
           },
           "xxl": {
-            "bytes": 233916,
+            "bytes": 472348,
             "limits": {
               "chest": 124,
               "hip": 124,
               "shoulder": 51,
               "waist": 120
             },
-            "path": "/assets/3d/relay-vest.xxl.man.bf09f9b2ef.glb"
+            "path": "/assets/3d/quill-oxford.xxl.man.265f03c8b1.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 194516,
+            "bytes": 417224,
             "limits": {
               "chest": 108,
-              "hip": 130,
-              "shoulder": 45,
+              "hip": 108,
+              "shoulder": 46,
               "waist": 106
             },
-            "path": "/assets/3d/relay-vest.m.woman.699c5f5183.glb"
+            "path": "/assets/3d/quill-oxford.m.woman.fdd8ada807.glb"
           },
           "xxl": {
-            "bytes": 240700,
+            "bytes": 509672,
             "limits": {
               "chest": 124,
               "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/relay-vest.xxl.woman.39c1b3c511.glb"
+            "path": "/assets/3d/quill-oxford.xxl.woman.3c7d074868.glb"
+          }
+        }
+      }
+    },
+    "relay-vest": {
+      "display": {
+        "bytes": 102492,
+        "path": "/assets/3d/relay-vest.display.c9648c02e1.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 274704,
+            "limits": {
+              "chest": 108,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 106
+            },
+            "path": "/assets/3d/relay-vest.m.man.0b6da9866e.glb"
+          },
+          "xxl": {
+            "bytes": 316964,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/relay-vest.xxl.man.d75c69a1e5.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 280096,
+            "limits": {
+              "chest": 108,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 106
+            },
+            "path": "/assets/3d/relay-vest.m.woman.94b1e17a03.glb"
+          },
+          "xxl": {
+            "bytes": 324724,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/relay-vest.xxl.woman.864d94a4b6.glb"
           }
         }
       }
     },
     "ribline-beanie": {
       "display": {
-        "bytes": 36744,
-        "path": "/assets/3d/ribline-beanie.display.10fa900eec.glb"
+        "bytes": 37376,
+        "path": "/assets/3d/ribline-beanie.display.268b663167.glb"
       },
       "fitted": {}
     },
-    "terrace-long-sleeve": {
+    "ridge-cargo": {
       "display": {
-        "bytes": 63812,
-        "path": "/assets/3d/terrace-long-sleeve.display.35055ff69d.glb"
+        "bytes": 144952,
+        "path": "/assets/3d/ridge-cargo.display.68171ceadb.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 228084,
+            "bytes": 283628,
             "limits": {
-              "chest": 100,
-              "hip": 101,
-              "shoulder": 48,
-              "waist": 98
-            },
-            "path": "/assets/3d/terrace-long-sleeve.m.man.4b90195a1c.glb"
-          },
-          "xxl": {
-            "bytes": 294892,
-            "limits": {
-              "chest": 120,
-              "hip": 121,
+              "chest": 124,
+              "hip": 110,
               "shoulder": 51,
-              "waist": 118
+              "waist": 86
             },
-            "path": "/assets/3d/terrace-long-sleeve.xxl.man.4ac8b6063d.glb"
+            "path": "/assets/3d/ridge-cargo.m.man.437fbdd85f.glb"
+          },
+          "xl": {
+            "bytes": 306516,
+            "limits": {
+              "chest": 124,
+              "hip": 123,
+              "shoulder": 51,
+              "waist": 102
+            },
+            "path": "/assets/3d/ridge-cargo.xl.man.3300224c02.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 233464,
+            "bytes": 287612,
             "limits": {
-              "chest": 100,
-              "hip": 101,
+              "chest": 124,
+              "hip": 110,
               "shoulder": 46,
-              "waist": 98
+              "waist": 86
             },
-            "path": "/assets/3d/terrace-long-sleeve.m.woman.ee560ef266.glb"
+            "path": "/assets/3d/ridge-cargo.m.woman.2c5a3221e1.glb"
+          },
+          "xl": {
+            "bytes": 314808,
+            "limits": {
+              "chest": 124,
+              "hip": 123,
+              "shoulder": 46,
+              "waist": 102
+            },
+            "path": "/assets/3d/ridge-cargo.xl.woman.90368c451a.glb"
+          }
+        }
+      }
+    },
+    "rune-quarter-zip": {
+      "display": {
+        "bytes": 133988,
+        "path": "/assets/3d/rune-quarter-zip.display.a2dfa0ee5e.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 326444,
+            "limits": {
+              "chest": 106,
+              "hip": 124,
+              "shoulder": 49,
+              "waist": 102
+            },
+            "path": "/assets/3d/rune-quarter-zip.m.man.27d89996e4.glb"
           },
           "xxl": {
-            "bytes": 297108,
+            "bytes": 411828,
             "limits": {
-              "chest": 120,
-              "hip": 121,
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/rune-quarter-zip.xxl.man.ae8b241ac1.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 353036,
+            "limits": {
+              "chest": 106,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 102
+            },
+            "path": "/assets/3d/rune-quarter-zip.m.woman.3762aba0e2.glb"
+          },
+          "xxl": {
+            "bytes": 439932,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
               "shoulder": 46,
               "waist": 116
             },
-            "path": "/assets/3d/terrace-long-sleeve.xxl.woman.279ef4f562.glb"
+            "path": "/assets/3d/rune-quarter-zip.xxl.woman.9721db81e6.glb"
+          }
+        }
+      }
+    },
+    "sable-tank": {
+      "display": {
+        "bytes": 72296,
+        "path": "/assets/3d/sable-tank.display.06d9d6da0a.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 198416,
+            "limits": {
+              "chest": 100,
+              "hip": 102,
+              "shoulder": 51,
+              "waist": 98
+            },
+            "path": "/assets/3d/sable-tank.m.man.3c29125960.glb"
+          },
+          "xxl": {
+            "bytes": 248260,
+            "limits": {
+              "chest": 120,
+              "hip": 122,
+              "shoulder": 51,
+              "waist": 118
+            },
+            "path": "/assets/3d/sable-tank.xxl.man.98225d554d.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 214556,
+            "limits": {
+              "chest": 100,
+              "hip": 102,
+              "shoulder": 46,
+              "waist": 98
+            },
+            "path": "/assets/3d/sable-tank.m.woman.1138c56028.glb"
+          },
+          "xxl": {
+            "bytes": 267468,
+            "limits": {
+              "chest": 120,
+              "hip": 122,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/sable-tank.xxl.woman.d1cac05d6e.glb"
+          }
+        }
+      }
+    },
+    "shade-bucket": {
+      "display": {
+        "bytes": 64864,
+        "path": "/assets/3d/shade-bucket.display.db4f0e302b.glb"
+      },
+      "fitted": {}
+    },
+    "signal-cap": {
+      "display": {
+        "bytes": 49228,
+        "path": "/assets/3d/signal-cap.display.22cec17be3.glb"
+      },
+      "fitted": {}
+    },
+    "summit-puffer": {
+      "display": {
+        "bytes": 164116,
+        "path": "/assets/3d/summit-puffer.display.bac47bc580.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 426780,
+            "limits": {
+              "chest": 118,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 116
+            },
+            "path": "/assets/3d/summit-puffer.m.man.56f36d0514.glb"
+          },
+          "xxl": {
+            "bytes": 531844,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/summit-puffer.xxl.man.3f2bc30a08.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 451648,
+            "limits": {
+              "chest": 118,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/summit-puffer.m.woman.cb917a9c26.glb"
+          },
+          "xxl": {
+            "bytes": 546276,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/summit-puffer.xxl.woman.19c8e0508c.glb"
+          }
+        }
+      }
+    },
+    "terrace-long-sleeve": {
+      "display": {
+        "bytes": 117720,
+        "path": "/assets/3d/terrace-long-sleeve.display.25fbb4c43a.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 291052,
+            "limits": {
+              "chest": 100,
+              "hip": 102,
+              "shoulder": 48,
+              "waist": 98
+            },
+            "path": "/assets/3d/terrace-long-sleeve.m.man.18b1a0e617.glb"
+          },
+          "xxl": {
+            "bytes": 365752,
+            "limits": {
+              "chest": 120,
+              "hip": 122,
+              "shoulder": 51,
+              "waist": 118
+            },
+            "path": "/assets/3d/terrace-long-sleeve.xxl.man.1fcb22b6b5.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 315784,
+            "limits": {
+              "chest": 100,
+              "hip": 102,
+              "shoulder": 46,
+              "waist": 98
+            },
+            "path": "/assets/3d/terrace-long-sleeve.m.woman.4a2424e075.glb"
+          },
+          "xxl": {
+            "bytes": 397220,
+            "limits": {
+              "chest": 120,
+              "hip": 122,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/terrace-long-sleeve.xxl.woman.240a47507c.glb"
           }
         }
       }
     },
     "tide-short": {
       "display": {
-        "bytes": 48840,
-        "path": "/assets/3d/tide-short.display.5d78ff7ef4.glb"
+        "bytes": 88036,
+        "path": "/assets/3d/tide-short.display.11e349ae69.glb"
       },
       "fitted": {
         "man": {
           "m": {
-            "bytes": 120800,
+            "bytes": 172688,
             "limits": {
               "chest": 124,
               "hip": 108,
               "shoulder": 51,
-              "waist": 86
+              "waist": 96
             },
-            "path": "/assets/3d/tide-short.m.man.5aca3f279a.glb"
+            "path": "/assets/3d/tide-short.m.man.e97cbcf729.glb"
           },
           "xl": {
-            "bytes": 134624,
+            "bytes": 195984,
             "limits": {
               "chest": 124,
               "hip": 121,
               "shoulder": 51,
-              "waist": 102
+              "waist": 114
             },
-            "path": "/assets/3d/tide-short.xl.man.4e7c7336f8.glb"
+            "path": "/assets/3d/tide-short.xl.man.3e0090eb39.glb"
           }
         },
         "woman": {
           "m": {
-            "bytes": 120796,
+            "bytes": 174944,
             "limits": {
               "chest": 124,
               "hip": 108,
               "shoulder": 46,
-              "waist": 86
+              "waist": 96
             },
-            "path": "/assets/3d/tide-short.m.woman.43c613aaf4.glb"
+            "path": "/assets/3d/tide-short.m.woman.b24af50c2d.glb"
           },
           "xl": {
-            "bytes": 134496,
+            "bytes": 200188,
             "limits": {
               "chest": 124,
               "hip": 121,
               "shoulder": 46,
-              "waist": 102
+              "waist": 114
             },
-            "path": "/assets/3d/tide-short.xl.woman.7bd3f89e1b.glb"
+            "path": "/assets/3d/tide-short.xl.woman.d24592db33.glb"
+          }
+        }
+      }
+    },
+    "vesper-vee": {
+      "display": {
+        "bytes": 116104,
+        "path": "/assets/3d/vesper-vee.display.544ac0282d.glb"
+      },
+      "fitted": {
+        "man": {
+          "m": {
+            "bytes": 297484,
+            "limits": {
+              "chest": 105,
+              "hip": 124,
+              "shoulder": 49,
+              "waist": 103
+            },
+            "path": "/assets/3d/vesper-vee.m.man.ab4eac524b.glb"
+          },
+          "xxl": {
+            "bytes": 368992,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/vesper-vee.xxl.man.c60c390979.glb"
+          }
+        },
+        "woman": {
+          "m": {
+            "bytes": 322704,
+            "limits": {
+              "chest": 105,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 103
+            },
+            "path": "/assets/3d/vesper-vee.m.woman.de1a014650.glb"
+          },
+          "xxl": {
+            "bytes": 399836,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/vesper-vee.xxl.woman.649f1ed142.glb"
           }
         }
       }

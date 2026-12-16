@@ -23,6 +23,25 @@ const config = [
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // A file this long is doing more than one job. Split it.
+      'max-lines': ['error', { max: 500, skipBlankLines: false, skipComments: false }],
+    },
+  },
+  {
+    // Buttons and inputs know nothing about clothes, so any page can use them.
+    files: ['src/components/ui/**', 'src/lib/**', 'src/hooks/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*', '@/content', '@/content/*', '@/domain/*', '@/server/*', '@/three/*'],
+              message: 'The shared kit stays free of app code. Pass what it needs as props.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -87,7 +106,7 @@ const config = [
   {
     // React Three Fiber animates by writing to scene objects inside useFrame.
     // That is its documented pattern, and it happens outside rendering.
-    files: ['src/features/three/**', 'src/features/**/*Scene.tsx'],
+    files: ['src/three/**', 'src/features/**/*Scene.tsx'],
     rules: { 'react-hooks/immutability': 'off' },
   },
   {

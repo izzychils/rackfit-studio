@@ -1,0 +1,80 @@
+import type { TopStyle } from '../garments/top/index.ts';
+
+const plain: TopStyle = {
+  neckline: 'crew',
+  ribHem: 0,
+  ribCuff: 0,
+  ribNeck: 2.2,
+  closure: 'none',
+  pockets: 'none',
+  bend: 0.2,
+  thickness: 0.15,
+};
+const shirt: TopStyle = { ...plain, neckline: 'collar', ribNeck: 0, closure: 'buttons', topstitch: true };
+const sweat: TopStyle = { ...plain, ribHem: 6, ribCuff: 6, ribNeck: 2.4, bend: 0.32, thickness: 0.4 };
+
+/** Construction details per product. Measurements live in the catalogue. */
+export const topStyles: Record<string, TopStyle> = {
+  'halo-bomber': {
+    ...sweat,
+    neckline: 'stand',
+    ribNeck: 4.2,
+    closure: 'zip',
+    pockets: 'welt',
+    bend: 0.28,
+    thickness: 0.45,
+    topstitch: true,
+  },
+  'field-overshirt': { ...shirt, pockets: 'chest-pair', bend: 0.3, thickness: 0.2 },
+  'dock-hoodie': { ...sweat, neckline: 'hood', ribHem: 6.5, ribCuff: 6.5, ribNeck: 0, pockets: 'kangaroo', thickness: 0.46 },
+  'loft-crew': sweat,
+  'anchor-tee': plain,
+  'terrace-long-sleeve': { ...plain, ribCuff: 4.5, ribNeck: 1.9, bend: 0.14, thickness: 0.12 },
+  'relay-vest': {
+    ...plain,
+    neckline: 'stand',
+    ribNeck: 0,
+    closure: 'zip',
+    pockets: 'welt',
+    bend: 0.45,
+    thickness: 0.8,
+    quilt: { pitch: 8.5, rise: 1.9 },
+  },
+  'mason-chore-coat': { ...shirt, pockets: 'patch', bend: 0.4, thickness: 0.25 },
+  'quill-oxford': { ...shirt, pockets: 'chest', bend: 0.24, thickness: 0.12, tail: 6 },
+  'cove-camp-shirt': { ...shirt, neckline: 'camp', pockets: 'chest', bend: 0.14, thickness: 0.1 },
+  'harbor-polo': { ...plain, neckline: 'collar', ribNeck: 0, closure: 'placket', bend: 0.2, thickness: 0.16, ribCuff: 2.4 },
+  'sable-tank': { ...plain, neckline: 'scoop', ribNeck: 1.4, bend: 0.16, thickness: 0.12 },
+  'atlas-varsity': {
+    ...sweat,
+    neckline: 'stand',
+    ribNeck: 3.4,
+    closure: 'buttons',
+    pockets: 'welt',
+    bend: 0.36,
+    thickness: 0.42,
+    contrastSleeves: true,
+  },
+  'summit-puffer': {
+    ...sweat,
+    neckline: 'stand',
+    ribHem: 0,
+    ribCuff: 3.5,
+    ribNeck: 0,
+    closure: 'zip',
+    pockets: 'welt',
+    bend: 0.46,
+    thickness: 0.9,
+    quilt: { pitch: 7.5, rise: 1.8 },
+  },
+  'rune-quarter-zip': {
+    ...sweat,
+    neckline: 'stand',
+    ribNeck: 5.5,
+    closure: 'half-zip',
+    bend: 0.3,
+    thickness: 0.36,
+    topstitch: true,
+  },
+  'vesper-vee': { ...sweat, neckline: 'vee', ribHem: 5, ribCuff: 5, ribNeck: 2, bend: 0.28, thickness: 0.34 },
+};
