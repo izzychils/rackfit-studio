@@ -3,6 +3,7 @@ import { catalog } from '@/content';
 import { piecesIn } from '@/features/studio/pieces';
 import { resetStudio, useStudio, volumeOf } from '@/features/studio/store';
 import { fromSearch, toSearch } from '@/features/studio/url';
+import { CATEGORIES } from '@/domain/catalog/schema';
 
 const state = () => useStudio.getState();
 
@@ -102,8 +103,18 @@ describe('address bar', () => {
     expect(fromSearch('?rail=nope')).toMatchObject({ category: 'tops' });
   });
 
-  it('hangs every colour when a category is small', () => {
-    expect(piecesIn('tops')).toHaveLength(catalog.inCategory('tops').length);
-    expect(piecesIn('shoes')).toHaveLength(6);
+  it('shows each style once when a category is full enough', () => {
+    for (const category of CATEGORIES) expect(piecesIn(category)).toHaveLength(catalog.inCategory(category).length);
+  });
+
+  it('opens a skirt on the woman mannequin, unless a body was already chosen', () => {
+    useStudio.getState().open({ productId: 'lumen-pleat-skirt' });
+    useStudio.getState().enterRoom('avatar');
+    expect(useStudio.getState().profile.presetId).toBe('woman');
+
+    useStudio.getState().setPreset('man');
+    useStudio.getState().back();
+    useStudio.getState().enterRoom('avatar');
+    expect(useStudio.getState().profile.presetId).toBe('man');
   });
 });

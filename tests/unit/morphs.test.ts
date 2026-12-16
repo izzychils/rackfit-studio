@@ -1,6 +1,6 @@
 import { BoxGeometry, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
-import { adoptMorphs, requireMorphs, setMorphs } from '@/features/three/morphs';
+import { adoptMorphs, requireMorphs, setMorphs } from '@/three/garment/morphs';
 
 /** What GLTFLoader produces: names on the mesh, none on the geometry. */
 function loaded() {

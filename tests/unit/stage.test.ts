@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { judgeFrame, toGrey } from '@/features/photo/frame-quality';
-import { frame } from '@/features/three/framing';
+import { frame } from '@/three/scene/framing';
 
 const none = { top: 0, right: 0, bottom: 0, left: 0 };
 const camera = { fov: 24 };

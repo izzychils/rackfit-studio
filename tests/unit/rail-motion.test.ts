@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRail, drag, goTo, grab, release, step } from '@/features/rack/motion';
+import { createRail, drag, goTo, grab, release, step } from '@/features/rack/scene/motion';
 
 const run = (rail: ReturnType<typeof createRail>, seconds: number, fps = 60) => {
   let moving = true;

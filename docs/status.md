@@ -6,7 +6,7 @@ Last updated 16 December 2026.
 
 | PRD item                                                | Where to see it                        |
 | ------------------------------------------------------- | -------------------------------------- |
-| 3D garment rack with 8 tops, and a 2D fallback          | Open the app. "List view" switches     |
+| 3D garment rack with 16 tops, and a 2D fallback         | `/studio`. "List view" switches        |
 | Two hero garments, two colours, five sizes each         | Halo Bomber, Field Overshirt           |
 | Same-SKU avatar comparison: front, side, back, drag     | Any garment, "Compare sizes on a body" |
 | Sizing explanation from measurements                    | Numbered points beside the avatar      |
@@ -15,19 +15,27 @@ Last updated 16 December 2026.
 | Clothsy integration: upload, start, poll, errors, quota | `src/server`. See "Not verified"       |
 | Shoe shelf, hero sneaker, shoes on the avatar           | "Shoes"                                |
 | Foot length lookup in the brand's own chart (P1)        | Any shoe                               |
-| Trousers on the avatar (P1)                             | "Bottoms"                              |
-| Save one look                                           | Bookmark on any piece                  |
+| Trousers and skirts on the avatar (P1)                  | "Bottoms"                              |
+| Save looks                                              | Bookmark on any piece, then `/saved`   |
+| Landing, shop, product, lookbook, about and help pages  | The header and footer                  |
+| Whole outfits on the avatar                             | "Dress the whole outfit", `/lookbook`  |
+| Tee designer                                            | `/design`                              |
+| Demo sign-in, skippable                                 | `/sign-in`                             |
 | Consent, session-only access, delete                    | Photo room, and `/privacy`             |
 
 ## Measured
 
-On a laptop with integrated Intel graphics, production build, 390 × 844 screen:
+On a laptop with integrated Intel graphics, production build, 1440 × 900 screen:
 
-|                                                   | Budget | Result       |
-| ------------------------------------------------- | ------ | ------------ |
-| First interactive 3D view, everything transferred | 4 MB   | about 1.1 MB |
-| Frame rate in a ten-second rack drag              | 30 fps | 60 fps       |
-| The same with the processor slowed four times     | 30 fps | 46 fps       |
+|                                                   | Budget | Result                   |
+| ------------------------------------------------- | ------ | ------------------------ |
+| First interactive 3D view, everything transferred | 4 MB   | about 1.9 MB             |
+| Frame rate while dragging the rack                | 30 fps | 48 fps                   |
+| Two dressed avatars, turning                      | 30 fps | 40 fps                   |
+| Landing page                                      | 30 fps | 60 fps                   |
+| Rack with the processor slowed four times         | 30 fps | 21 fps. Below the budget |
+
+The garments are far more detailed than in the first build, which is where the slowed-down figure went. A device that slow gives up resolution and then wind.
 
 This is encouraging, but it is not a phone. See below.
 
@@ -48,7 +56,7 @@ These need something this machine did not have. Do them before relying on them.
 | Live camera overlay for tops or shoes | P1, and first on the PRD's cut list. It has to be proven on the target phone, and a drifting overlay is worse than none |
 | Foot measurement from the camera      | The PRD asks for calibration against manual measurements first                                                          |
 | A sample Clothsy result               | There is no real output to use yet. Until there is, the app offers the avatar instead                                   |
-| Layered outfits, checkout             | Outside this build                                                                                                      |
+| Checkout, real accounts               | Outside this build. Sign-in is a demo behind an interface a real service can fill                                       |
 
 ## Sign-off checklist
 
@@ -60,6 +68,7 @@ These need something this machine did not have. Do them before relying on them.
 - [ ] Camera light goes off when leaving the photo room
 - [ ] Privacy copy reviewed against Clothsy's current terms
 - [ ] Site opens in a private window with no login
+- [ ] Demo sign-in is replaced, or its notice is still on the page
 
 ## Dates from the PRD
 

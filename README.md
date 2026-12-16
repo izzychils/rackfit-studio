@@ -2,8 +2,10 @@
 
 Browse a wardrobe, see a piece on your own photo, and compare how two sizes of it sit on a body like yours. Built for HackTheFashion Global '26.
 
+- **Shop, lookbook and product pages.** 37 pieces, with search and filters, and six outfits on a mannequin you can walk around.
 - **Rack and shelf.** Slide 3D garments along a rail, tap to turn one, tap again to open it. Everything also works as a 2D list and from the keyboard.
 - **Compare sizes.** The same piece in two sizes, side by side from one camera, with the measurements that explain the difference.
+- **Design a tee.** Draw with words, stamps or a picture, and see it printed on moving cloth. Pictures stay in the browser.
 - **On my photo.** One consented photo goes to [Clothsy AI](https://clothsyai.fabricvton.com/docs) and comes back as a labelled AI preview.
 
 ## Run it
@@ -15,9 +17,11 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The "Network" address it prints works too, so you can open it on a phone on the same Wi-Fi. Phones only allow the camera over https; run `npx next dev --experimental-https` to test that.
+Open http://localhost:3000. The studio is at `/studio`. The "Network" address it prints works too, so you can open it on a phone on the same Wi-Fi. Phones only allow the camera over https; run `npx next dev --experimental-https` to test that.
 
-Nothing needs configuring: the rack, avatar and size comparison work straight away, and photo try-on says it is not connected.
+Nothing needs configuring: everything except photo try-on works straight away, and photo try-on says it is not connected.
+
+Sign-in is a **demo**. Any email and password will do, “Continue as a guest” skips it, and no page requires it. See [docs/architecture.md](docs/architecture.md#sign-in) for how to connect a real service.
 
 To try the photo flow without a key, put `PHOTO_PROVIDER=simulated` in `.env.local`. Its images are stamped "Simulated" and are never presented as Clothsy results. For the real service, copy `.env.example` to `.env.local` and set `CLOTHSY_API_KEY`.
 
@@ -28,12 +32,12 @@ To try the photo flow without a key, put `PHOTO_PROVIDER=simulated` in `.env.loc
 | `npm run check`         | Lint, types and unit tests                                                |
 | `npm run test:e2e`      | Full journeys in Chromium against a production build                      |
 | `npm run assets:bake`   | Rebuilds the 3D garments from the catalogue's measurements. Takes a while |
-| `npm run assets:stills` | Re-photographs each colour for the 2D view and Clothsy                    |
+| `npm run assets:stills` | Re-photographs each colour and look, for the pages and for Clothsy        |
 
 ## Add a garment
 
-1. Add it to `src/content/`, with its measurements, colours and intended ease. The catalogue is checked when the app starts, so a mistake fails the build.
-2. Add how it is made (neckline, closure, pockets) to `tools/assets/styles.ts`.
+1. Add it to the right file in `src/content/products/`, with its measurements, colours and intended ease. The catalogue is checked when the app starts, so a mistake fails the build.
+2. Add how it is made (neckline, closure, pockets) to `tools/assets/styles/`.
 3. Run `npm run assets:bake -- your-product-id`, then `npm run assets:stills -- your-product-id`.
 
 No component changes. What a product offers comes from its `modes`, not from code that checks its category.
