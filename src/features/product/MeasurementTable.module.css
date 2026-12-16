@@ -1,0 +1,49 @@
+.details {
+  border-top: 1px solid var(--line);
+}
+
+.details summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.details table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.details caption {
+  padding-bottom: 12px;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.details th,
+.details td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.details th {
+  font-weight: 500;
+}
+
+.details tbody th {
+  padding-left: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.details [data-active='true'] {
+  background: var(--lilac-wash);
+}

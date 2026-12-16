@@ -1,0 +1,36 @@
+.picker {
+  display: grid;
+  gap: 8px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.head p:first-child {
+  font-weight: 550;
+}
+
+.head p:last-child {
+  color: var(--ink-2);
+}
+
+.single {
+  font-size: 15px;
+  text-align: center;
+}
+
+.many > div {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, 1fr);
+  border-radius: 26px;
+}
+
+@media (min-width: 900px) {
+  .single {
+    text-align: left;
+  }
+}

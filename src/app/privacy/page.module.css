@@ -1,0 +1,25 @@
+.page {
+  max-width: 62ch;
+  margin: 0 auto;
+  padding: 24px var(--gutter) 72px;
+}
+
+.page h1 {
+  margin: 28px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 8vw, 50px);
+  font-stretch: 87.5%;
+  font-weight: 450;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.page h2 {
+  margin: 28px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.page p {
+  color: #3f3846;
+}

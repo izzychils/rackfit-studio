@@ -1,0 +1,84 @@
+import { RoundButton } from '@/components/controls';
+import { formatPrice } from '@/domain/catalog/price';
+import { useReportInset } from '@/features/studio/insets';
+import { isShelved, piecesIn } from '@/features/studio/pieces';
+import { useStudio } from '@/features/studio/store';
+import { useTurntable } from '@/features/studio/turntable';
+import styles from './BrowseCaption.module.css';
+
+/**
+ * Everything the 3D rack can do, as ordinary HTML controls. The canvas is
+ * hidden from assistive technology because this says the same thing.
+ */
+export function BrowseCaption() {
+  const ref = useReportInset<HTMLElement>('caption', () => 'bottom');
+  const category = useStudio((s) => s.category);
+  const position = useStudio((s) => s.position[s.category]);
+  const facing = useStudio((s) => s.facing);
+  const { moveTo, tapPiece } = useStudio.getState();
+  const pieces = piecesIn(category);
+  const faced = facing === null ? undefined : pieces[facing];
+  const shelved = isShelved(category);
+
+  const tap = (index: number) => {
+    useTurntable.getState().reset();
+    tapPiece(index);
+  };
+
+  return (
+    <section ref={ref} className={styles.caption} aria-label={shelved ? 'Shelf' : 'Rack'}>
+      <ul className={styles.pieces}>
+        {pieces.map((piece, i) => (
+          <li key={piece.id}>
+            <button
+              type="button"
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) moveTo(i);
+              }}
+              onClick={() => tap(i)}
+            >
+              {facing === i ? 'Open ' : ''}
+              {piece.product.name}, {piece.colorway.label}, {formatPrice(piece.product.price)} sample price
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className={styles.lead}>
+        {faced && facing !== null ? (
+          <button type="button" className={styles.name} onClick={() => tap(facing)}>
+            <strong>{faced.product.name}</strong>
+            <span>
+              {faced.colorway.label}, {formatPrice(faced.product.price)}
+            </span>
+          </button>
+        ) : (
+          <p className={styles.hint}>
+            {shelved ? 'Tap one to bring it forward.' : 'Tap a piece to turn it.'}
+            <br />
+            Tap again to look closer.
+          </p>
+        )}
+      </div>
+
+      {!shelved && (
+        <div className={styles.steps}>
+          <RoundButton icon="back" label="Previous piece" disabled={position === 0} onClick={() => moveTo(position - 1)} />
+          <p className={`${styles.count} numeric`}>
+            {position + 1} of {pieces.length}
+          </p>
+          <RoundButton
+            icon="next"
+            label="Next piece"
+            disabled={position === pieces.length - 1}
+            onClick={() => moveTo(position + 1)}
+          />
+        </div>
+      )}
+
+      <p className="sr-only" role="status">
+        {faced ? `${faced.product.name} in ${faced.colorway.label} is facing you.` : ''}
+      </p>
+    </section>
+  );
+}

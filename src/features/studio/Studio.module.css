@@ -1,0 +1,49 @@
+.studio {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* The 2D route is an ordinary page and scrolls like one. */
+.studio[data-scroll='true'] {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  /* Sideways drags are ours. Vertical ones stay with the browser. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.main {
+  outline: none;
+}
+
+.main:focus-visible {
+  box-shadow: none;
+}
+
+.skip {
+  position: fixed;
+  z-index: 10;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: var(--pill);
+  transform: translateY(-80px);
+}
+
+.skip:focus {
+  transform: none;
+}

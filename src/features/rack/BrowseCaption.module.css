@@ -1,0 +1,100 @@
+.caption {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 108px;
+  padding: 12px var(--gutter) calc(22px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.caption > * {
+  pointer-events: auto;
+}
+
+.lead {
+  margin-right: auto;
+}
+
+.hint {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.name {
+  display: grid;
+  text-align: left;
+  animation: rise 320ms var(--ease);
+}
+
+.name strong {
+  font-family: var(--font-display);
+  font-size: 31px;
+  font-stretch: 87.5%;
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.name span {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.count {
+  min-width: 52px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Each piece is a real button that appears when the keyboard reaches it. */
+.pieces button {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 12px 20px;
+  color: #fff;
+  background: var(--ink);
+  border-radius: var(--pill);
+  font-size: 15px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.pieces button:focus-visible {
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .caption {
+    padding: 12px 32px 30px;
+  }
+
+  .name strong {
+    font-size: 42px;
+  }
+}

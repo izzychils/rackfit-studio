@@ -1,0 +1,175 @@
+.room {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 0 var(--gutter) calc(48px + env(safe-area-inset-bottom));
+}
+
+.title {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.title img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.title h1 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-stretch: 87.5%;
+  font-weight: 450;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.title p {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* The name is already beside the picture. */
+.title fieldset p {
+  display: none;
+}
+
+.start,
+.review,
+.progress {
+  display: grid;
+  gap: 12px;
+}
+
+.start > p {
+  margin-bottom: 4px;
+}
+
+.review > img {
+  width: auto;
+  height: auto;
+  max-height: 46dvh;
+  margin: 0 auto;
+  border-radius: var(--radius-m);
+}
+
+.consent {
+  display: grid;
+  gap: 2px;
+}
+
+.consent legend {
+  font-weight: 550;
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.notice,
+.problem {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-m);
+  background: var(--lilac-wash);
+}
+
+.problem {
+  background: var(--alert-wash);
+}
+
+.waiting {
+  position: relative;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+}
+
+.waiting img {
+  width: auto;
+  max-height: 46dvh;
+}
+
+.waiting[data-failed='true'] img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* A tape measure's width of light, moving down the photo. */
+.sweep {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 34%;
+  background: linear-gradient(to bottom, transparent, rgb(201 240 77 / 0.34) 92%, var(--lime) 98%, transparent);
+  animation: sweep 2.6s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+@keyframes sweep {
+  from {
+    top: -34%;
+  }
+
+  to {
+    top: 100%;
+  }
+}
+
+.message {
+  display: grid;
+  gap: 10px;
+}
+
+.message h2 {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-stretch: 87.5%;
+  line-height: 1.1;
+}
+
+.privacy {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.privacy button {
+  min-height: 36px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .room {
+    padding-top: 12px;
+  }
+}

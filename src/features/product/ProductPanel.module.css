@@ -1,0 +1,176 @@
+.panel {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 14px;
+  max-height: 54dvh;
+  padding: 0 var(--gutter) calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  animation: arrive 420ms var(--ease);
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
+}
+
+.layout[data-flat='true'] .panel {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+/* A wall is a quiet background. A shelf full of shoes is not. */
+.panel[data-solid='true'] {
+  padding-top: 18px;
+  background: var(--panel);
+  border-radius: 22px 22px 0 0;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.still {
+  width: min(100%, 420px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.title {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.index {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.title h1 {
+  padding: 0 36px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 9vw, 44px);
+  font-stretch: 87.5%;
+  font-weight: 450;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+}
+
+.price {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.price span {
+  color: var(--ink-2);
+}
+
+.save {
+  position: absolute;
+  top: 8px;
+  right: -8px;
+}
+
+.turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.turn:hover {
+  color: var(--ink);
+}
+
+.turn span {
+  width: 5px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  transition: width 240ms var(--ease);
+}
+
+.turn span[data-on='true'] {
+  width: 15px;
+  background: var(--ink);
+}
+
+.turn span:nth-of-type(2) {
+  margin-right: 5px;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.about {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.about p:first-child {
+  color: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .panel,
+  .layout[data-flat='true'] .panel {
+    position: absolute;
+    top: 0;
+    left: auto;
+    align-content: safe center;
+    gap: 20px;
+    width: 440px;
+    max-height: none;
+    padding: 80px 44px 40px;
+    overflow-y: auto;
+    background: var(--panel);
+    border-radius: 0;
+    animation-name: arrive-side;
+  }
+
+  .layout[data-flat='true'] {
+    min-height: calc(100dvh - 60px);
+  }
+
+  .layout[data-flat='true'] .panel {
+    min-height: 100dvh;
+  }
+
+  .still {
+    width: min(calc(100vw - 520px), calc(100dvh - 120px));
+    margin: 0 0 0 max(32px, calc((100vw - 440px - (100dvh - 120px)) / 2));
+  }
+
+  @keyframes arrive-side {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+
+  .title {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .title h1 {
+    padding: 0 40px 0 0;
+    font-size: 52px;
+  }
+}

@@ -1,0 +1,91 @@
+.camera {
+  display: grid;
+  gap: 12px;
+}
+
+.view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  max-height: 64dvh;
+  border-radius: var(--radius-m);
+  background: #17131d;
+}
+
+.view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A mirror is what people expect from the front camera. The photo is not. */
+.view video[data-mirrored='true'] {
+  transform: scaleX(-1);
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.advice {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  padding: 7px 16px;
+  border-radius: var(--pill);
+  color: #fff;
+  background: rgb(20 15 26 / 0.78);
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.advice[data-good='true'] {
+  color: var(--ink);
+  background: var(--lime);
+}
+
+.count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 148px;
+  font-stretch: 87.5%;
+  text-shadow: 0 4px 40px rgb(20 15 26 / 0.6);
+}
+
+.close,
+.flip {
+  position: absolute;
+  top: 12px;
+}
+
+.close {
+  left: 12px;
+}
+
+.flip {
+  right: 12px;
+}
+
+.note {
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.problem {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-m);
+  background: var(--alert-wash);
+}

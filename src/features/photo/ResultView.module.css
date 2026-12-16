@@ -1,0 +1,107 @@
+.result {
+  display: grid;
+  gap: 12px;
+}
+
+.compare {
+  position: relative;
+  overflow: hidden;
+  max-height: 68dvh;
+  margin: 0 auto;
+  border-radius: var(--radius-m);
+  background: #e5dcdc;
+}
+
+.compare img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(29 24 36 / 0.5);
+  transform: translate(-50%, -50%);
+}
+
+.compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.compare:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px var(--lime);
+}
+
+.tag {
+  position: absolute;
+  top: 12px;
+  padding: 4px 12px;
+  border-radius: var(--pill);
+  color: #fff;
+  background: rgb(20 15 26 / 0.74);
+  font-size: 13px;
+  font-weight: 550;
+  pointer-events: none;
+}
+
+.tag[data-side='before'] {
+  left: 12px;
+}
+
+.tag[data-side='after'] {
+  right: 12px;
+  color: var(--ink);
+  background: var(--lime);
+}
+
+.result figcaption {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.result figcaption strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.broken {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-m);
+  background: var(--alert-wash);
+}

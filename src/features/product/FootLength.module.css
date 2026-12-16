@@ -1,0 +1,44 @@
+.foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.foot label {
+  font-weight: 550;
+}
+
+.foot p {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.foot > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 36px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field input {
+  width: 74px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: #fff;
+  font-size: 16px;
+  text-align: center;
+}
