@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# next / build
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# env — never commit real keys
+.env*
+!.env.example
+
+# tests
+coverage/
+test-results/
+playwright-report/
+
+# tooling
+.vercel
+.DS_Store
+*.log
+.claude/
+
+# Local reference material (third-party videos and the PRD). Not ours to publish.
+ref/
+
+# scratch
+.tmp/
