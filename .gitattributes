@@ -1,0 +1,4 @@
+# The same line endings everywhere, so the format check agrees on every machine.
+* text=auto eol=lf
+*.glb binary
+*.png binary
