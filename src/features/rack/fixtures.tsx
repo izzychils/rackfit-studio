@@ -28,16 +28,15 @@ function Metal() {
   return <meshStandardMaterial color="#c3c4cb" metalness={0.9} roughness={0.28} />;
 }
 
+/** Half the width of hanger that can be seen inside a collar, in metres. */
+const VISIBLE = 0.086;
+
 function WoodHanger({ halfWidth }: { halfWidth: number }) {
   const shoulders = useMemo(() => {
-    const curve = new CatmullRomCurve3([
-      // A touch below where the cloth was draped, so wood never shows through.
-      v(-halfWidth * 0.72, -0.051),
-      v(-halfWidth * 0.55, -0.035),
-      v(0, -0.009),
-      v(halfWidth * 0.55, -0.035),
-      v(halfWidth * 0.72, -0.051),
-    ]);
+    // Follows the bar the cloth was draped over, but stops just past the neck
+    // opening. The rest is always covered, and thin cloth can dip through it.
+    const at = (x: number) => v(x, -0.008 - 0.046 * (Math.abs(x) / halfWidth));
+    const curve = new CatmullRomCurve3([at(-VISIBLE), at(-VISIBLE / 2), at(0), at(VISIBLE / 2), at(VISIBLE)]);
     return new TubeGeometry(curve, 48, 0.0062, 10);
   }, [halfWidth]);
   return (
