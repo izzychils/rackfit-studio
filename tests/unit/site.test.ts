@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { catalog } from '@/content';
+import { wardrobe as catalog } from '@/content';
 import { assets } from '@/content/manifest';
 import { COMPANIONS, LOOKS } from '@/content/outfits';
-import { defaultProfile, PRESET_IDS } from '@/domain/avatar/profile';
+import { applyVolume, defaultProfile, PRESET_IDS } from '@/domain/avatar/profile';
 import { placeOf } from '@/domain/catalog/kinds';
 import { CATEGORIES } from '@/domain/catalog/schema';
 import { searchProducts } from '@/domain/catalog/search';
-import { dress } from '@/domain/styling/outfit';
+import { dress, wearing, type PieceRef } from '@/domain/styling/outfit';
 import { createDemoAuth } from '@/features/auth/demo-client';
 import type { Account } from '@/features/auth/types';
 
@@ -29,6 +29,23 @@ describe('searchProducts', () => {
 });
 
 describe('outfits', () => {
+  const place = (id: string) => placeOf(catalog.find(id)!.asset.kind);
+
+  it("puts the shopper's own pieces first and fills only what they left open", () => {
+    const house = [{ productId: 'drift-jean' }, { productId: 'orbit-low' }];
+    expect(wearing({}, house, place)).toEqual(house);
+    expect(wearing({ lower: { productId: 'ridge-cargo' }, feet: null }, house, place)).toEqual([{ productId: 'ridge-cargo' }]);
+  });
+
+  it('keeps a size the shopper picked, and otherwise finds one that goes around', () => {
+    const large = applyVolume(defaultProfile('man'), 1);
+    const size = (pieces: PieceRef[]) => dress(catalog, assets, large, pieces).map((s) => s.size.id);
+    expect(size([{ productId: 'halo-bomber', sizeId: 's' }])).toEqual(['s']);
+    expect(size([{ productId: 'halo-bomber' }])).toEqual(['xxl']);
+    // Nobody is left without trousers because the largest pair is too small.
+    expect(size([{ productId: 'drift-jean' }])).toEqual(['xxl']);
+  });
+
   it.each(LOOKS)('$title can be worn whole on its mannequin', (look) => {
     const worn = dress(catalog, assets, defaultProfile(look.preset), look.pieces);
     expect(worn.map((s) => s.product.id)).toEqual(look.pieces.map((p) => p.productId));

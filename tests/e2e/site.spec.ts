@@ -15,12 +15,18 @@ test('links from before the landing page still open the studio', async ({ page }
   await expect(page.getByRole('radio', { name: 'Ink' })).toBeChecked();
 });
 
-test('the fit demo follows the slider', async ({ page }) => {
-  await page.goto('/how-it-works');
-  const size = page.getByRole('listitem').filter({ hasText: '108 cm around' });
-  await expect(size).toContainText('As intended');
-  await page.getByRole('slider', { name: 'Chest' }).fill('112');
-  await expect(size).toContainText('Too tight');
+test('the size finder picks a size for a chest, and carries it to the studio', async ({ page }) => {
+  await page.goto('/');
+  const finder = page.locator('#your-size');
+  await expect(finder.getByRole('radio', { name: /^M\b.*Just right/ })).toBeChecked();
+  await finder.getByRole('slider', { name: 'Your chest' }).fill('106');
+  await expect(finder.getByRole('radio', { name: /^L\b/ })).toBeChecked();
+
+  // Any size can be tried, also one that is too small.
+  await finder.getByRole('radio', { name: /^S\b.*Too small/ }).check({ force: true });
+  await expect(finder.getByRole('status')).toContainText('S is too small');
+  await finder.getByRole('link', { name: /^Compare S and L/ }).click();
+  await expect(page).toHaveURL(/item=halo-bomber.*size=s.*vs=l/);
 });
 
 test('search finds a piece by fabric, and says so when nothing matches', async ({ page }) => {
@@ -92,7 +98,12 @@ test('anyone can get past the demo sign-in, and the password is never kept', asy
 
 test('a design is drawn, undone and kept per side', async ({ page }) => {
   await page.goto('/design');
-  await expect(page.getByText('Add some words, a stamp or a picture')).toBeVisible();
+  const blank = page.getByText('Add some words, a stamp or a picture');
+  // It opens on an example, and clears on request.
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  await expect(blank).toBeHidden();
+  await page.getByRole('button', { name: 'Blank' }).click();
+  await expect(blank).toBeVisible();
   await page.getByRole('button', { name: 'Stamps' }).click();
   await page.getByRole('button', { name: 'Add sun stamp' }).click();
   await expect(page.getByRole('group', { name: 'Ink' })).toBeVisible();
@@ -121,7 +132,11 @@ test('a design is drawn, undone and kept per side', async ({ page }) => {
 });
 
 test('an unknown address offers a way back', async ({ page }) => {
-  const response = await page.goto('/nowhere');
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole('main').getByRole('link', { name: 'Open the studio' })).toBeVisible();
+  for (const address of ['/nowhere', '/shop/not-a-piece']) {
+    const response = await page.goto(address);
+    expect(response?.status(), address).toBe(404);
+    await expect(page.getByRole('main').getByRole('link', { name: 'Open the studio' })).toBeVisible();
+    // One header, not the site's and another inside it.
+    await expect(page.getByRole('banner')).toHaveCount(1);
+  }
 });

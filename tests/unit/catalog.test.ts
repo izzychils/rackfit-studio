@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalog } from '@/content';
 import manifestJson from '@/content/asset-manifest.json';
 import { defaultProfile, PRESET_IDS, setDimension } from '@/domain/avatar/profile';
-import { previewAvailability, type AssetManifest } from '@/domain/catalog/assets';
+import { garmentShapes, goesAround, previewOf, strainShape, type AssetManifest } from '@/domain/catalog/assets';
 import { Catalog } from '@/domain/catalog/catalog';
 import type { ProductInput } from '@/domain/catalog/schema';
 import { footwearGuidance } from '@/domain/fit/footwear';
@@ -43,11 +43,11 @@ describe('Catalog', () => {
     ['a default size that does not exist', { defaultSizeId: 'xl' }, /defaultSizeId/],
     ['photo try-on for shoes', { category: 'shoes' }, /garments only/],
   ])('rejects %s', (_name, change, message) => {
-    expect(() => new Catalog([{ ...tee, ...change } as ProductInput])).toThrow(message);
+    expect(() => Catalog.parse([{ ...tee, ...change } as ProductInput])).toThrow(message);
   });
 
   it('rejects duplicate ids', () => {
-    expect(() => new Catalog([tee, tee])).toThrow(/duplicate/);
+    expect(() => Catalog.parse([tee, tee])).toThrow(/duplicate/);
   });
 });
 
@@ -76,39 +76,63 @@ describe('baked assets', () => {
     expect(rack).toBeLessThan(4 * 1024 * 1024);
   });
 
-  it('can show both hero garments in M and XXL on both presets', () => {
-    for (const p of catalog.products.filter((x) => x.hero && x.asset.kind === 'top'))
-      for (const preset of PRESET_IDS)
-        for (const size of ['m', 'xxl'])
-          expect(previewAvailability(manifest, p, size, defaultProfile(preset)).available, `${p.id} ${size} ${preset}`).toBe(
-            true,
-          );
+  it('can show every size of every garment, on every body it is made for', () => {
+    const garments = catalog.products.filter((p) => p.modes.includes('avatar') && p.modes.includes('fit'));
+    expect(garments).toHaveLength(24);
+    const missing = garments.flatMap((p) =>
+      PRESET_IDS.flatMap((preset) =>
+        p.sizes
+          .filter(({ id }) => !previewOf(manifest, p, id, defaultProfile(preset)).available)
+          .map(({ id }) => `${p.id} ${id} ${preset}`),
+      ),
+    );
+    expect(missing).toEqual([]);
   });
 });
 
-describe('previewAvailability', () => {
+describe('previewOf', () => {
   const bomber = catalog.find('halo-bomber')!;
+  const man = defaultProfile('man');
 
-  it('refuses the size that cannot go around a 98 cm chest', () => {
-    expect(previewAvailability(manifest, bomber, 's', defaultProfile('man'))).toMatchObject({
-      available: false,
-      reason: 'too-small',
-    });
+  it('shows a size that is too small, and names where it is stretched', () => {
+    expect(previewOf(manifest, bomber, 's', man)).toMatchObject({ available: true, stretched: ['chest'], outside: [] });
+    expect(previewOf(manifest, bomber, 'm', man)).toMatchObject({ available: true, stretched: [], outside: [] });
   });
 
-  it('refuses a body larger than the size was draped over', () => {
-    const profile = setDimension(defaultProfile('man'), 'chest', 116, 'slider');
-    expect(previewAvailability(manifest, bomber, 'm', profile)).toEqual({
-      available: false,
-      reason: 'too-small',
-      exceeded: ['chest'],
-    });
-    expect(previewAvailability(manifest, bomber, 'xxl', profile).available).toBe(true);
+  it('knows a body that is larger than the cloth', () => {
+    const broad = setDimension(man, 'chest', 116, 'slider');
+    expect(previewOf(manifest, bomber, 'm', broad)).toMatchObject({ available: true, stretched: ['chest'] });
+    expect(goesAround(manifest, bomber, 'm', broad)).toBe(false);
+    expect(goesAround(manifest, bomber, 'xxl', broad)).toBe(true);
   });
 
-  it('refuses a measurement the avatar cannot show', () => {
-    const profile = setDimension(defaultProfile('man'), 'waist', 140, 'measured');
-    expect(previewAvailability(manifest, bomber, 'xxl', profile)).toMatchObject({ available: false, reason: 'outside-range' });
+  it('says when the mannequin itself cannot take a number', () => {
+    const profile = setDimension(man, 'waist', 140, 'measured');
+    expect(previewOf(manifest, bomber, 'xxl', profile)).toMatchObject({ available: true, outside: ['waist'] });
+  });
+});
+
+describe('garmentShapes', () => {
+  const limits = { chest: 106, waist: 120, hip: 80, shoulder: 51 };
+
+  it('follows the body in real cloth up to the limit, then stretches', () => {
+    // 106 is halfway from 88 to 124.
+    expect(garmentShapes('man', limits, { chest: 0.25, waist: 0.5, hip: 0, shoulder: 1 })).toMatchObject({
+      chest: 0.25,
+      [strainShape('chest')]: 0,
+      waist: 0.5,
+      shoulder: 1,
+    });
+    const past = garmentShapes('man', limits, { chest: 0.75, waist: 0, hip: 0.4, shoulder: 0 });
+    expect(past['chest']).toBe(0.5);
+    expect(past[strainShape('chest')]).toBeCloseTo(0.5);
+    // Too small even for the slimmest body, so all of it is stretch.
+    expect(past['hip']).toBe(0);
+    expect(past[strainShape('hip')]).toBeCloseTo(0.4);
+  });
+
+  it('leaves out a stretched shape the file does not have', () => {
+    expect(garmentShapes('man', limits, { chest: 0, waist: 1, hip: 0, shoulder: 1 })).not.toHaveProperty(strainShape('waist'));
   });
 });
 

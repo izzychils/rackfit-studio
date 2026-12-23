@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { catalog } from '@/content';
+import { wardrobe as catalog } from '@/content';
 import { silentLogger } from '@/server/log';
 import type { ProviderStatus, TryOnProvider } from '@/server/providers/types';
 import { Quota, type QuotaLimits } from '@/server/quota';

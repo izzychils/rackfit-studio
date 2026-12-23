@@ -42,6 +42,35 @@ describe('studio selection', () => {
     expect(state().position.tops).toBe(index);
   });
 
+  it('keeps on what was tried while another piece is chosen', () => {
+    state().tryOn({ productId: 'halo-bomber', colorId: 'ink' });
+    state().selectSize('l');
+    state().swap({ productId: 'orbit-low' });
+    expect(state()).toMatchObject({ stage: 'fitting', room: 'avatar', category: 'shoes', selection: { productId: 'orbit-low' } });
+    expect(state().worn).toEqual({ upper: { productId: 'halo-bomber', colorId: 'ink', sizeId: 'l' } });
+    state().swap({ productId: 'drift-jean' });
+    expect(state().worn.feet).toMatchObject({ productId: 'orbit-low' });
+    // Trying another top replaces the first one.
+    state().swap({ productId: 'anchor-tee' });
+    state().back();
+    expect(state().worn.upper).toMatchObject({ productId: 'anchor-tee' });
+  });
+
+  it('leaves a part bare once it has been taken off', () => {
+    state().tryOn({ productId: 'halo-bomber' });
+    state().takeOff('feet');
+    expect(state().worn.feet).toBeNull();
+  });
+
+  it('leaves the photo room only for a piece it cannot take', () => {
+    state().open({ productId: 'halo-bomber' });
+    state().enterRoom('photo');
+    state().swap({ productId: 'drift-jean' });
+    expect(state()).toMatchObject({ stage: 'fitting', room: 'photo' });
+    state().swap({ productId: 'orbit-low' });
+    expect(state()).toMatchObject({ stage: 'fitting', room: 'avatar' });
+  });
+
   it('never compares a size with itself', () => {
     state().open({ productId: 'halo-bomber' });
     state().selectSize('xxl');

@@ -25,7 +25,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npm run start -- -p ${port}`,
-    url: `http://localhost:${port}/api/health`,
+    url: `http://localhost:${port}/api/v1/health`,
     timeout: 300_000,
     reuseExistingServer: !process.env['CI'],
     env: {

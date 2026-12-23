@@ -121,7 +121,7 @@ describe('TryOnService.get', () => {
     const { service, provider, job } = await started();
     provider.status = { status: 'success', resultUrl: 'https://provider.example/secret' };
     const view = await service.get(alice.sessionId, job.id);
-    expect(view).toMatchObject({ status: 'ready', imageUrl: `/api/try-ons/${job.id}/image`, variantId: lilac });
+    expect(view).toMatchObject({ status: 'ready', imageUrl: `/api/v1/try-ons/${job.id}/image`, variantId: lilac });
     expect(JSON.stringify(view)).not.toMatch(/provider/);
   });
 

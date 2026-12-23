@@ -52,10 +52,40 @@ test('one piece carries from the rack to the avatar to a photo', async ({ page }
   await expect(page.getByText('gone from RackFit')).toBeVisible();
 });
 
-test('a size that cannot go around the body is not drawn', async ({ page }) => {
+test('a size that is too small is still shown, and says it is stretched', async ({ page }) => {
   await page.goto('/studio?item=halo-bomber&size=s&room=avatar&vs=m');
-  await expect(page.getByText('Preview unavailable')).toBeVisible();
+  await expect(page.getByText(/Too small at the .*shown stretched/)).toBeVisible();
   await expect(page.getByText(/Likely too tight at the/)).toBeVisible();
+  await expect(page.getByText(/unavailable/i)).toHaveCount(0);
+});
+
+test('one piece is swapped for another of a different kind without leaving the room', async ({ page }) => {
+  await page.goto('/studio?item=orbit-low&room=avatar&vs=none');
+  await expect(page.getByRole('heading', { name: 'Orbit Low' })).toBeVisible();
+  await page.getByRole('group', { name: 'Kind of piece' }).getByRole('button', { name: 'Bottoms' }).click();
+  await expect(page.locator('[data-dressed="true"]')).toBeVisible({ timeout: 40_000 });
+  // On a slow connection the old trousers stay on for a while, and the page says why.
+  await page.route(/ridge-cargo\.\w+\.man/, async (route) => {
+    await new Promise((done) => setTimeout(done, 2500));
+    await route.continue();
+  });
+  await page.getByRole('button', { name: /^Ridge Cargo/ }).click();
+  await expect(page.getByText('Changing…')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ridge Cargo' })).toBeVisible();
+  await expect(page).toHaveURL(/item=ridge-cargo.*room=avatar/);
+
+  await expect(page.getByText('Changing…')).toHaveCount(0, { timeout: 30_000 });
+
+  // The shoes stay on, and can be taken off.
+  await page.getByRole('button', { name: 'Take off Orbit Low' }).click();
+  await expect(page.getByRole('button', { name: 'Take off Orbit Low' })).toHaveCount(0);
+});
+
+test('a look from the lookbook is worn in the studio', async ({ page }) => {
+  await page.goto('/lookbook/cold-start');
+  await page.getByRole('link', { name: 'Wear it in the studio' }).click();
+  await expect(page.getByRole('heading', { name: 'Summit Puffer' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Take off / })).toHaveCount(2);
 });
 
 test('a suggestion appears only after real measurements', async ({ page }) => {

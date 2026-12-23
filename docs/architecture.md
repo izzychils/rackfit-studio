@@ -5,14 +5,16 @@ One catalogue feeds three engines that do not know about each other: Clothsy for
 ```
 src/
   app/          Pages and API routes. Thin: they parse, call, and respond
-                (site) has the header and footer, (auth) does not, studio is full screen
+                (site) has the header and footer, (auth) does not, studio is full screen,
+                admin is the dashboard, api/v1 answers when no API is connected
   components/
     ui/         Buttons, inputs, search bar, chips, cards. One folder each, no app code
     layout/     Header, footer, page sections
-    motion/     Scroll reveals, headlines and the marquee, on anime.js
-    product/    The product card and grid
-  features/     One folder per thing a shopper does: studio, rack, fitting, photo,
-                shop, looks, designer, saved, auth, landing
+    motion/     Scroll reveals and headlines, on anime.js
+    stage/      A 3D stage that shows a picture until it is ready
+    product/    The product card, grid and price
+  features/     One folder per thing people do: studio, rack, fitting, wardrobe, photo,
+                shop, looks, designer, saved, auth, landing, admin
   three/        Everything 3D: fabrics, shaders, materials, garments, figures, stages
   domain/       Rules with no framework: catalogue, search, outfits, body, fit, try-on
   content/      The products and looks, and the manifest of baked 3D files
@@ -21,7 +23,8 @@ src/
   config/       Site name and navigation
   styles/       Design tokens and base styles
 tools/assets/   Offline generator: body, cloth, garments, footwear, accessories
-tests/          unit/ for rules and the server, e2e/ for journeys
+tests/          unit/ for rules and the server, e2e/ for journeys, connected/ for journeys
+                with an API, stand-in/ for the API those use
 ```
 
 ESLint enforces the directions: `domain` imports nothing from the app or a framework, `features` cannot import `server`, `server` cannot import `features`, and `components/ui`, `lib` and `hooks` cannot import any app code. It also fails any file over 500 lines.
@@ -34,9 +37,21 @@ Colours, sizes and radii live in `styles/tokens.css`. The interface is drawn wit
 
 `features/studio/store.ts` holds the piece, colour and size once. The rack, photo room and avatar read it, so nothing is chosen twice. The address bar mirrors it, which makes a look shareable and the back button work. Body measurements are never put in the URL.
 
+## The RackFit API
+
+`RACKFIT_API_ORIGIN` connects this site to the Python API. It is read while building.
+
+- **The browser only talks to this site.** `next.config.ts` passes everything under `/api/v1` on to the API, so its session cookie belongs to this site and there is no CORS to set up. Without an API, the routes in `app/api/v1` answer the same addresses in the same shape.
+- **`domain/try-on/wire.ts` is the only place that knows the API's spelling.** Everything past it uses the app's own types.
+- **The API decides what is for sale, at what price and in which colours.** `domain/catalog/feed.ts` lays its product list over the pieces this site can draw. A piece the API does not list, or hides, leaves the shop. A product this site has no 3D shape for is sold with pictures only.
+- **A slow or broken API does not take the shop down.** The list is kept for a minute. After a failure the built-in pieces are shown, and the API is left alone for 30 seconds.
+- **The dashboard at `/admin`** talks to `/api/v1/admin`. Its tokens stay in the browser tab, or on the computer if the admin asks for that. After a change it calls `/api/catalogue/refresh`, so the shop is up to date on the next visit.
+
+`npm run api:stand-in` runs a small API that follows the two API guides and keeps everything in memory. It is for tests and for trying the dashboard. It listens on this computer only.
+
 ## Sign-in
 
-`features/auth/types.ts` defines `AuthClient`, which is everything the app asks of sign-in. `demo-client.ts` is a stand-in that accepts anyone and keeps only a name and email in the browser. To connect a real service, write another `AuthClient` and choose it in `client.ts`. No page changes. Nothing is protected by the demo, so do not put anything private behind it.
+`features/auth/types.ts` defines `AuthClient`, which is everything the app asks of sign-in. `demo-client.ts` is a stand-in that accepts anyone and keeps only a name and email in the browser. To connect a real service, write another `AuthClient` and choose it in `client.ts`. No page changes. Nothing is protected by the demo, so do not put anything private behind it. The dashboard does not use it: its sign-in is the API's own.
 
 ## Photo try-on
 
@@ -69,7 +84,7 @@ It declines to answer rather than guess:
 
 - A missing critical measurement means no overall label.
 - A size is suggested only when the shopper typed every critical measurement. Presets and sliders describe the avatar, and the wording says so.
-- A size that was never draped over a body that large shows "Preview unavailable". Geometry is not stretched to fit.
+- A size that is too small for the body is still drawn, so there is always something to see. Past the point where the real cloth runs out it is pulled over the body, and the stage says "shown stretched" and names where. The numbers beside it do not change.
 
 ## 3D
 
@@ -78,6 +93,15 @@ Each page has at most one canvas, and it is removed when it scrolls out of view.
 **Cloth** (`three/materials/cloth-material.ts`) is three.js's physical material with six small additions: the weave's own shading, creases, baked ambient light, wind, a colour that pours in, and printing. Each lives in `three/shaders` or `three/fabrics`.
 
 **Wind** runs on the graphics card. Every vertex carries how freely it can move, worked out when the garment was draped, so a pinned shoulder stays put and a hem ripples. The shadow pass runs the same code. It stops for anyone who asks for reduced motion.
+
+**Swapping.** `features/wardrobe/PieceSwitcher.tsx` changes the piece without leaving the room. The store keeps what else is being worn, so shoes stay on while trousers change.
+
+**Starting without a stall.** Building a shader can take a graphics driver a second, and a page that draws too early stands still until it is done. So nothing is drawn before it is ready:
+
+- `three/scene/use-compiled.ts` keeps each object out of sight until its shaders are built, which happens beside the page. Use `useGarment`, or `useCompiled` for anything else with a material of its own.
+- `three/scene/room-light.ts` makes the room's reflections the same way, and `Stage` draws its first frame once the room is lit.
+- `three/fabrics/painter.ts` draws the weaves in a worker. Without one, the page draws them itself.
+- `three/figure/Figure.tsx` puts a new outfit on out of sight, and swaps it in when it is complete.
 
 **Outfits.** Every garment is draped on the bare body, so two together would fight for the same few millimetres. `three/shaders/layer.ts` draws trousers in under a top and lets the top win. `domain/styling/outfit.ts` decides what can be worn together and in which size.
 
@@ -98,4 +122,4 @@ If a device stays below 25 frames a second, the stage gives up resolution, then 
 | Real accounts          | An `AuthClient`, and one line in `features/auth/client.ts`                       |
 | Another try-on service | A `TryOnProvider`, and one line in `container.ts`                                |
 | A live overlay         | A new `mode`, so products opt in one at a time                                   |
-| A real product feed    | Replace `content/index.ts`. The schema check stays                               |
+| A product to sell      | The dashboard, or any other client of the API                                    |

@@ -14,7 +14,7 @@ const view = (id: string, change: Partial<TryOnView> = {}): TryOnView => ({
   expiresAt: '2026-12-15T23:00:00.000Z',
   ...change,
 });
-const ready = (id: string) => view(id, { status: 'ready', imageUrl: `/api/try-ons/${id}/image` });
+const ready = (id: string) => view(id, { status: 'ready', imageUrl: `/api/v1/try-ons/${id}/image` });
 
 function setup(api: Partial<PhotoApi>) {
   const full: PhotoApi = {

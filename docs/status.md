@@ -1,41 +1,49 @@
 # Status against the PRD
 
-Last updated 16 December 2026.
+Last updated 24 December 2026.
 
 ## Built
 
-| PRD item                                                | Where to see it                        |
-| ------------------------------------------------------- | -------------------------------------- |
-| 3D garment rack with 16 tops, and a 2D fallback         | `/studio`. "List view" switches        |
-| Two hero garments, two colours, five sizes each         | Halo Bomber, Field Overshirt           |
-| Same-SKU avatar comparison: front, side, back, drag     | Any garment, "Compare sizes on a body" |
-| Sizing explanation from measurements                    | Numbered points beside the avatar      |
-| Body presets, volume, four measurements, finishes       | "Body" in the avatar room              |
-| Guided camera still, countdown, retake, upload          | "Try it on my photo"                   |
-| Clothsy integration: upload, start, poll, errors, quota | `src/server`. See "Not verified"       |
-| Shoe shelf, hero sneaker, shoes on the avatar           | "Shoes"                                |
-| Foot length lookup in the brand's own chart (P1)        | Any shoe                               |
-| Trousers and skirts on the avatar (P1)                  | "Bottoms"                              |
-| Save looks                                              | Bookmark on any piece, then `/saved`   |
-| Landing, shop, product, lookbook, about and help pages  | The header and footer                  |
-| Whole outfits on the avatar                             | "Dress the whole outfit", `/lookbook`  |
-| Tee designer                                            | `/design`                              |
-| Demo sign-in, skippable                                 | `/sign-in`                             |
-| Consent, session-only access, delete                    | Photo room, and `/privacy`             |
+| PRD item                                                | Where to see it                                          |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| 3D garment rack with 16 tops, and a 2D fallback         | `/studio`. "List view" switches                          |
+| Two hero garments, two colours, five sizes each         | Halo Bomber, Field Overshirt                             |
+| Same-SKU avatar comparison: front, side, back, drag     | Any garment, "Compare sizes on a body"                   |
+| Sizing explanation from measurements                    | Numbered points beside the avatar                        |
+| Every size of every garment on every body               | A size that is too small is shown stretched, and says so |
+| Swapping pieces without leaving the room                | "Tops, Bottoms, Shoes" beside the avatar                 |
+| Size finder on the landing page                         | `/`, "Which size is yours?"                              |
+| Body presets, volume, four measurements, finishes       | "Body" in the avatar room                                |
+| Guided camera still, countdown, retake, upload          | "Try it on my photo"                                     |
+| Clothsy integration: upload, start, poll, errors, quota | The Python API, or `src/server` without it               |
+| Dashboard: products, colours, pictures, try-ons, team   | `/admin`, once an API is connected                       |
+| Products and prices from the API                        | Everywhere, once an API is connected                     |
+| Shoe shelf, hero sneaker, shoes on the avatar           | "Shoes"                                                  |
+| Foot length lookup in the brand's own chart (P1)        | Any shoe                                                 |
+| Trousers and skirts on the avatar (P1)                  | "Bottoms"                                                |
+| Save looks                                              | Bookmark on any piece, then `/saved`                     |
+| Landing, shop, product, lookbook, about and help pages  | The header and footer                                    |
+| Whole outfits on the avatar                             | "Dress the whole outfit", `/lookbook`                    |
+| Tee designer                                            | `/design`                                                |
+| Demo sign-in, skippable                                 | `/sign-in`                                               |
+| Consent, session-only access, delete                    | Photo room, and `/privacy`                               |
 
 ## Measured
 
 On a laptop with integrated Intel graphics, production build, 1440 × 900 screen:
 
-|                                                   | Budget | Result                   |
-| ------------------------------------------------- | ------ | ------------------------ |
-| First interactive 3D view, everything transferred | 4 MB   | about 1.9 MB             |
-| Frame rate while dragging the rack                | 30 fps | 48 fps                   |
-| Two dressed avatars, turning                      | 30 fps | 40 fps                   |
-| Landing page                                      | 30 fps | 60 fps                   |
-| Rack with the processor slowed four times         | 30 fps | 21 fps. Below the budget |
+|                                                           | Budget | Result       |
+| --------------------------------------------------------- | ------ | ------------ |
+| First interactive 3D view, everything transferred         | 4 MB   | about 2.2 MB |
+| Frame rate while dragging the rack                        | 30 fps | 44 fps       |
+| Two dressed avatars, turning                              | 30 fps | 40 fps       |
+| Landing page                                              | 30 fps | 60 fps       |
+| Rack on a phone-sized screen, processor slowed four times | 30 fps | 33 fps       |
+| Main content on screen: landing, shop, rack               | 2.5 s  | 0.3 to 0.9 s |
+| Page held up while it loads: landing                      |        | 0.8 s        |
+| Page held up while it loads: rack                         |        | 0.4 s        |
 
-The garments are far more detailed than in the first build, which is where the slowed-down figure went. A device that slow gives up resolution and then wind.
+The last two were 4.7 s and 3.1 s until shaders, room light and fabrics were prepared beside the page instead of on it. See "Starting without a stall" in [architecture.md](architecture.md). The first visit after a deployment is slower, because the pictures are resized then.
 
 This is encouraging, but it is not a phone. See below.
 
@@ -43,6 +51,7 @@ This is encouraging, but it is not a phone. See below.
 
 These need something this machine did not have. Do them before relying on them.
 
+- [ ] **The real Python API.** Its public address answered "Domain not connected". The shop and the dashboard were tested against a stand-in written from the API guides (`tests/stand-in`), not the API itself.
 - [ ] **A real Clothsy call.** No team key was available. The client follows the published API and is tested against recorded shapes, but it has never spoken to the live service.
 - [ ] **A real phone.** It was checked in Chromium at phone sizes. Frame rate on a mid-range Android, and anything on iOS Safari, is unmeasured.
 - [ ] **A real camera.** Denial, start and stop are tested with a stand-in stream.
