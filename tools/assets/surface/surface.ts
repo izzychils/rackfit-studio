@@ -2,8 +2,8 @@ import { quadsOf, type ClothModel, type Panel } from '../cloth/model.ts';
 import { merge, subtract, type Mesh } from '../core/mesh.ts';
 import { clamp, type Vec3 } from '../core/sdf.ts';
 import { cross, Geo, sub, unit, type Parts } from './geo.ts';
-import { ambientLight, diffuse } from './occlusion.ts';
-import { smoothCloth } from './smooth.ts';
+import { ambientLight } from './occlusion.ts';
+import { diffuse, smoothCloth } from './smooth.ts';
 
 /**
  * Settled cloth, ready to be skinned. Everything here is a pure function of the
@@ -25,6 +25,8 @@ export interface SurfaceOptions {
   freedom: (p: Vec3) => number;
   /** What else blocks light, such as the body inside. */
   solid?: (x: number, y: number, z: number) => boolean;
+  /** For blend shapes, which move the cloth and keep its light. */
+  unlit?: boolean;
   /** Padding between stitched lines: distance between them, and how far it rises. */
   quilt?: { pitch: number; rise: number; from: number; to: number };
 }
@@ -46,8 +48,10 @@ export class Surface {
       this.#pad(options.quilt);
       this.normals = this.#accumulate();
     }
-    const raw = ambientLight(this.x, this.normals, this.quads, options.solid);
-    this.light = diffuse(raw, this.quads, 2).map((v) => clamp(0.12 + v * 0.94, 0.25, 1));
+    const raw = options.unlit ? null : ambientLight(this.x, this.normals, this.quads, options.solid);
+    this.light = raw
+      ? diffuse(raw, this.quads, 2).map((v) => clamp(0.12 + v * 0.94, 0.25, 1))
+      : new Float64Array(this.x.length / 3).fill(1);
     this.free = new Float64Array(this.x.length / 3).map((_, v) => clamp(options.freedom(this.point(v)), 0, 1));
   }
 
@@ -151,21 +155,29 @@ export function clothParts(s: Surface): Parts {
   return new Map([...grouped].map(([name, meshes]) => [name, merge(meshes)]));
 }
 
+/** A blend shape: the way from one skin to another, times a gain. */
+export interface ShapeTarget {
+  name: string;
+  from: Parts;
+  to: Parts;
+  gain: number;
+}
+
 /** Attaches morph targets computed as differences between two skins. */
-export function withTargets(base: Parts, targets: { name: string; parts: Parts; gain: number }[]): Parts {
+export function withTargets(base: Parts, targets: readonly ShapeTarget[]): Parts {
   const out: Parts = new Map();
   for (const [name, mesh] of base)
     out.set(name, {
       ...mesh,
       targets: targets.map((t) => {
-        const other = t.parts.get(name);
-        if (other?.position.length !== mesh.position.length)
+        const [from, to] = [t.from.get(name), t.to.get(name)];
+        if (!from || !to || from.position.length !== mesh.position.length || to.position.length !== mesh.position.length)
           throw new Error(`Morph target ${t.name} changed topology of ${name}`);
         const scale = (d: Float32Array) => (t.gain === 1 ? d : d.map((v) => v * t.gain));
         return {
           name: t.name,
-          position: scale(subtract(other.position, mesh.position)),
-          normal: scale(subtract(other.normal, mesh.normal)),
+          position: scale(subtract(to.position, from.position)),
+          normal: scale(subtract(to.normal, from.normal)),
         };
       }),
     });

@@ -30,14 +30,15 @@ export function section(
   const out: Point[] = [];
   for (let i = 0; i < index.length; i += 3) {
     const t = [index[i]!, index[i + 1]!, index[i + 2]!] as const;
-    const h = t.map((v) => position[v * 3 + 1]! - y);
-    if ((h[0]! > 0 && h[1]! > 0 && h[2]! > 0) || (h[0]! < 0 && h[1]! < 0 && h[2]! < 0)) continue;
+    const [a, b, c] = [position[t[0] * 3 + 1]! - y, position[t[1] * 3 + 1]! - y, position[t[2] * 3 + 1]! - y];
+    if ((a > 0 && b > 0 && c > 0) || (a < 0 && b < 0 && c < 0)) continue;
+    const h = [a, b, c];
     if (!t.every(keep)) continue;
     for (let k = 0; k < 3; k++) {
-      const [a, b] = [k, (k + 1) % 3];
-      if (h[a]! > 0 === h[b]! > 0) continue;
-      const s = h[a]! / (h[a]! - h[b]!);
-      const [p, q] = [t[a]! * 3, t[b]! * 3];
+      const next = (k + 1) % 3;
+      if (h[k]! > 0 === h[next]! > 0) continue;
+      const s = h[k]! / (h[k]! - h[next]!);
+      const [p, q] = [t[k]! * 3, t[next]! * 3];
       out.push([position[p]! + (position[q]! - position[p]!) * s, position[p + 2]! + (position[q + 2]! - position[p + 2]!) * s]);
     }
   }

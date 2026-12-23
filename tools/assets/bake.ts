@@ -2,23 +2,26 @@
  * Bakes every 3D asset from the catalogue's own measurements.
  *
  *   npm run assets:bake                 everything
- *   npm run assets:bake -- halo-bomber  only matching products (and "avatar")
+ *   npm run assets:bake -- halo-bomber  only matching names, e.g. anchor-tee.xl or avatar
  *   npm run assets:bake -- --display    only the rail and shelf versions
+ *   npm run assets:bake -- --fitted     only the versions worn by a mannequin
+ *   npm run assets:bake -- --missing    only what has no file yet, e.g. after stopping halfway
+ *   npm run assets:bake -- --jobs=2     fewer at once, on a busy computer
  *
  * Output goes to public/assets/3d with content-hashed names, and the manifest
  * the app reads goes to src/content/asset-manifest.json. Draping is CPU-bound,
- * so each job runs in its own process.
+ * so it is shared out between processes, each keeping its mannequins for the next job.
  */
-import { fork } from 'node:child_process';
+import { fork, type ChildProcess } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
-import { catalog } from '../../src/content/index.ts';
+import { wardrobe } from '../../src/content/index.ts';
 import type { AssetManifest, FittedAsset } from '../../src/domain/catalog/assets.ts';
 import { PRESET_IDS, type PresetId } from '../../src/domain/avatar/profile.ts';
 import { buildAvatar } from './body/avatar-mesh.ts';
-import { makeBody, restDims } from './body/index.ts';
+import { mannequin } from './body/mannequin.ts';
 import { writeGlb } from './core/glb.ts';
 import { buildShoe } from './footwear/index.ts';
 import type { Fitted } from './garments/fitted.ts';
@@ -106,13 +109,13 @@ async function saveFile(name: string, write: (path: string) => Promise<number>):
   return { path: `/assets/3d/${file}`, bytes };
 }
 
-async function run(job: Job): Promise<Result | null> {
+async function run(job: Job): Promise<Result> {
   const name = jobName(job);
   if (job.kind === 'avatar') {
     const { mesh, anchors } = await buildAvatar(job.preset);
     return saveFile(name, (path) => writeGlb(path, [{ name: 'body', mesh }], anchors, { preset: job.preset }));
   }
-  const product = catalog.find(job.productId);
+  const product = wardrobe.find(job.productId);
   if (!product) throw new Error(`Unknown product ${job.productId}`);
   const style = <T>(styles: Record<string, T>): T => {
     const s = styles[product.id];
@@ -135,12 +138,12 @@ async function run(job: Job): Promise<Result | null> {
       case 'headwear':
       case 'eyewear':
       case 'bag':
-        return save(name, style(accessoryBuilders)(makeBody('man', restDims('man'))));
+        return save(name, style(accessoryBuilders)(mannequin('man')));
     }
   }
   const { garment, id: sizeId } = product.sizes.find((s) => s.id === job.sizeId)!;
-  const marks = makeBody(job.preset, restDims(job.preset)).skeleton.y;
-  let fitted: Fitted | undefined;
+  const marks = mannequin(job.preset).skeleton.y;
+  let fitted: Fitted;
   let top: number;
   let drop: number;
   if (kind === 'top') {
@@ -153,37 +156,67 @@ async function run(job: Job): Promise<Result | null> {
     fitted = fitTrousers(job.preset, garment, style(trouserStyles));
     [top, drop] = [marks.crotch + garment.rise! / 100, (garment.inseam! + garment.rise!) / 100];
   }
-  if (!fitted) return null;
   assertPlaced(name, fitted.parts, top, Math.max(0, top - drop));
   if (fitted.clipMm > MAX_CLIP_MM) throw new Error(`${name} clips ${fitted.clipMm.toFixed(1)} mm into the body`);
   const saved = await save(name, fitted.parts, { product: product.id, size: sizeId, preset: job.preset });
   return { ...saved, limits: fitted.limits, clipMm: Math.round(fitted.clipMm * 10) / 10 };
 }
 
-function plan(args: string[]): Job[] {
-  const displayOnly = args.includes('--display');
+function plan(args: string[], manifest: AssetManifest): Job[] {
+  const has = (flag: string) => args.includes(flag);
   const filter = args.filter((a) => !a.startsWith('--'));
-  const wanted = (id: string) => filter.length === 0 || filter.some((f) => id.includes(f));
-  const jobs: Job[] = wanted('avatar') && !displayOnly ? PRESET_IDS.map((preset) => ({ kind: 'avatar', preset })) : [];
-  for (const p of catalog.products) {
-    if (!wanted(p.id)) continue;
-    for (const sizeId of displayOnly ? [] : p.asset.fittedSizeIds)
-      for (const preset of PRESET_IDS) jobs.push({ kind: 'fitted', productId: p.id, sizeId, preset });
-    jobs.push({ kind: 'display', productId: p.id });
-  }
-  return jobs;
+  const jobs: Job[] = PRESET_IDS.map((preset) => ({ kind: 'avatar', preset }));
+  // One mannequin at a time, so the next garment finds it already built.
+  for (const preset of PRESET_IDS)
+    for (const { id: productId, asset } of wardrobe.products)
+      for (const sizeId of asset.fittedSizeIds) jobs.push({ kind: 'fitted', productId, sizeId, preset });
+  for (const { id: productId } of wardrobe.products) jobs.push({ kind: 'display', productId });
+  return jobs.filter(
+    (job) =>
+      (filter.length === 0 || filter.some((f) => jobName(job).includes(f))) &&
+      (!has('--display') || job.kind === 'display') &&
+      (!has('--fitted') || job.kind === 'fitted') &&
+      (!has('--missing') || !recorded(manifest, job)),
+  );
 }
 
-function runInChild(job: Job): Promise<Result | null> {
-  return new Promise((done, fail) => {
-    const child = fork(import.meta.filename, [], {
-      env: { ...process.env, BAKE_JOB: JSON.stringify(job) },
-      stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+function recorded(manifest: AssetManifest, job: Job): boolean {
+  if (job.kind === 'avatar') return manifest.avatars[job.preset] !== undefined;
+  const entry = manifest.products[job.productId];
+  return (job.kind === 'display' ? entry?.display : entry?.fitted[job.preset]?.[job.sizeId]) !== undefined;
+}
+
+type Reply = { result: Result } | { error: string };
+
+/** A process that takes one job after another. */
+class Helper {
+  #child: ChildProcess | undefined;
+
+  do(job: Job): Promise<Result> {
+    const child = (this.#child ??= fork(import.meta.filename, ['--helper'], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] }));
+    return new Promise((done, fail) => {
+      const finish = (settle: () => void) => {
+        child.off('message', onReply);
+        child.off('exit', onExit);
+        settle();
+      };
+      const onReply = (reply: unknown) => {
+        const r = reply as Reply;
+        finish(() => ('result' in r ? done(r.result) : fail(new Error(`${jobName(job)}: ${r.error}`))));
+      };
+      const onExit = () => {
+        this.#child = undefined;
+        finish(() => fail(new Error(`${jobName(job)}: its process ended`)));
+      };
+      child.on('message', onReply);
+      child.on('exit', onExit);
+      child.send(job);
     });
-    let result: Result | null | undefined;
-    child.on('message', (m) => (result = (m as { result: Result | null }).result));
-    child.on('exit', (code) => (code === 0 && result !== undefined ? done(result) : fail(new Error(`${jobName(job)} failed`))));
-  });
+  }
+
+  stop(): void {
+    this.#child?.disconnect();
+  }
 }
 
 async function readManifest(): Promise<AssetManifest> {
@@ -194,19 +227,17 @@ async function readManifest(): Promise<AssetManifest> {
   }
 }
 
-function record(manifest: AssetManifest, job: Job, result: Result | null): void {
+function record(manifest: AssetManifest, job: Job, { path, bytes, limits }: Result): void {
   if (job.kind === 'avatar') {
-    manifest.avatars[job.preset] = { path: result!.path, bytes: result!.bytes };
+    manifest.avatars[job.preset] = { path, bytes };
     return;
   }
   const entry = (manifest.products[job.productId] ??= { fitted: {} });
   if (job.kind === 'display') {
-    entry.display = { path: result!.path, bytes: result!.bytes };
+    entry.display = { path, bytes };
     return;
   }
-  const bySize = (entry.fitted[job.preset] ??= {});
-  if (result) bySize[job.sizeId] = { path: result.path, bytes: result.bytes, limits: result.limits! };
-  else delete bySize[job.sizeId];
+  (entry.fitted[job.preset] ??= {})[job.sizeId] = { path, bytes, limits: limits! };
 }
 
 let writing: Promise<void> = Promise.resolve();
@@ -234,23 +265,22 @@ function writeManifest(manifest: AssetManifest): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const jobs = plan(process.argv.slice(2));
   await mkdir(OUT, { recursive: true });
   const manifest = await readManifest();
+  const jobs = plan(process.argv.slice(2), manifest);
   const started = Date.now();
   let finished = 0;
   const failures: string[] = [];
   const queue = [...jobs];
 
   const worker = async () => {
+    const helper = new Helper();
     for (let job = queue.shift(); job; job = queue.shift()) {
       const name = jobName(job);
       try {
-        const result = await runInChild(job);
+        const result = await helper.do(job);
         finished++;
-        const note = result
-          ? `${(result.bytes / 1024).toFixed(0)} kB${result.clipMm ? `, clip ${result.clipMm} mm` : ''}`
-          : 'size cannot go around this body';
+        const note = `${(result.bytes / 1024).toFixed(0)} kB${result.clipMm ? `, clip ${result.clipMm} mm` : ''}`;
         console.log(`[${finished}/${jobs.length}] ${name}: ${note}`);
         record(manifest, job, result);
         // Saved as it goes, so an interrupted bake keeps what it finished.
@@ -259,11 +289,13 @@ async function main(): Promise<void> {
         failures.push((error as Error).message);
       }
     }
+    helper.stop();
   };
-  await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 1) }, worker));
+  const asked = Number(process.argv.find((a) => a.startsWith('--jobs='))?.slice(7));
+  await Promise.all(Array.from({ length: asked || Math.max(1, availableParallelism() - 1) }, worker));
 
   // Products that left the catalogue leave the manifest too.
-  for (const id of Object.keys(manifest.products)) if (!catalog.find(id)) delete manifest.products[id];
+  for (const id of Object.keys(manifest.products)) if (!wardrobe.find(id)) delete manifest.products[id];
   await writeManifest(manifest);
 
   const kept = new Set(JSON.stringify(manifest).match(/[\w.-]+\.glb/g));
@@ -289,8 +321,11 @@ function sortKeys<T>(value: T): T {
   ) as T;
 }
 
-const childJob = process.env['BAKE_JOB'];
-if (childJob && process.send) {
-  const result = await run(JSON.parse(childJob) as Job);
-  process.send({ result });
-} else await main();
+if (process.argv.includes('--helper'))
+  process.on('message', (job) => {
+    run(job as Job).then(
+      (result) => process.send!({ result } satisfies Reply),
+      (error: unknown) => process.send!({ error: error instanceof Error ? error.message : String(error) } satisfies Reply),
+    );
+  });
+else await main();

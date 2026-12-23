@@ -16,6 +16,7 @@ export function meshField(
   const [x0, y0, z0] = bounds.min;
   const far = 1e6;
   const squared = new Float64Array(data.length).fill(far);
+  const nearest = new Float64Array(data.length).fill(Math.sqrt(far));
   const at = (x: number, y: number, z: number) => x + y * nx + z * nx * ny;
   // Crossings of each grid line along z, for the inside test.
   const winding = new Int16Array(nx * ny * (nz + 1));
@@ -30,13 +31,33 @@ export function meshField(
     const [ix0, ix1] = [Math.max(0, lo(ax, bx, cx, x0)), Math.min(nx - 1, hi(ax, bx, cx, x0))];
     const [iy0, iy1] = [Math.max(0, lo(ay, by, cy, y0)), Math.min(ny - 1, hi(ay, by, cy, y0))];
     const [iz0, iz1] = [Math.max(0, lo(az, bz, cz, z0)), Math.min(nz - 1, hi(az, bz, cz, z0))];
-    for (let z = iz0; z <= iz1; z++)
-      for (let y = iy0; y <= iy1; y++)
+    // A ball around the triangle says cheaply whether it can be nearer than what is known.
+    const [mx, my, mz] = [(ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3];
+    const radius =
+      Math.sqrt(
+        Math.max(
+          (ax - mx) ** 2 + (ay - my) ** 2 + (az - mz) ** 2,
+          (bx - mx) ** 2 + (by - my) ** 2 + (bz - mz) ** 2,
+          (cx - mx) ** 2 + (cy - my) ** 2 + (cz - mz) ** 2,
+        ),
+      ) + 1e-7;
+    for (let z = iz0; z <= iz1; z++) {
+      const pz = z0 + z * cell;
+      for (let y = iy0; y <= iy1; y++) {
+        const py = y0 + y * cell;
+        const side = (py - my) * (py - my) + (pz - mz) * (pz - mz);
         for (let x = ix0; x <= ix1; x++) {
-          const d = triangleDistance2(x0 + x * cell, y0 + y * cell, z0 + z * cell, ax, ay, az, bx, by, bz, cx, cy, cz);
+          const px = x0 + x * cell;
           const o = at(x, y, z);
-          if (d < squared[o]!) squared[o] = d;
+          const reach = nearest[o]! + radius;
+          if ((px - mx) * (px - mx) + side > reach * reach) continue;
+          const d = triangleDistance2(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz);
+          if (d >= squared[o]!) continue;
+          squared[o] = d;
+          nearest[o] = Math.sqrt(d);
         }
+      }
+    }
     // A nudge off the lattice keeps edges from being counted twice.
     const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
     if (area === 0) continue;
@@ -70,30 +91,30 @@ export function meshField(
 /** Extends distances outwards from the exact band, in both directions. */
 function sweep(data: Float32Array, nx: number, ny: number, nz: number, cell: number): void {
   const limit = 1e5;
-  const update = (o: number, neighbours: readonly number[]) => {
-    const v = data[o]!;
-    if (Math.abs(v) < limit) return;
-    let best = Infinity;
-    for (const n of neighbours) if (Math.abs(data[n]!) < limit) best = Math.min(best, Math.abs(data[n]!));
-    if (best < Infinity) data[o] = Math.sign(v) * (best + cell * 0.9);
-  };
   const [sy, sz] = [nx, nx * ny];
   for (let pass = 0; pass < 2; pass++)
     for (const flip of [false, true])
-      for (let k = 0; k < nz; k++)
-        for (let j = 0; j < ny; j++)
+      for (let k = 0; k < nz; k++) {
+        const z = flip ? nz - 1 - k : k;
+        for (let j = 0; j < ny; j++) {
+          const y = flip ? ny - 1 - j : j;
           for (let i = 0; i < nx; i++) {
-            const [x, y, z] = flip ? [nx - 1 - i, ny - 1 - j, nz - 1 - k] : [i, j, k];
+            const x = flip ? nx - 1 - i : i;
             const o = x + y * sy + z * sz;
-            const around: number[] = [];
-            if (x > 0) around.push(o - 1);
-            if (x < nx - 1) around.push(o + 1);
-            if (y > 0) around.push(o - sy);
-            if (y < ny - 1) around.push(o + sy);
-            if (z > 0) around.push(o - sz);
-            if (z < nz - 1) around.push(o + sz);
-            update(o, around);
+            const v = data[o]!;
+            if (v < limit && v > -limit) continue;
+            // Cells that are still unknown hold a number past the limit, so they never win.
+            let best = limit;
+            if (x > 0) best = Math.min(best, Math.abs(data[o - 1]!));
+            if (x < nx - 1) best = Math.min(best, Math.abs(data[o + 1]!));
+            if (y > 0) best = Math.min(best, Math.abs(data[o - sy]!));
+            if (y < ny - 1) best = Math.min(best, Math.abs(data[o + sy]!));
+            if (z > 0) best = Math.min(best, Math.abs(data[o - sz]!));
+            if (z < nz - 1) best = Math.min(best, Math.abs(data[o + sz]!));
+            if (best < limit) data[o] = Math.sign(v) * (best + cell * 0.9);
           }
+        }
+      }
 }
 
 /** Squared distance from a point to a triangle (Ericson, Real-Time Collision Detection). */

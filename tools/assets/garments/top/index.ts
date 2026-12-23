@@ -1,12 +1,13 @@
 import { MORPHS, PRESETS, type Morph, type PresetId } from '../../../../src/domain/avatar/profile.ts';
 import type { GarmentMeasurements } from '../../../../src/domain/catalog/schema.ts';
-import { makeBody, restDims, type Body } from '../../body/index.ts';
+import type { Body } from '../../body/index.ts';
+import { blendedField, mannequin } from '../../body/mannequin.ts';
 import { blendCollider, gridCollider } from '../../cloth/colliders.ts';
 import { Cloth } from '../../cloth/solver.ts';
 import { clamp, smoothstep, type SdfGrid } from '../../core/sdf.ts';
 import type { Parts } from '../../surface/geo.ts';
 import { clothParts, Surface, withTargets, type SurfaceOptions } from '../../surface/surface.ts';
-import { penetration, type Fitted } from '../fitted.ts';
+import { growWith, type Fitted } from '../fitted.ts';
 import { cutTop, type CutTop } from './cut.ts';
 import { dressNeck } from './neck.ts';
 import { neckRing } from './neck-ring.ts';
@@ -35,23 +36,19 @@ function skin(cut: CutTop, style: TopStyle, x: Float64Array, options: SurfaceOpt
   return parts;
 }
 
-/**
- * Largest body each point of this size can physically go around. Past this the
- * app shows "preview unavailable" instead of stretching a mesh that would rip.
- */
-export function supportedBody(presetId: PresetId, m: GarmentMeasurements): Record<Morph, number> | undefined {
+/** Largest body each point of this size goes around in real cloth. Past this it is shown stretched. */
+export function supportedBody(presetId: PresetId, m: GarmentMeasurements): Record<Morph, number> {
   const { range } = PRESETS[presetId];
   const cap = (morph: Morph, garment: number | undefined, slack = 2) =>
     garment === undefined ? range[morph][1] : Math.min(range[morph][1], Math.floor(garment - slack));
   const coversSeat = (m.length ?? 0) > (presetId === 'man' ? 60 : 56);
-  const limits: Record<Morph, number> = {
+  return {
     chest: cap('chest', m.chest),
     waist: cap('waist', m.waist),
     // A ribbed hem stretches over the seat; a plain hem has to clear it.
     hip: m.hip !== undefined && coversSeat ? cap('hip', m.hip) : range.hip[1],
     shoulder: m.sleeve === 0 ? range.shoulder[1] : cap('shoulder', m.shoulder, -2),
   };
-  return MORPHS.every((k) => limits[k] >= range[k][0]) ? limits : undefined;
 }
 
 /** Cloth that stands away from the body is free to move. Cloth that lies on it is not. */
@@ -61,10 +58,9 @@ const wornOptions = (body: Body, grid: SdfGrid): SurfaceOptions => ({
   solid: (x, y, z) => grid.sample(x, y, z) < 0,
 });
 
-export function fitTop(presetId: PresetId, m: GarmentMeasurements, style: TopStyle): Fitted | undefined {
+export function fitTop(presetId: PresetId, m: GarmentMeasurements, style: TopStyle): Fitted {
   const limits = supportedBody(presetId, m);
-  if (!limits) return undefined;
-  const body = makeBody(presetId, restDims(presetId));
+  const body = mannequin(presetId);
   const grid = body.field(0.009);
   const cut = cutTop(m, style, BODY_CELL, (plan) => onBody(body, plan));
   const thickness = Math.max(0.0105, cm(style.thickness));
@@ -74,36 +70,39 @@ export function fitTop(presetId: PresetId, m: GarmentMeasurements, style: TopSty
   cloth.run(1000, [gridCollider(grid, 0.25)]);
   cloth.run(700, [gridCollider(grid, 0.6)], { damping: 0.97, drag: 0.4 });
   const settled = cloth.x.slice();
-  const base = skin(cut, style, settled, wornOptions(body, grid), grid);
-  let clip = penetration(settled, grid);
-
-  const targets = MORPHS.map((morph) => {
-    const [min, max] = PRESETS[presetId].range[morph];
-    const size = limits[morph];
-    if (size <= min) return { name: morph as string, parts: base, gain: 0 };
-    const full = makeBody(presetId, { ...restDims(presetId), [morph]: size });
-    const fullGrid = full.field(0.009);
-    // Cuffs travel with the hands when the shoulders widen.
-    const shift = morph === 'shoulder' ? (size - min) / 200 : 0;
-    const holds = cut.model.holds.map((h) => ({ ...h, p: [h.p[0] + Math.sign(h.p[0]) * shift, h.p[1], h.p[2]] as const }));
-    const grown = new Cloth({ ...cut.model, position: settled, holds }, { thickness }, cloth);
-    if (morph === 'shoulder') {
-      for (let i = 0; i < grown.x.length; i += 3) grown.x[i] = full.warp(grown.x[i]!, grown.x[i + 1]!);
-      grown.rest();
-      grown.run(360, [gridCollider(fullGrid, 0.6)], { damping: 0.96, drag: 0.4 });
-    } else {
-      const t = { value: 0 };
-      grown.run(500, [blendCollider(grid, fullGrid, t, 0.5)], {
-        damping: 0.96,
-        drag: 0.3,
-        onStep: (i) => (t.value = Math.min(1, i / 320)),
-      });
-    }
-    clip = Math.max(clip, penetration(grown.x, fullGrid));
-    const parts = skin(cut, style, grown.x, wornOptions(full, fullGrid), fullGrid);
-    return { name: morph as string, parts, gain: (max - min) / (size - min) };
+  const rest = { x: settled, grid };
+  const { targets, clipMm } = growWith({
+    presetId,
+    morphs: MORPHS,
+    limits,
+    model: cut.model,
+    rest,
+    skin: (d) => skin(cut, style, d.x, { ...wornOptions(body, d.grid), unlit: true }, d.grid),
+    drape: (morph, size, reach) => {
+      const [min] = PRESETS[presetId].range[morph];
+      const full = blendedField(presetId, { [morph]: reach });
+      // Cuffs travel with the hands when the shoulders widen.
+      const shift = morph === 'shoulder' ? (size - min) / 200 : 0;
+      const holds = cut.model.holds.map((h) => ({ ...h, p: [h.p[0] + Math.sign(h.p[0]) * shift, h.p[1], h.p[2]] as const }));
+      const grown = new Cloth({ ...cut.model, position: settled, holds }, { thickness }, cloth);
+      if (morph === 'shoulder') {
+        const larger = mannequin(presetId, { shoulder: size });
+        for (let i = 0; i < grown.x.length; i += 3) grown.x[i] = larger.warp(grown.x[i]!, grown.x[i + 1]!);
+        grown.rest();
+        grown.run(360, [gridCollider(full, 0.6)], { damping: 0.96, drag: 0.4 });
+      } else {
+        const t = { value: 0 };
+        grown.run(500, [blendCollider(grid, full, t, 0.5)], {
+          damping: 0.96,
+          drag: 0.3,
+          onStep: (i) => (t.value = Math.min(1, i / 320)),
+        });
+      }
+      return { x: grown.x, grid: full };
+    },
   });
-  return { parts: withTargets(base, targets), limits, clipMm: clip * 1000 };
+  const base = skin(cut, style, settled, wornOptions(body, grid), grid);
+  return { parts: withTargets(base, targets), limits, clipMm };
 }
 
 /** Same pattern, same cloth, on a hanger instead of a body. Origin: shoulder point. */

@@ -11,7 +11,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { catalog } from '../../src/content/index.ts';
+import { wardrobe } from '../../src/content/index.ts';
 import { LOOKS } from '../../src/content/outfits.ts';
 import { toVariantId } from '../../src/domain/catalog/catalog.ts';
 
@@ -32,7 +32,7 @@ interface Shot {
   height: number;
 }
 const shots: Shot[] = [
-  ...catalog.products
+  ...wardrobe.products
     .flatMap((p) => p.colorways.map((c) => toVariantId(p.id, c.id)))
     .map((id) => ({ id, query: `variant=${id}`, folder: GARMENTS, width: SIZE, height: SIZE })),
   ...LOOKS.map(({ id }) => ({ id, query: `look=${id}`, folder: LOOKBOOK, width: 720, height: 1080 })),

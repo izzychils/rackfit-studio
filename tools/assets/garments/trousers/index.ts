@@ -1,12 +1,12 @@
 import { PRESETS, type Morph, type PresetId } from '../../../../src/domain/avatar/profile.ts';
 import type { GarmentMeasurements } from '../../../../src/domain/catalog/schema.ts';
-import { makeBody, restDims } from '../../body/index.ts';
+import { blendedField, mannequin } from '../../body/mannequin.ts';
 import { blendCollider, floor, gridCollider, type Collider } from '../../cloth/colliders.ts';
 import { Cloth } from '../../cloth/solver.ts';
 import { smoothstep, type SdfGrid } from '../../core/sdf.ts';
 import type { Parts } from '../../surface/geo.ts';
 import { clothParts, Surface, withTargets, type SurfaceOptions } from '../../surface/surface.ts';
-import { penetration, type Fitted } from '../fitted.ts';
+import { growWith, type Fitted } from '../fitted.ts';
 import { cutTrousers, type CutTrousers } from './cut.ts';
 import { planTrousers } from './plan.ts';
 import type { TrouserStyle } from './style.ts';
@@ -30,7 +30,7 @@ const wornOptions = (grid: SdfGrid, crotch: number): SurfaceOptions => ({
   solid: (x, y, z) => grid.sample(x, y, z) < 0,
 });
 
-export function fitTrousers(presetId: PresetId, m: GarmentMeasurements, style: TrouserStyle): Fitted | undefined {
+export function fitTrousers(presetId: PresetId, m: GarmentMeasurements, style: TrouserStyle): Fitted {
   const { range } = PRESETS[presetId];
   const limits: Record<Morph, number> = {
     chest: range.chest[1],
@@ -38,9 +38,7 @@ export function fitTrousers(presetId: PresetId, m: GarmentMeasurements, style: T
     waist: Math.min(range.waist[1], Math.floor((m.waist ?? 0) * (style.elastic ? 1.12 : 1))),
     hip: Math.min(range.hip[1], Math.floor((m.hip ?? 0) - 2)),
   };
-  if (limits.waist < range.waist[0] || limits.hip < range.hip[0]) return undefined;
-
-  const body = makeBody(presetId, restDims(presetId));
+  const body = mannequin(presetId);
   const { crotch } = body.skeleton.y;
   const grid = body.field(0.009);
   const cut = cutTrousers(planTrousers(m, style, BODY_CELL), style, body);
@@ -49,29 +47,27 @@ export function fitTrousers(presetId: PresetId, m: GarmentMeasurements, style: T
   cloth.run(1000, [gridCollider(grid, 0.25), floor]);
   cloth.run(700, [gridCollider(grid, 0.6), floor], { damping: 0.97, drag: 0.4 });
   const settled = cloth.x.slice();
-  const base = skin(cut, style, settled, wornOptions(grid, crotch));
-  let clip = penetration(settled, grid);
-
-  const targets = (['waist', 'hip'] as const).map((morph) => {
-    const [min, max] = range[morph];
-    const size = limits[morph];
-    if (size <= min) return { name: morph as string, parts: base, gain: 0 };
-    const full = makeBody(presetId, { ...restDims(presetId), [morph]: size }).field(0.009);
-    const grown = new Cloth({ ...cut.model, position: settled }, { thickness: THICKNESS }, cloth);
-    const t = { value: 0 };
-    grown.run(500, [blendCollider(grid, full, t, 0.5), floor], {
-      damping: 0.96,
-      drag: 0.3,
-      onStep: (i) => (t.value = Math.min(1, i / 320)),
-    });
-    clip = Math.max(clip, penetration(grown.x, full));
-    return {
-      name: morph as string,
-      parts: skin(cut, style, grown.x, wornOptions(full, crotch)),
-      gain: (max - min) / (size - min),
-    };
+  const { targets, clipMm } = growWith({
+    presetId,
+    morphs: ['waist', 'hip'],
+    limits,
+    model: cut.model,
+    rest: { x: settled, grid },
+    skin: (d) => skin(cut, style, d.x, { ...wornOptions(d.grid, crotch), unlit: true }),
+    drape: (morph, _size, reach) => {
+      const full = blendedField(presetId, { [morph]: reach });
+      const grown = new Cloth({ ...cut.model, position: settled }, { thickness: THICKNESS }, cloth);
+      const t = { value: 0 };
+      grown.run(500, [blendCollider(grid, full, t, 0.5), floor], {
+        damping: 0.96,
+        drag: 0.3,
+        onStep: (i) => (t.value = Math.min(1, i / 320)),
+      });
+      return { x: grown.x, grid: full };
+    },
   });
-  return { parts: withTargets(base, targets), limits, clipMm: clip * 1000 };
+  const base = skin(cut, style, settled, wornOptions(grid, crotch));
+  return { parts: withTargets(base, targets), limits, clipMm };
 }
 
 /** Clipped by the waistband. Origin: top of the waistband. */

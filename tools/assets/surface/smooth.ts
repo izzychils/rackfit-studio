@@ -43,3 +43,21 @@ export function smoothCloth(x: Float64Array, quads: ArrayLike<number>, passes = 
   }
   return now;
 }
+
+/** Blurs a per-vertex value along the fabric, so it falls off softly. */
+export function diffuse(value: Float64Array, quads: ArrayLike<number>, passes: number): Float64Array {
+  let now = value;
+  for (let pass = 0; pass < passes; pass++) {
+    const sum = now.slice();
+    const count = new Float64Array(now.length).fill(1);
+    for (let f = 0; f < quads.length; f += 4) {
+      const mean = (now[quads[f]!]! + now[quads[f + 1]!]! + now[quads[f + 2]!]! + now[quads[f + 3]!]!) / 4;
+      for (let k = 0; k < 4; k++) {
+        sum[quads[f + k]!]! += mean;
+        count[quads[f + k]!]! += 1;
+      }
+    }
+    now = sum.map((s, i) => s / count[i]!);
+  }
+  return now;
+}
