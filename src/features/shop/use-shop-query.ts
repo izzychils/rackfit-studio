@@ -12,7 +12,7 @@ export function useShopQuery(): [ShopQuery, (change: Partial<ShopQuery>) => void
     const category = categorySchema.safeParse(params.get('category'));
     return {
       text: params.get('q') ?? '',
-      category: category.success ? category.data : 'all',
+      category: category.success ? category.data : params.get('category') === 'other' ? 'other' : 'all',
       sort: SORTS.find((s) => s === params.get('sort')) ?? 'featured',
     };
   }, [params]);

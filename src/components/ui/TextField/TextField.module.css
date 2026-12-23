@@ -1,5 +1,6 @@
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -36,7 +37,7 @@
   border-color: var(--alert);
 }
 
-.box input {
+.box :is(input, textarea) {
   flex: 1;
   min-width: 0;
   padding: 12px 0;
@@ -46,7 +47,12 @@
   font-size: var(--text-m);
 }
 
-.box input::placeholder {
+.box textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.box ::placeholder {
   color: var(--ink-3);
 }
 

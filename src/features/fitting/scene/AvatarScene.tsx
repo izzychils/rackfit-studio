@@ -1,30 +1,28 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PerspectiveCamera, Vector3, type Group } from 'three';
 import { catalog } from '@/content';
 import { PRESETS, type AvatarProfile } from '@/domain/avatar/profile';
 import type { Selection } from '@/domain/catalog/catalog';
+import { isSmall } from '@/domain/catalog/kinds';
 import type { AssetKind } from '@/domain/catalog/schema';
 import { FIT_POINTS } from '@/domain/measurements';
 import { currentInsets, onInsetsChange } from '@/features/studio/insets';
 import { useTurntable } from '@/features/studio/turntable';
 import { approach } from '@/lib/math';
 import { Figure } from '@/three/figure/Figure';
+import { figurePaths } from '@/three/figure/paths';
 import { frame, type Subject } from '@/three/scene/framing';
+import { Ready } from '@/three/scene/Ready';
+import { useDressed } from '../dressed';
 import { pinPosition, publishPins } from '../pins';
 
 /** What the camera keeps in view for each kind of piece. */
-function subjectFor(kind: AssetKind, height: number): Subject {
-  switch (kind) {
-    case 'shoe':
-      return { x: 0, y: 0.12, width: 0.66, height: 0.42 };
-    case 'headwear':
-    case 'eyewear':
-      return { x: 0, y: height - 0.18, width: 0.62, height: 0.6 };
-    default:
-      // Headroom for the size label, and floor for the turn buttons.
-      return { x: 0, y: height / 2 - 0.01, width: 1, height: height + 0.34 };
-  }
+function subjectFor(kind: AssetKind, height: number, close: boolean): Subject {
+  if (close && kind === 'shoe') return { x: 0, y: 0.12, width: 0.66, height: 0.42 };
+  if (close && isSmall(kind)) return { x: 0, y: height - 0.18, width: 0.62, height: 0.6 };
+  // Headroom for the size label, and floor for the turn buttons.
+  return { x: 0, y: height / 2 - 0.01, width: 1, height: height + 0.34 };
 }
 
 export interface AvatarSceneProps {
@@ -76,10 +74,9 @@ export function AvatarScene({ selection, profile, sizeIds, companions, still }: 
   }, [gl]);
 
   const height = PRESETS[profile.presetId].heightCm / 100;
-  const subject = useMemo(() => subjectFor(kind, height), [kind, height]);
-  useEffect(() => {
-    view.current.ready = false;
-  }, [subject]);
+  const close = useTurntable((s) => s.close);
+  const subject = useMemo(() => subjectFor(kind, height, close), [kind, height, close]);
+  useEffect(() => invalidate(), [subject, invalidate]);
 
   const point = useMemo(() => new Vector3(), []);
 
@@ -108,7 +105,7 @@ export function AvatarScene({ selection, profile, sizeIds, companions, still }: 
     }
     v.ready = true;
     // Shoes are looked down on a little, the way you see your own.
-    const tilt = kind === 'shoe' ? 0.32 : 0;
+    const tilt = kind === 'shoe' && close ? 0.32 : 0;
     camera.position.set(v.x, v.y + Math.sin(tilt) * v.z, Math.cos(tilt) * v.z);
     camera.rotation.set(-tilt, 0, 0);
     camera.aspect = slot.width / slot.height;
@@ -153,16 +150,24 @@ export function AvatarScene({ selection, profile, sizeIds, companions, still }: 
     [camera, gl],
   );
 
+  const outfits = useMemo(() => sizeIds.map((id) => [sized(selection, id), ...companions]), [sizeIds, selection, companions]);
+  // Only what the room opens in. A later change keeps the old outfit on until the new one is here.
+  const [first] = useState(() => [...new Set(outfits.flatMap((o) => figurePaths(profile, o)))]);
+  useEffect(() => () => useDressed.setState({ dressed: false }), []);
+
   return (
     <>
-      {sizeIds.map((sizeId, i) => (
+      <Ready paths={first} onReady={() => useDressed.setState({ dressed: true })} />
+      {outfits.map((outfit, i) => (
         <group key={i} ref={(g) => void (figures.current[i] = g)}>
-          <Figure profile={profile} outfit={[sized(selection, sizeId), ...companions]} still={still} />
+          <Figure profile={profile} outfit={outfit} still={still} onWait={countWaiting} />
         </group>
       ))}
     </>
   );
 }
+
+const countWaiting = (change: 1 | -1) => useDressed.setState((s) => ({ waiting: s.waiting + change }));
 
 function sized(selection: Selection, sizeId: string): Selection {
   const { product, colorway } = selection;

@@ -1,0 +1,67 @@
+.bars {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  font-size: var(--text-s);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 12px;
+}
+
+.row span {
+  color: #cdc5d8;
+}
+
+.row b {
+  font-weight: 560;
+  text-align: right;
+}
+
+.track {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.track i {
+  transition: width 320ms var(--ease);
+}
+
+.you,
+.cloth {
+  border-radius: 4px;
+  background: var(--lilac);
+}
+
+.cloth {
+  background: #6e6480;
+}
+
+.room {
+  border-radius: 4px;
+  background: var(--lime);
+}
+
+/* Not cloth, but the lack of it. */
+.missing {
+  border: var(--border-width) dashed #ff8c73;
+  border-radius: 4px;
+}
+
+.bars p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 70px;
+  color: #cdc5d8;
+  font-size: var(--text-xs);
+}
+
+.bars p i {
+  width: 12px;
+  height: 12px;
+}

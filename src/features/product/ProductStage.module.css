@@ -1,7 +1,4 @@
 .stage {
-  position: relative;
-  display: grid;
-  place-items: center;
   aspect-ratio: 1 / 1.08;
   max-height: 78vh;
   width: 100%;
@@ -9,46 +6,26 @@
   border-radius: var(--radius-l);
   overflow: hidden;
   background: linear-gradient(172deg, #fdfcfe, var(--paper-2) 78%, #e2dbe9);
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
 }
 
-.stage:active {
-  cursor: grabbing;
-}
-
-.stage img {
+.still {
+  position: absolute;
+  inset: 12%;
   width: 76%;
   height: 76%;
   object-fit: contain;
-  transition: opacity 400ms 700ms;
-}
-
-.stage[data-live='true'] img {
-  opacity: 0;
-}
-
-.canvas {
-  position: absolute;
-  inset: 0;
-  animation: arrive 600ms 500ms both;
 }
 
 .hint {
   position: absolute;
   bottom: 18px;
+  left: 50%;
   padding: 7px 14px;
   border: var(--border-width) solid var(--border);
   border-radius: var(--pill);
   background: rgb(255 255 255 / 0.82);
   color: var(--ink-2);
   font-size: var(--text-xs);
+  transform: translateX(-50%);
   pointer-events: none;
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-  }
 }

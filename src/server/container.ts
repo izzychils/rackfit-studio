@@ -1,5 +1,5 @@
 import 'server-only';
-import { catalog } from '@/content';
+import { wardrobe } from '@/content';
 import { parseEnv, type Env } from './env';
 import { CatalogGarmentImages } from './garment-images';
 import { consoleLogger } from './log';
@@ -34,7 +34,7 @@ function build() {
     env,
     log,
     sessions: new Sessions(env.SESSION_SECRET),
-    tryOns: new TryOnService({ catalog, store, quota, provider, log, garments: new CatalogGarmentImages(catalog) }),
+    tryOns: new TryOnService({ catalog: wardrobe, store, quota, provider, log, garments: new CatalogGarmentImages(wardrobe) }),
   };
 }
 

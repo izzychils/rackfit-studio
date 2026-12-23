@@ -1,0 +1,119 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 24px;
+  width: 100%;
+  max-width: calc(var(--page) + var(--gutter) * 2);
+  min-height: min(calc(100svh - var(--header)), 920px);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(20px, 2.2vw, 32px);
+  padding: 40px 0;
+}
+
+.title {
+  font-size: clamp(54px, 7.6vw + 14px, 132px);
+}
+
+.lead {
+  max-width: 42ch;
+  color: var(--ink-2);
+  font-size: clamp(18px, 0.5vw + 14px, 21px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.facts b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.show {
+  position: relative;
+  height: min(calc(100svh - var(--header) - 24px), 860px);
+  min-height: 540px;
+}
+
+/* A tall arch, like the niche a shop puts its best mannequin in. */
+.show::before {
+  content: '';
+  position: absolute;
+  inset: 5% 6% 3%;
+  border: var(--border-width) solid rgb(24 20 31 / 0.1);
+  border-radius: 999px 999px var(--radius-l) var(--radius-l);
+  background: var(--tone);
+  transition: background-color 700ms;
+}
+
+.stage {
+  position: absolute;
+  inset: 0 0 12%;
+  min-height: 0;
+}
+
+.picker {
+  position: absolute;
+  z-index: 1;
+  bottom: 5.5%;
+  left: 50%;
+  width: min(84%, 390px);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 1099px) {
+  .show {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  .show::before {
+    inset: 3% 0 128px;
+  }
+
+  .stage {
+    position: relative;
+    inset: auto;
+  }
+
+  .picker {
+    position: static;
+    grid-row: 2;
+    width: 100%;
+    margin-top: 28px;
+    transform: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .text {
+    padding: 36px 0 12px;
+  }
+
+  .show {
+    height: min(86svh, 720px);
+  }
+}

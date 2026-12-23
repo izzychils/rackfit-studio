@@ -33,7 +33,9 @@ export function ProductGrid() {
           </li>
         ))}
       </ul>
-      <p className={styles.note}>Prices are samples. Nothing here is for sale yet.</p>
+      {piecesIn(category).some((p) => p.product.price.placeholder) && (
+        <p className={styles.note}>Prices are samples. Nothing here is for sale yet.</p>
+      )}
     </section>
   );
 }

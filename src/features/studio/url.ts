@@ -1,6 +1,6 @@
 import { catalog } from '@/content';
 import { categorySchema } from '@/domain/catalog/schema';
-import { pieceIndex } from './pieces';
+import { openCategories, pieceIndex } from './pieces';
 import { suggestCompareSize, type StudioState } from './store';
 
 type Location = Pick<StudioState, 'stage' | 'category' | 'selection' | 'compareSizeId' | 'room'>;
@@ -35,7 +35,9 @@ export function fromSearch(search: string): Partial<StudioState> {
     : undefined;
   if (!selection) {
     const category = categorySchema.safeParse(q.get('rail'));
-    return { stage: 'browse', category: category.success ? category.data : 'tops', selection: null, facing: null };
+    const open = openCategories();
+    const wanted = category.success && open.includes(category.data) ? category.data : (open[0] ?? 'tops');
+    return { stage: 'browse', category: wanted, selection: null, facing: null };
   }
   const { product, colorway, size } = selection;
   const vs = q.get('vs');

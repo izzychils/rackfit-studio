@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { catalog } from '@/content';
+import { catalog, wardrobe } from '@/content';
 import {
   applyVolume,
   defaultProfile,
@@ -11,7 +11,9 @@ import {
   type SkinToneId,
 } from '@/domain/avatar/profile';
 import type { Selection, SelectionIds } from '@/domain/catalog/catalog';
+import { placeOf, type Place } from '@/domain/catalog/kinds';
 import type { Category } from '@/domain/catalog/schema';
+import type { PieceRef, Worn } from '@/domain/styling/outfit';
 import { pieceIndex, piecesIn } from './pieces';
 
 /**
@@ -22,6 +24,8 @@ import { pieceIndex, piecesIn } from './pieces';
 export type Stage = 'browse' | 'detail' | 'fitting';
 export type Room = 'avatar' | 'photo';
 export type Display = '3d' | 'list';
+
+type PieceIds = { productId: string } & Partial<SelectionIds>;
 
 export interface StudioState {
   /** False until the address bar and saved look have been read. */
@@ -41,6 +45,8 @@ export interface StudioState {
   bodyChosen: boolean;
   /** Dresses the avatar in a whole outfit around the piece being tried. */
   styled: boolean;
+  /** What the shopper has put on so far. It stays on while they try something else. */
+  worn: Worn;
   display: Display;
   /** Why the app left 3D by itself, so it can say so. */
   displayReason: 'choice' | 'no-webgl' | 'slow' | null;
@@ -51,7 +57,14 @@ export interface StudioActions {
   moveTo: (index: number) => void;
   /** First tap turns a piece around, second tap opens it. */
   tapPiece: (index: number) => void;
-  open: (ids: { productId: string } & Partial<SelectionIds>) => void;
+  open: (ids: PieceIds) => void;
+  /** Changes to another piece without leaving the room. */
+  swap: (ids: PieceIds) => void;
+  /** Straight from the rack onto the avatar. */
+  tryOn: (ids: PieceIds) => void;
+  takeOff: (place: Place) => void;
+  /** Puts on a whole outfit at once, on the body it was styled for. */
+  wear: (pieces: readonly PieceRef[], profile: AvatarProfile) => void;
   selectColor: (colorId: string) => void;
   selectSize: (sizeId: string) => void;
   selectCompareSize: (sizeId: string | null) => void;
@@ -61,6 +74,8 @@ export interface StudioActions {
   setPreset: (preset: PresetId) => void;
   setVolume: (volume: number) => void;
   setBody: (morph: Morph, cm: number, source: 'slider' | 'measured') => void;
+  /** Takes on a body that was set up somewhere else on the site. */
+  wearBody: (profile: AvatarProfile) => void;
   setSkinTone: (tone: SkinToneId) => void;
   setStyled: (styled: boolean) => void;
   hydrate: (state: Partial<StudioState>) => void;
@@ -79,6 +94,7 @@ function initialState(): StudioState {
     profile: defaultProfile(),
     bodyChosen: false,
     styled: true,
+    worn: {},
     display: '3d',
     displayReason: null,
   };
@@ -108,6 +124,18 @@ function startingBody({ bodyChosen, profile }: StudioState, productId: string): 
   return profile.presetId === presetId ? profile : defaultProfile(presetId, profile.skinToneId);
 }
 
+/**
+ * Keeps the piece on the avatar on, for when something else is tried next. A
+ * size nobody chose is left out, so a change of body can still change it.
+ */
+function kept({ stage, room, selection, worn }: StudioState): Worn {
+  const product = stage === 'fitting' && room === 'avatar' && selection ? catalog.find(selection.productId) : undefined;
+  if (!product || !selection) return worn;
+  const { productId, colorId, sizeId } = selection;
+  const chosen = sizeId !== product.defaultSizeId;
+  return { ...worn, [placeOf(product.asset.kind)]: { productId, colorId, ...(chosen && { sizeId }) } };
+}
+
 function opened(selection: Selection, state: StudioState): Partial<StudioState> {
   const ids = idsOf(selection);
   const index = pieceIndex(ids.productId, ids.colorId);
@@ -117,13 +145,14 @@ function opened(selection: Selection, state: StudioState): Partial<StudioState> 
     facing: index,
     position: { ...state.position, [selection.product.category]: index },
     compareSizeId: suggestCompareSize(selection),
+    worn: kept(state),
   };
 }
 
 export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
   ...initialState(),
 
-  showCategory: (category) => set({ category, stage: 'browse', facing: null, selection: null }),
+  showCategory: (category) => set((s) => ({ category, stage: 'browse', facing: null, selection: null, worn: kept(s) })),
 
   moveTo: (index) =>
     set((s) => {
@@ -144,6 +173,35 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
     const selection = catalog.resolve(ids);
     if (selection) set((s) => ({ ...opened(selection, s), stage: 'detail' }));
   },
+
+  swap: (ids) =>
+    set((s) => {
+      const next = catalog.resolve(ids);
+      if (!next || next.product.id === s.selection?.productId) return s;
+      const { asset, modes } = next.product;
+      return {
+        ...opened(next, s),
+        room: modes.includes(s.room) ? s.room : 'avatar',
+        // Only a skirt asks for the other mannequin. Anything else goes on the one that is standing there.
+        ...(s.stage === 'fitting' && asset.kind === 'skirt' && { profile: startingBody(s, next.product.id) }),
+      };
+    }),
+
+  tryOn: (ids) => {
+    get().open(ids);
+    get().enterRoom('avatar');
+  },
+
+  wear: (pieces, profile) => {
+    const worn: Worn = {};
+    for (const piece of pieces) {
+      const product = wardrobe.find(piece.productId);
+      if (product) worn[placeOf(product.asset.kind)] = piece;
+    }
+    set({ worn, profile, styled: true, bodyChosen: true });
+  },
+
+  takeOff: (place) => set((s) => ({ worn: { ...s.worn, [place]: null } })),
 
   selectColor: (colorId) =>
     set((s) => {
@@ -174,7 +232,7 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
 
   back: () =>
     set((s) => {
-      if (s.stage === 'fitting') return { stage: 'detail' };
+      if (s.stage === 'fitting') return { stage: 'detail', worn: kept(s) };
       return s.stage === 'detail' ? { stage: 'browse', selection: null } : { facing: null };
     }),
 
@@ -185,6 +243,7 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
   setPreset: (presetId) => set((s) => ({ bodyChosen: true, profile: defaultProfile(presetId, s.profile.skinToneId) })),
   setVolume: (volume) => set((s) => ({ bodyChosen: true, profile: applyVolume(s.profile, volume) })),
   setBody: (morph, cm, source) => set((s) => ({ bodyChosen: true, profile: setDimension(s.profile, morph, cm, source) })),
+  wearBody: (profile) => set({ bodyChosen: true, profile }),
   setSkinTone: (skinToneId) => set((s) => ({ profile: { ...s.profile, skinToneId } })),
 
   setStyled: (styled) => set({ styled }),
@@ -194,7 +253,8 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
       const { facing, category, selection } = { ...s, ...state };
       const profile = selection ? startingBody({ ...s, ...state }, selection.productId) : s.profile;
       // A link names a piece. The rail has to be standing at it.
-      return facing === null ? state : { ...state, profile, position: { ...s.position, [category]: facing } };
+      const worn = kept(s);
+      return facing === null ? { ...state, worn } : { ...state, worn, profile, position: { ...s.position, [category]: facing } };
     }),
 }));
 

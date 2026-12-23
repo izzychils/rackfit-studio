@@ -1,13 +1,10 @@
 import { useMemo } from 'react';
-import { catalog } from '@/content';
-import { assets } from '@/content/manifest';
-import { companionsFor } from '@/content/outfits';
-import { isFitted, placeOf } from '@/domain/catalog/kinds';
-import { dress } from '@/domain/styling/outfit';
+import { isFitted } from '@/domain/catalog/kinds';
 import { AvatarScene } from '@/features/fitting/scene/AvatarScene';
 import { RackScene } from '@/features/rack/scene/RackScene';
 import { ShelfScene } from '@/features/rack/scene/ShelfScene';
 import { Stage } from '@/three/scene/Stage';
+import { useCompanions } from './companions';
 import { isShelved } from './pieces';
 import { useSelection, useStudio } from './store';
 
@@ -32,12 +29,7 @@ export default function Scene({ still, onTooSlow, onLost }: SceneProps) {
     return kind && isFitted(kind) && compareSizeId ? [sizeId, compareSizeId] : [sizeId];
   }, [sizeId, compareSizeId, kind]);
 
-  const styled = useStudio((s) => s.styled);
-  const companions = useMemo(() => {
-    if (!selection || !styled) return [];
-    const { product } = selection;
-    return dress(catalog, assets, profile, companionsFor(product), [placeOf(product.asset.kind)]);
-  }, [selection, profile, styled]);
+  const companions = useCompanions();
 
   const fitting = stage === 'fitting' && selection !== null;
   const shelved = isShelved(category);

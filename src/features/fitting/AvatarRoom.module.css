@@ -44,24 +44,23 @@
   background: var(--lilac);
 }
 
-.unavailable {
+/* By the feet, clear of the face and of the clothes. */
+.note {
   position: absolute;
   z-index: 1;
-  top: 34%;
-  right: 8px;
-  left: 8px;
-  max-width: 300px;
-  margin: 0 auto;
-  padding: 12px 14px;
-  border-radius: var(--radius-m);
-  border: var(--border-width) solid var(--border);
-  background: rgb(255 255 255 / 0.95);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.unavailable p {
-  color: var(--ink-2);
+  bottom: 50px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  padding: 4px 12px;
+  border-radius: var(--radius-s);
+  color: var(--alert);
+  background: var(--alert-wash);
+  font-size: var(--text-xs);
+  font-weight: 560;
+  line-height: 1.3;
+  text-align: center;
+  transform: translateX(-50%);
 }
 
 .pins button {
@@ -94,17 +93,52 @@
   transform: scale(1.3);
 }
 
+.pins {
+  transition: opacity 300ms;
+}
+
+.stage[data-dressed='false'] .pins {
+  opacity: 0;
+}
+
+.dressing {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  padding: 10px 20px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--pill);
+  color: var(--ink-2);
+  background: var(--card);
+  transform: translateX(-50%);
+  /* A fast load should not flash a message. */
+  animation: dressing 300ms 400ms both;
+}
+
+@keyframes dressing {
+  from {
+    opacity: 0;
+  }
+}
+
 .views {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 230px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
   padding: 2px 4px 8px;
   pointer-events: auto;
   transform: translateX(-50%);
 }
 
-.views span {
+.views fieldset {
+  width: 222px;
+}
+
+.views label span {
   min-height: 34px;
 }
 
@@ -183,6 +217,10 @@
     font-size: 16px;
   }
 
+  .note {
+    bottom: 62px;
+  }
+
   .pins span {
     width: 24px;
     height: 24px;
@@ -218,5 +256,12 @@
 
   .title h1 {
     font-size: 36px;
+  }
+}
+
+/* The pieces stand on the left from here up. */
+@media (min-width: 1180px) {
+  .stage {
+    left: 244px;
   }
 }

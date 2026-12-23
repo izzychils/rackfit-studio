@@ -1,0 +1,59 @@
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cloth {
+  fill: #c4b1e6;
+  stroke: #7d63b8;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.second {
+  fill: #dccff2;
+  stroke: #7d63b8;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.body {
+  fill: #cbb29d;
+}
+
+.stitch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+}
+
+.thread,
+.needle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.needle {
+  stroke-width: 3;
+}
+
+.fold {
+  fill: none;
+  stroke: #7d63b8;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.art text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+}

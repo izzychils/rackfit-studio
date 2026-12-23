@@ -14,4 +14,5 @@ export { Skeleton } from './Skeleton/Skeleton';
 export { Slider } from './Slider/Slider';
 export { Swatches } from './Swatches/Swatches';
 export { Switch } from './Switch/Switch';
+export { TextArea } from './TextArea/TextArea';
 export { TextField } from './TextField/TextField';

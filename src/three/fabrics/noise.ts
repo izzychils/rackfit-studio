@@ -2,18 +2,26 @@ export type Noise = (x: number, y: number) => number;
 
 /** Value noise that repeats every `period` lattice cells, so tiles join up. */
 export function tilingNoise(seed: number, period: number): Noise {
-  const hash = (x: number, y: number) => {
-    const h = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-    return h - Math.floor(h);
-  };
+  // Every texel asks for four corners, so the corners are worked out once.
+  const cells = new Float64Array(period * period);
+  for (let y = 0; y < period; y++)
+    for (let x = 0; x < period; x++) {
+      const h = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+      cells[y * period + x] = h - Math.floor(h);
+    }
   const wrap = (v: number) => ((v % period) + period) % period;
   const smooth = (t: number) => t * t * (3 - 2 * t);
   return (x, y) => {
-    const [xi, yi] = [Math.floor(x), Math.floor(y)];
-    const [fx, fy] = [smooth(x - xi), smooth(y - yi)];
-    const at = (dx: number, dy: number) => hash(wrap(xi + dx), wrap(yi + dy));
-    const top = at(0, 0) + (at(1, 0) - at(0, 0)) * fx;
-    const bottom = at(0, 1) + (at(1, 1) - at(0, 1)) * fx;
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const fx = smooth(x - xi);
+    const fy = smooth(y - yi);
+    const [left, right] = [wrap(xi), wrap(xi + 1)];
+    const [above, below] = [wrap(yi) * period, wrap(yi + 1) * period];
+    const a = cells[above + left]!;
+    const b = cells[below + left]!;
+    const top = a + (cells[above + right]! - a) * fx;
+    const bottom = b + (cells[below + right]! - b) * fx;
     return top + (bottom - top) * fy;
   };
 }

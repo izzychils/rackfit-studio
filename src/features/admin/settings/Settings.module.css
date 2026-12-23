@@ -1,0 +1,29 @@
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.panel {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 2.4vw, 30px);
+  border: var(--border-width) solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.panel h2 {
+  font-size: 19px;
+  font-weight: 620;
+}
+
+.panel form {
+  display: grid;
+  gap: 18px;
+}
+
+.panel form > button {
+  justify-self: start;
+}

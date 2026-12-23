@@ -43,6 +43,7 @@ export const FOOTER_NAV: readonly { title: string; items: readonly NavItem[] }[]
       { label: 'About', href: '/about' },
       { label: 'Help', href: '/help' },
       { label: 'Privacy', href: '/privacy' },
+      { label: 'Staff sign-in', href: '/admin' },
     ],
   },
 ];

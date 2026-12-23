@@ -4,7 +4,7 @@ const WIDTH = 192;
 const HEIGHT = 288;
 
 /** Draws a swing tag. Uses the page's own fonts once they have loaded. */
-export function drawPriceTag(price: string, font: string): CanvasTexture {
+export function drawPriceTag(price: string, note: string, font: string): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -24,11 +24,14 @@ export function drawPriceTag(price: string, font: string): CanvasTexture {
     c.font = `600 25px ${font}`;
     c.fillText('RACKFIT', WIDTH / 2, 98);
     c.fillRect(44, 118, WIDTH - 88, 2);
+    // "$148" fills the tag. "₦145,000" has to shrink to stay on it.
     c.font = `600 62px ${font}`;
+    const fit = Math.min(1, (WIDTH - 28) / c.measureText(price).width);
+    c.font = `600 ${Math.floor(62 * fit)}px ${font}`;
     c.fillText(price, WIDTH / 2, 200);
     c.font = `500 19px ${font}`;
     c.fillStyle = '#6a6270';
-    c.fillText('Sample price', WIDTH / 2, 246);
+    c.fillText(note, WIDTH / 2, 246);
     texture.needsUpdate = true;
   };
   draw();

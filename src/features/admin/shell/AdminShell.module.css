@@ -1,0 +1,159 @@
+.shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  height: 100dvh;
+  padding: 22px 16px;
+  border-right: var(--border-width) solid var(--border);
+  background: var(--card);
+}
+
+.brand {
+  display: grid;
+  gap: 2px;
+  padding: 0 10px;
+}
+
+.brand span {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.side nav,
+.who {
+  display: grid;
+  gap: 4px;
+}
+
+.who {
+  margin-top: auto;
+}
+
+.side nav a,
+.who :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: var(--border-width) solid transparent;
+  border-radius: 14px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 540;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    color var(--quick),
+    background-color var(--quick);
+}
+
+.side nav a:hover,
+.who :is(a, button):hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.side nav a[aria-current] {
+  color: var(--accent-ink);
+  border-color: #d5caf7;
+  background: var(--accent-wash);
+}
+
+.side :is(a, button):focus-visible {
+  border-color: var(--accent);
+  border-radius: 14px;
+}
+
+.who small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(24px, 3.4vw, 52px) var(--gutter) 80px;
+}
+
+.waiting {
+  display: grid;
+  gap: 24px;
+}
+
+.alone {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 32px var(--gutter);
+}
+
+@media (max-width: 899px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .side {
+    z-index: 10;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 8px 12px;
+    height: auto;
+    padding: 12px var(--gutter) 10px;
+    border-right: 0;
+    border-bottom: var(--border-width) solid var(--border);
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .who {
+    display: flex;
+    margin: 0 0 0 auto;
+  }
+
+  .who :is(a, button) {
+    min-height: 42px;
+    padding: 0 10px;
+    font-size: 0;
+  }
+
+  /* Icons only here, so the words stay for screen readers. */
+  .who small {
+    display: none;
+  }
+
+  .side nav {
+    display: flex;
+    order: 3;
+    width: calc(100% + var(--gutter) * 2);
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .side nav a {
+    flex: none;
+    gap: 8px;
+    min-height: 42px;
+  }
+}

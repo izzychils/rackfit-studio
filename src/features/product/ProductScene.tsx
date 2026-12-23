@@ -1,23 +1,21 @@
 'use client';
 
-import { Suspense, useMemo, useRef, type RefObject } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import type { Group } from 'three';
+import type { StageControls } from '@/components/stage/LiveStage';
 import { displayPath } from '@/content/manifest';
 import { hangsByWaist, isFitted } from '@/domain/catalog/kinds';
 import type { Colorway, Product } from '@/domain/catalog/schema';
 import { Hanger } from '@/features/rack/scene/Hanger';
-import type { Turn } from '@/hooks/use-drag-turn';
 import { useGarment } from '@/three/garment/use-garment';
 import type { Subject } from '@/three/scene/framing';
+import { Ready } from '@/three/scene/Ready';
 import { ShowCamera } from '@/three/scene/ShowCamera';
 import { Stage } from '@/three/scene/Stage';
 
-interface ProductSceneProps {
+interface ProductSceneProps extends StageControls {
   product: Product;
   colorway: Colorway;
-  turn: RefObject<Turn>;
-  still: boolean;
-  onFail: () => void;
 }
 
 /** How each kind of piece is framed, in metres. */
@@ -35,10 +33,11 @@ function subjectFor(product: Product): Subject {
 }
 
 /** One piece on its own, turning slowly. */
-export default function ProductScene({ product, colorway, turn, still, onFail }: ProductSceneProps) {
+export default function ProductScene({ product, colorway, turn, still, onFail, onReady }: ProductSceneProps) {
   const group = useRef<Group>(null);
   const subject = useMemo(() => subjectFor(product), [product]);
   const hung = isFitted(product.asset.kind);
+  const paths = useMemo(() => [displayPath(product)], [product]);
   const focus = useMemo(() => [0, subject.y, 0] as const, [subject]);
   return (
     <Stage wall={false} focus={focus} still={still} onTooSlow={onFail} onLost={onFail}>
@@ -50,6 +49,7 @@ export default function ProductScene({ product, colorway, turn, still, onFail }:
           {product.asset.kind === 'shoe' && <Piece product={product} colorway={colorway} still={still} mirrored />}
         </Suspense>
       </group>
+      <Ready paths={paths} onReady={onReady} />
     </Stage>
   );
 }
@@ -59,7 +59,7 @@ function Piece({
   colorway,
   still,
   mirrored = false,
-}: Omit<ProductSceneProps, 'turn' | 'onFail'> & { mirrored?: boolean }) {
+}: Pick<ProductSceneProps, 'product' | 'colorway' | 'still'> & { mirrored?: boolean }) {
   const garment = useGarment(displayPath(product), product, colorway, { animate: !still });
   const shoe = product.asset.kind === 'shoe';
   return (

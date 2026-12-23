@@ -1,25 +1,33 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Section } from '@/components/layout/Section';
-import { catalog } from '@/content';
 import { GoesWith } from '@/features/shop/GoesWith';
+import { PictureDetail } from '@/features/shop/PictureDetail';
 import { ProductDetail } from '@/features/shop/ProductDetail';
-
-export const generateStaticParams = () => catalog.products.map(({ id }) => ({ id }));
+import { loadCatalog } from '@/server/live-catalogue';
 
 export async function generateMetadata({ params }: PageProps<'/shop/[id]'>): Promise<Metadata> {
-  const product = catalog.find((await params).id);
-  return product ? { title: product.name, description: product.summary } : {};
+  const [{ id }, catalog] = await Promise.all([params, loadCatalog()]);
+  const product = catalog.find(id) ?? catalog.findExtra(id);
+  return product ? { title: product.name, ...(product.summary && { description: product.summary }) } : {};
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps<'/shop/[id]'>) {
-  const [{ id }, { color }] = await Promise.all([params, searchParams]);
+  const [{ id }, { color }, catalog] = await Promise.all([params, searchParams, loadCatalog()]);
+  const chosen = typeof color === 'string' && { colorId: color };
   const product = catalog.find(id);
-  if (!product) notFound();
+  if (!product) {
+    if (!catalog.findExtra(id)) notFound();
+    return (
+      <Section close>
+        <PictureDetail key={id} id={id} {...chosen} />
+      </Section>
+    );
+  }
   return (
     <>
       <Section close>
-        <ProductDetail key={id} productId={id} {...(typeof color === 'string' && { colorId: color })} />
+        <ProductDetail key={id} productId={id} {...chosen} />
       </Section>
       <Section>
         <GoesWith product={product} />

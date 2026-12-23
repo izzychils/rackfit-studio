@@ -1,14 +1,15 @@
 import Image from 'next/image';
+import { Price } from '@/components/product/Price';
 import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isFitted } from '@/domain/catalog/kinds';
-import { formatPrice } from '@/domain/catalog/price';
 import { SaveButton } from '@/features/saved/SaveButton';
 import { useReportInset } from '@/features/studio/insets';
 import { panelEdge } from '@/features/studio/panel-edge';
 import { isShelved, pieceIndex, piecesIn, stillPath } from '@/features/studio/pieces';
 import { useStudio } from '@/features/studio/store';
 import { useTurntable, viewAt } from '@/features/studio/turntable';
+import { PieceSwitcher, useDocked } from '@/features/wardrobe/PieceSwitcher';
 import { ColorPicker } from './ColorPicker';
 import { FootLength } from './FootLength';
 import { MeasurementTable } from './MeasurementTable';
@@ -23,9 +24,11 @@ export function ProductPanel({ selection }: { selection: Selection }) {
   const { enterRoom, selectColor, selectSize } = useStudio.getState();
   const hangs = isFitted(product.asset.kind);
   const flat = display === 'list';
+  const docked = useDocked();
 
   return (
     <div className={styles.layout} data-flat={flat}>
+      {docked && <PieceSwitcher selection={selection} />}
       {flat && (
         <Image
           className={styles.still}
@@ -38,13 +41,14 @@ export function ProductPanel({ selection }: { selection: Selection }) {
         />
       )}
       <section ref={ref} className={styles.panel} data-solid={isShelved(product.category)} aria-labelledby="product-name">
+        {!docked && <PieceSwitcher selection={selection} folded />}
         <div className={styles.title}>
           <p className={`${styles.index} numeric`}>
             {pieceIndex(product.id, colorway.id) + 1} of {piecesIn(product.category).length}
           </p>
           <h1 id="product-name">{product.name}</h1>
           <p className={styles.price}>
-            {formatPrice(product.price)} <span>sample price</span>
+            <Price price={product.price} />
           </p>
           {!flat && hangs && <TurnToggle />}
           <div className={styles.save}>
@@ -67,7 +71,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
               {product.modes.includes('fit') ? 'Compare sizes on a body' : 'See it on the avatar'}
             </Button>
           )}
-          {product.modes.includes('photo') && (
+          {product.modes.includes('photo') && colorway.photo && (
             <Button tone="secondary" icon="camera" onClick={() => enterRoom('photo')}>
               Try it on my photo
             </Button>

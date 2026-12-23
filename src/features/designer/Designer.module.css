@@ -27,25 +27,58 @@
   min-width: 190px;
 }
 
+/* The shirt runs off the sides, so the part being drawn on can be large. */
 .paper {
+  display: grid;
+  justify-items: center;
+  padding: 25% 0 9%;
+  border-radius: var(--radius-m);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+/* Exactly the printable area. The shirt is placed around it in centimetres. */
+.print {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 10px;
-  border: var(--border-width) dashed var(--border-strong);
-  border-radius: var(--radius-m);
-  overflow: hidden;
-  transition: background-color 400ms;
-}
-
-/* Fabric.js sizes its own canvases. This scales them together to fit. */
-.paper :global(.canvas-container) {
-  width: min(100%, 420px) !important;
-  height: auto !important;
+  width: min(58%, 340px);
   aspect-ratio: 420 / 504;
 }
 
-.paper :global(.canvas-container canvas) {
+.print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--border-width) dashed rgb(24 20 31 / 0.3);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.print[data-dark='true']::after {
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+/* 92 by 78 cm of drawing around a print of 29 by 34.8 that starts 13 cm down. */
+.shirt {
+  position: absolute;
+  top: -45.98%;
+  left: -108.6%;
+  width: 317.24%;
+  height: auto;
+}
+
+.shirt path {
+  transition: fill 400ms;
+}
+
+/* Fabric.js sizes its own canvases. This scales them together to fit. */
+.print :global(.canvas-container) {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.print :global(.canvas-container canvas) {
   width: 100% !important;
   height: 100% !important;
 }
@@ -58,7 +91,7 @@
   pointer-events: none;
 }
 
-.empty[data-dark='true'] {
+.print[data-dark='true'] .empty {
   color: #fff;
 }
 
@@ -79,11 +112,18 @@
   cursor: grabbing;
 }
 
+.still {
+  position: absolute;
+  inset: 6% 9%;
+  width: 82%;
+  height: 88%;
+  object-fit: contain;
+}
+
 .fallback {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: 32px;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 20px 32px;
   color: var(--ink-2);
   text-align: center;
 }
@@ -101,9 +141,5 @@
 @media (max-width: 899px) {
   .designer {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .view {
-    order: -1;
   }
 }

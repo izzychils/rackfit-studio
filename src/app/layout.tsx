@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${accent.variable} ${text.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${accent.variable} ${text.variable}`}>
       <body>{children}</body>
     </html>
   );

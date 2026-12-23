@@ -7,6 +7,7 @@ import { lookOutfit, lookProfile } from '@/features/looks/wear';
 import { Figure } from '@/three/figure/Figure';
 import { frame } from '@/three/scene/framing';
 import { Lights } from '@/three/scene/Lights';
+import { isPreparing } from '@/three/scene/use-compiled';
 
 /** A dressed mannequin, framed exactly as LookScene frames it. */
 export default function LookStill({ lookId }: { lookId: string }) {
@@ -46,7 +47,7 @@ function Photographer({ height, pieces }: { height: number; pieces: number }) {
     scene.traverse((o) => {
       if (o.name === 'shell') dressed++;
     });
-    settled.current = dressed >= pieces ? settled.current + 1 : 0;
+    settled.current = dressed >= pieces && !isPreparing(scene) ? settled.current + 1 : 0;
     if (settled.current === 20) document.title = 'ready';
   });
   return null;

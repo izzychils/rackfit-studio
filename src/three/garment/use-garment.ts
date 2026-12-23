@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Colorway, Product } from '@/domain/catalog/schema';
+import { useCompiled } from '../scene/use-compiled';
 import type { Print } from '../shaders/print';
 import { Garment } from './garment';
 import { useModel } from './loader';
@@ -26,6 +27,7 @@ export function useGarment(
   const [initial] = useState(colorway);
   const garment = useMemo(() => new Garment(scene, finish, initial, print), [scene, finish, initial, print]);
   const shown = useRef<Garment | null>(null);
+  useCompiled(garment);
 
   useEffect(() => () => garment.dispose(), [garment]);
   useEffect(() => {

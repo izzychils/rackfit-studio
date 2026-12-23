@@ -1,32 +1,7 @@
 .stage {
-  position: relative;
   min-height: 460px;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-
-.stage:active {
-  cursor: grabbing;
 }
 
 .still {
   object-fit: contain;
-  transition: opacity 500ms 900ms;
-}
-
-.stage[data-live='true'] .still {
-  opacity: 0;
-}
-
-.canvas {
-  position: absolute;
-  inset: 0;
-  animation: arrive 700ms 700ms both;
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-  }
 }

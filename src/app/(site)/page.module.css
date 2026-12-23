@@ -8,7 +8,7 @@
 }
 
 .head h2 {
-  max-width: 14ch;
+  max-width: 15ch;
   font-size: var(--title-l);
 }
 
@@ -24,21 +24,9 @@
   gap: clamp(12px, 1.5vw, 22px);
 }
 
-.close {
-  display: grid;
-  justify-items: center;
-  gap: 22px;
-  text-align: center;
-}
-
-.close h2 {
-  max-width: 13ch;
-  font-size: var(--title-l);
-}
-
-.close p {
-  color: var(--ink-2);
-  font-size: var(--text-l);
+/* Clears the sticky header when a link jumps here. */
+.anchor {
+  scroll-margin-top: calc(var(--header) - 48px);
 }
 
 @media (max-width: 620px) {

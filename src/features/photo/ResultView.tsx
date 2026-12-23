@@ -1,25 +1,33 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui';
-import { toVariantId, type Selection } from '@/domain/catalog/catalog';
 import type { TryOnView } from '@/domain/try-on/contract';
-import { useStudio } from '@/features/studio/store';
+import type { TryOnPiece } from './piece';
 import type { PreparedPhoto } from './prepare';
 import styles from './ResultView.module.css';
 import { usePhotos } from './store';
 
 /** Before and after, with the label that says what "after" is. */
-export function ResultView({ view, photo, selection }: { view: TryOnView; photo: PreparedPhoto; selection: Selection }) {
-  const { product, colorway } = selection;
+export function ResultView({
+  view,
+  photo,
+  piece,
+  onAvatar,
+}: {
+  view: TryOnView;
+  photo: PreparedPhoto;
+  piece: TryOnPiece;
+  onAvatar: (() => void) | undefined;
+}) {
   const [split, setSplit] = useState(50);
   const [broken, setBroken] = useState(false);
-  const discard = usePhotos((s) => s.discard);
-  const enterRoom = useStudio((s) => s.enterRoom);
-  const variantId = toVariantId(product.id, colorway.id);
+  const { discard, recheck } = usePhotos((s) => s);
+  const { variantId, name, colorLabel } = piece;
 
   if (broken || !view.imageUrl) {
     return (
       <div className={styles.broken} role="alert">
-        <p>The finished image could not be loaded. It may have expired.</p>
+        <p>The finished picture did not load.</p>
+        <Button onClick={() => setBroken(false)}>Load it again</Button>
         <Button tone="secondary" onClick={() => discard(variantId)}>
           Start again
         </Button>
@@ -38,8 +46,12 @@ export function ResultView({ view, photo, selection }: { view: TryOnView; photo:
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={view.imageUrl}
-            alt={`AI preview of the ${product.name} in ${colorway.label} on your photo`}
-            onError={() => setBroken(true)}
+            alt={`AI preview of the ${name} in ${colorLabel} on your photo`}
+            onError={() => {
+              setBroken(true);
+              // The server knows why: expired, cleared, or just a dropped connection.
+              void recheck(variantId);
+            }}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.before} src={photo.url} alt="Your original photo" />
@@ -66,15 +78,15 @@ export function ResultView({ view, photo, selection }: { view: TryOnView; photo:
           ) : (
             <>
               <strong>
-                {product.name}, {colorway.label}.
+                {name}, {colorLabel}.
               </strong>{' '}
               Made with Clothsy AI. It shows the look, not the size: it was not told which size you chose.
             </>
           )}
         </figcaption>
       </figure>
-      {product.modes.includes('fit') && (
-        <Button icon="figure" onClick={() => enterRoom('avatar')}>
+      {onAvatar && (
+        <Button icon="figure" onClick={onAvatar}>
           Compare sizes on the avatar
         </Button>
       )}

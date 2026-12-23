@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { Wordmark } from '@/components/layout/Wordmark';
-import { Button, Icon, IconButton } from '@/components/ui';
-import { CATEGORIES } from '@/domain/catalog/schema';
+import { Button, Icon } from '@/components/ui';
 import { useSavedPieces } from '@/features/saved/store';
 import styles from './Header.module.css';
 import { useReportInset } from './insets';
-import { CATEGORY_LABEL } from './pieces';
+import { CATEGORY_LABEL, openCategories } from './pieces';
 import { useStudio } from './store';
 
 export function Header() {
@@ -24,11 +23,9 @@ export function Header() {
         {browsing ? (
           <Wordmark />
         ) : (
-          <IconButton
-            icon="back"
-            label={stage === 'fitting' ? 'Back to the piece' : `Back to ${CATEGORY_LABEL[category].toLowerCase()}`}
-            onClick={back}
-          />
+          <Button tone="secondary" size="small" icon="back" onClick={back}>
+            {stage === 'fitting' ? 'About this piece' : `All ${CATEGORY_LABEL[category].toLowerCase()}`}
+          </Button>
         )}
         <div className={styles.actions}>
           {browsing && (
@@ -50,7 +47,7 @@ export function Header() {
       </div>
       {browsing && (
         <nav className={styles.tabs} aria-label="Categories">
-          {CATEGORIES.map((c) => (
+          {openCategories().map((c) => (
             <button key={c} type="button" aria-current={c === category ? 'page' : undefined} onClick={() => showCategory(c)}>
               {CATEGORY_LABEL[c]}
             </button>

@@ -1,10 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Badge, Swatches } from '@/components/ui';
-import { formatPrice } from '@/domain/catalog/price';
 import type { Colorway, Product } from '@/domain/catalog/schema';
 import { SaveButton } from '@/features/saved/SaveButton';
 import { stillPath } from '@/features/studio/pieces';
+import { Price } from './Price';
 import styles from './ProductCard.module.css';
 
 interface ProductCardProps {
@@ -41,7 +41,9 @@ export function ProductCard({
         <Heading>
           <Link href={href}>{product.name}</Link>
         </Heading>
-        <p className="numeric">{formatPrice(product.price)}</p>
+        <p className="numeric">
+          <Price price={product.price} brief />
+        </p>
         <p className={styles.material}>{product.material}</p>
         <Swatches colors={product.colorways} />
       </div>

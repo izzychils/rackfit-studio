@@ -3,14 +3,16 @@ import Image from 'next/image';
 import { PageHero } from '@/components/layout/PageHero';
 import { Section } from '@/components/layout/Section';
 import { ButtonLink } from '@/components/ui';
-import { catalog } from '@/content';
 import { LOOKS } from '@/content/outfits';
+import { anySamplePrice } from '@/domain/catalog/price';
 import { lookStill } from '@/features/looks/wear';
+import { loadCatalog } from '@/server/live-catalogue';
 import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'About', description: 'Why RackFit exists and what it is made of.' };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const catalog = await loadCatalog();
   const sizes = catalog.products.reduce((n, p) => n + p.asset.fittedSizeIds.length * 2, 0);
   return (
     <>
@@ -52,8 +54,10 @@ export default function AboutPage() {
             </div>
           </dl>
           <p className={styles.note}>
-            RackFit Studio was built for HackTheFashion Global ’26. Prices and measurements are samples, and nothing is for sale
-            yet.
+            RackFit Studio was built for HackTheFashion Global ’26.{' '}
+            {anySamplePrice(catalog.products)
+              ? 'Prices and measurements are samples, and nothing is for sale yet.'
+              : 'Measurements are sample specifications.'}
           </p>
           <ButtonLink href="/how-it-works" tone="secondary" trailing="arrow">
             How the clothes are made

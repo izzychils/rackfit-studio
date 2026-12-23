@@ -17,6 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:connected": "playwright test --config playwright.connected.config.ts",
+    "api:stand-in": "node tests/stand-in/server.ts",
     "check": "npm run lint && npm run typecheck && npm run test",
     "assets:bake": "node tools/assets/bake.ts",
     "assets:stills": "node tools/assets/stills.ts"

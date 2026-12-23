@@ -1,14 +1,18 @@
-import { Suspense, useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import type { Group } from 'three';
 import { assets } from '@/content/manifest';
 import { PRESETS, profileInfluences, type AvatarProfile } from '@/domain/avatar/profile';
-import { previewAvailability } from '@/domain/catalog/assets';
+import { garmentShapes, previewOf } from '@/domain/catalog/assets';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isFitted, placeOf } from '@/domain/catalog/kinds';
 import { anchorPosition, ATTACHMENTS } from '../garment/anchors';
 import { useModel } from '../garment/loader';
 import { ContactShadow } from '../scene/ContactShadow';
+import { holdBack, prepared } from '../scene/use-compiled';
 import type { Print } from '../shaders/print';
 import { avatarPath, Mannequin } from './Mannequin';
+import { figurePaths } from './paths';
 import { Attached, Draped } from './Worn';
 
 /** Thickness of a sole, which lifts the avatar off the floor. A slide's footbed is thicker. */
@@ -24,15 +28,91 @@ export interface FigureProps {
   outfit: readonly Selection[];
   still: boolean;
   print?: Print;
+  /** Told 1 when an outfit is on its way, and -1 when it is on, so several figures can be counted. */
+  onWait?: (change: 1 | -1) => void;
 }
 
-/** One avatar in an outfit. */
-export function Figure({ profile, outfit, still, print }: FigureProps) {
+interface Look {
+  outfit: readonly Selection[];
+  profile: AvatarProfile;
+}
+
+const pathsOf = ({ profile, outfit }: Look) => figurePaths(profile, outfit).join();
+
+/**
+ * One avatar in an outfit. It is only ever seen fully dressed: a new outfit is
+ * loaded and prepared out of sight, and then replaces the old one in one go.
+ */
+export function Figure({ outfit, profile, onWait, ...rest }: FigureProps) {
+  const [shown, setShown] = useState<Look | null>(null);
+  const wanted: Look = { outfit, profile };
+  // A new colour, or a body with other measurements, is made of the same shapes.
+  const same = shown !== null && pathsOf(shown) === pathsOf(wanted);
+  if (same && (shown.outfit !== outfit || shown.profile !== profile)) setShown(wanted);
+  return (
+    <>
+      {shown && <Dressed {...(same ? wanted : shown)} {...rest} />}
+      {!same && (
+        <>
+          <Waiting onWait={onWait} />
+          <Suspense fallback={null}>
+            <Rehearsal key={pathsOf(wanted)} {...wanted} {...rest} onDone={setShown} />
+          </Suspense>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Puts an outfit on out of sight, so that showing it takes no time at all. */
+function Rehearsal({ onDone, ...look }: Omit<FigureProps, 'onWait'> & { onDone: (look: Look) => void }) {
+  const group = useRef<Group>(null);
+  const get = useThree((s) => s.get);
+  const latest = useRef<Look>(look);
+  useEffect(() => {
+    latest.current = look;
+  });
+  useEffect(() => {
+    const state = get();
+    // Held until the outfit is on, not only until it could be.
+    const release = holdBack(state.scene);
+    let current = true;
+    void prepared(state, group.current!).then(() => {
+      if (!current) return;
+      onDone(latest.current);
+      state.invalidate();
+    });
+    return () => {
+      current = false;
+      release();
+    };
+  }, [get, onDone]);
+  return (
+    <group ref={group} visible={false}>
+      <Dressed {...look} />
+    </group>
+  );
+}
+
+/** Draws nothing. Being here is what says an outfit is on its way. */
+function Waiting({ onWait }: Pick<FigureProps, 'onWait'>) {
+  useEffect(() => {
+    onWait?.(1);
+    return () => onWait?.(-1);
+  }, [onWait]);
+  return null;
+}
+
+function Dressed({ profile, outfit, still, print }: FigureProps) {
   const influences = useMemo(() => ({ ...profileInfluences(profile) }), [profile]);
   const worn = outfit.map((selection) => {
     const { product, size } = selection;
-    const availability = isFitted(product.asset.kind) ? previewAvailability(assets, product, size.id, profile) : undefined;
-    return { selection, place: placeOf(product.asset.kind), path: availability?.available ? availability.asset.path : undefined };
+    const place = placeOf(product.asset.kind);
+    const preview = isFitted(product.asset.kind) ? previewOf(assets, product, size.id, profile) : undefined;
+    if (!preview?.available) return { selection, place };
+    // Each size runs out of cloth at a different point, so each follows the body in its own way.
+    const shapes = garmentShapes(profile.presetId, preview.asset.limits, influences);
+    return { selection, place, path: preview.asset.path, shapes };
   });
   const has = (place: string) => worn.find((w) => w.place === place);
   const upper = has('upper');
@@ -56,45 +136,41 @@ export function Figure({ profile, outfit, still, print }: FigureProps) {
   return (
     <>
       <group position={[0, lift, 0]}>
-        <Suspense fallback={null}>
-          <Mannequin
-            profile={profile}
-            influences={influences}
-            tucks={tucks}
-            overlap={lower?.path ? hem : undefined}
-            shod={(shoe?.coversFootCm ?? 0) / 100}
-            still={still}
-          />
-        </Suspense>
+        <Mannequin
+          profile={profile}
+          influences={influences}
+          tucks={tucks}
+          overlap={lower?.path ? hem : undefined}
+          shod={(shoe?.coversFootCm ?? 0) / 100}
+          still={still}
+        />
         {worn.map(
-          ({ selection, path, place }) =>
+          ({ selection, path, place, shapes }) =>
             path && (
-              <Suspense key={selection.product.id} fallback={null}>
-                <Draped
-                  path={path}
-                  selection={selection}
-                  influences={influences}
-                  still={still}
-                  {...(place === 'lower' &&
-                    hem !== undefined && { under: { hem, ...beneath(upper!.selection, selection, profile) } })}
-                  {...(place === 'upper' && print && { print })}
-                />
-              </Suspense>
+              <Draped
+                key={selection.product.id}
+                path={path}
+                selection={selection}
+                influences={shapes}
+                still={still}
+                {...(place === 'lower' &&
+                  hem !== undefined && { under: { hem, ...beneath(upper!.selection, selection, profile) } })}
+                {...(place === 'upper' && print && { print })}
+              />
             ),
         )}
       </group>
       {worn.map(
         ({ selection }) =>
           ATTACHMENTS[selection.product.asset.kind] && (
-            <Suspense key={selection.product.id} fallback={null}>
-              <Fixed
-                selection={selection}
-                profile={profile}
-                still={still}
-                lift={lift}
-                giveWay={covered && !open && selection.product.asset.kind === 'shoe' ? UNDER_LEG : 0}
-              />
-            </Suspense>
+            <Fixed
+              key={selection.product.id}
+              selection={selection}
+              profile={profile}
+              still={still}
+              lift={lift}
+              giveWay={covered && !open && selection.product.asset.kind === 'shoe' ? UNDER_LEG : 0}
+            />
           ),
       )}
       <ContactShadow />

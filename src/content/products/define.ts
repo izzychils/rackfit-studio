@@ -27,8 +27,6 @@ interface Garment extends Basics {
   spec: Parameters<typeof specSheet>[1];
   /** Intended ease per point: [min, max, critical]. */
   ease: Partial<Record<FitPoint, readonly [min: number, max: number, critical: boolean]>>;
-  /** Sizes with their own avatar geometry. */
-  fitted?: string[];
 }
 
 const ALPHA = ['S', 'M', 'L', 'XL', 'XXL'] as const;
@@ -62,12 +60,12 @@ function garment(
     ...basics(g),
     category,
     stretch: g.stretch,
-    modes: ['avatar', 'photo', 'fit'],
+    modes: ['rack', 'avatar', 'photo', 'fit'],
     sizes: specSheet(ALPHA, g.spec),
     defaultSizeId: 'm',
     compareSizeIds: pair,
     easeBands: bands(g.ease),
-    asset: { kind, finish: g.finish, version: ASSET_VERSION, fittedSizeIds: g.fitted ?? pair },
+    asset: { kind, finish: g.finish, version: ASSET_VERSION, fittedSizeIds: ALPHA.map((s) => s.toLowerCase()) },
   };
 }
 
@@ -92,7 +90,7 @@ export const shoe = (b: Basics & { coversFootCm?: number }): ProductInput => ({
   ...basics(b),
   category: 'shoes',
   stretch: null,
-  modes: ['avatar'],
+  modes: ['rack', 'avatar'],
   sizes: FOOTWEAR,
   defaultSizeId: '42',
   asset: { kind: 'shoe', finish: b.finish, version: ASSET_VERSION, coversFootCm: b.coversFootCm ?? 5.5 },
@@ -104,7 +102,7 @@ export const accessory = (
   ...basics(b),
   category: 'accessories',
   stretch: b.stretch ?? null,
-  modes: ['avatar'],
+  modes: ['rack', 'avatar'],
   sizes: [{ id: 'one-size', label: 'One size', system: 'one-size', garment: {}, provenance: 'sample-spec' }],
   defaultSizeId: 'one-size',
   asset: { kind: b.kind, finish: b.finish, version: ASSET_VERSION },

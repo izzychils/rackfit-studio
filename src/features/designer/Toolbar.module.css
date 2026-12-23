@@ -76,3 +76,34 @@
   color: var(--ink-2);
   font-size: var(--text-s);
 }
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.examples span {
+  margin-right: 4px;
+}
+
+.examples button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--pill);
+  color: var(--ink);
+  font-weight: 540;
+  transition:
+    border-color var(--quick),
+    background-color var(--quick);
+}
+
+.examples button:hover,
+.examples button:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}

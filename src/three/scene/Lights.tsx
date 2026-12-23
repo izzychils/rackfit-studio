@@ -1,27 +1,44 @@
 import { useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
-import { PMREMGenerator, type DirectionalLight } from 'three';
-import { createStudioRoom } from './studio-room';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { DirectionalLight } from 'three';
+import { lightFromRoom } from './room-light';
+import { holdBack } from './use-compiled';
+
+interface LightsProps {
+  focus: readonly [number, number, number];
+  /** The room is lit, and everything in it can be drawn at once. */
+  onLit?: () => void;
+}
 
 /**
  * One soft room and one key light, balanced so that cloth facing the camera
  * comes out close to its swatch. Stills and live scenes share it.
  */
-export function Lights({ focus }: { focus: readonly [number, number, number] }) {
-  const { gl, scene, invalidate } = useThree();
+export function Lights({ focus, onLit }: LightsProps) {
+  const get = useThree((s) => s.get);
+  const invalidate = useThree((s) => s.invalidate);
   const light = useRef<DirectionalLight>(null);
-  useEffect(() => {
-    const generator = new PMREMGenerator(gl);
-    const target = generator.fromScene(createStudioRoom(), 0.03);
-    scene.environment = target.texture;
+  // Before any garment is built, so that each is built for this light and only once.
+  useLayoutEffect(() => {
+    const { gl, scene, camera } = get();
+    const release = holdBack(scene);
+    const room = lightFromRoom(gl);
+    scene.environment = room.standIn;
     scene.environmentIntensity = 0.55;
-    invalidate();
+    // The rail, the hangers and the tags are built in the meantime.
+    void Promise.all([room.made, gl.compileAsync(scene, camera)]).then(([texture]) => {
+      if (!texture) return;
+      scene.environment = texture;
+      release();
+      onLit?.();
+      invalidate();
+    });
     return () => {
+      release();
       scene.environment = null;
-      target.dispose();
-      generator.dispose();
+      room.dispose();
     };
-  }, [gl, scene, invalidate]);
+  }, [get, invalidate, onLit]);
 
   const [x, y, z] = focus;
   useEffect(() => {

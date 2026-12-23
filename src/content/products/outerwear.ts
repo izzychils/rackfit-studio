@@ -27,7 +27,6 @@ export const outerwear = [
       cuff: [18, 19, 20, 21, 22],
     },
     ease: { chest: [8, 14, true], waist: [8, 30, true], shoulder: [0, 7, true] },
-    fitted: ['s', 'm', 'l', 'xl', 'xxl'],
   }),
   top({
     id: 'atlas-varsity',

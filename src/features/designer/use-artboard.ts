@@ -2,7 +2,7 @@ import type * as Fabric from 'fabric';
 import type { Canvas, FabricObject } from 'fabric';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { readPicture } from './read-picture';
-import { ARTBOARD, familyOf, FONTS, INKS, PRINT_SCALE, STAMPS, type FontId, type Side } from './artboard';
+import { ARTBOARD, EXAMPLES, familyOf, FONTS, INKS, PRINT_SCALE, STAMPS, type FontId, type Side } from './artboard';
 
 export interface Picked {
   kind: 'text' | 'mark' | 'picture';
@@ -30,6 +30,28 @@ function fitToBoard(object: FabricObject): void {
   if (object.isType('IText', 'i-text') && object.getScaledWidth() > widest) object.scaleToWidth(widest);
 }
 
+/** Turns an example into things that can be picked up and changed. */
+function marksOf(f: typeof Fabric, exampleId: string): FabricObject[] {
+  const example = EXAMPLES.find((e) => e.id === exampleId);
+  return (example?.marks ?? []).flatMap(({ text, stamp, font, fill, size, at, angle = 0 }): FabricObject[] => {
+    const place = {
+      left: ARTBOARD.width * at[0],
+      top: ARTBOARD.height * at[1],
+      originX: 'center',
+      originY: 'center',
+      angle,
+      fill,
+    } as const;
+    if (text) {
+      const face = FONTS.find((x) => x.id === font) ?? FONTS[0];
+      const style = { fontFamily: familyOf(face), fontWeight: face.weight, fontStyle: face.style } as const;
+      return [new f.IText(text, { ...place, ...style, fontSize: size, textAlign: 'center' })];
+    }
+    const path = STAMPS.find((s) => s.id === stamp)?.path;
+    return path ? [new f.Path(path, { ...place, scaleX: size / 100, scaleY: size / 100 })] : [];
+  });
+}
+
 /**
  * Owns the Fabric.js canvas. React decides what the buttons do; Fabric draws,
  * drags, scales and rotates. `onPrint` gets a fresh picture after every change.
@@ -38,6 +60,8 @@ export function useArtboard(
   element: RefObject<HTMLCanvasElement | null>,
   side: Side,
   onPrint: (side: Side, art: HTMLCanvasElement) => void,
+  /** What is on the shirt when the page opens. */
+  opening: string,
 ) {
   const canvas = useRef<Canvas | null>(null);
   const fabric = useRef<typeof Fabric | null>(null);
@@ -69,10 +93,25 @@ export function useArtboard(
     publish();
   }, [publish]);
 
+  /** Clears this side and puts an example on it. An unknown id leaves it blank. */
+  const start = useCallback(
+    (exampleId: string) => {
+      const [c, f] = [canvas.current, fabric.current];
+      if (!c || !f) return;
+      c.discardActiveObject();
+      c.remove(...c.getObjects());
+      c.add(...marksOf(f, exampleId));
+      c.requestRenderAll();
+      changed();
+    },
+    [changed],
+  );
+
   useEffect(() => {
     let gone = false;
     let made: Canvas | undefined;
-    void import('fabric').then((f) => {
+    // Letters are measured once, so their fonts have to be here first.
+    void Promise.all([import('fabric'), document.fonts.ready]).then(([f]) => {
       if (gone || !element.current) return;
       fabric.current = f;
       Object.assign(f.InteractiveFabricObject.ownDefaults, {
@@ -108,13 +147,14 @@ export function useArtboard(
       made.on('object:scaling', live);
       made.on('object:rotating', live);
       setReady(true);
+      start(opening);
     });
     return () => {
       gone = true;
       canvas.current = null;
       void made?.dispose();
     };
-  }, [element, changed, publish]);
+  }, [element, changed, publish, start, opening]);
 
   const load = useCallback(
     async (state: Saved | undefined) => {
@@ -164,6 +204,7 @@ export function useArtboard(
     ready,
     picked,
     count,
+    start,
     addText: (text: string) => {
       const font = FONTS[0];
       if (fabric.current)

@@ -6,10 +6,11 @@ import { drawPriceTag } from './price-tag';
 /** A paper tag on a string, hung from the hook. */
 export function PriceTag({ product, drop }: { product: Product; drop: number }) {
   const price = formatPrice(product.price);
+  const { placeholder } = product.price;
   const texture = useMemo(() => {
     const font = getComputedStyle(document.documentElement).getPropertyValue('--font-text') || 'sans-serif';
-    return drawPriceTag(price, font);
-  }, [price]);
+    return drawPriceTag(price, placeholder ? 'Sample price' : '', font);
+  }, [price, placeholder]);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
     <group position={[0, -drop, 0.3]}>

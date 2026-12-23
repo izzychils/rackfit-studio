@@ -1,6 +1,6 @@
 import { catalog } from '@/content';
 import { toVariantId, type VariantId } from '@/domain/catalog/catalog';
-import type { Category, Colorway, Product } from '@/domain/catalog/schema';
+import { CATEGORIES, type Category, type Colorway, type Product } from '@/domain/catalog/schema';
 
 /** One thing on the rail or shelf. */
 export interface Piece {
@@ -13,7 +13,7 @@ export interface Piece {
 const FULL_RAIL = 5;
 
 function arrange(category: Category): Piece[] {
-  const products = catalog.inCategory(category);
+  const products = catalog.inCategory(category).filter((p) => p.modes.includes('rack'));
   const toPiece = (product: Product, colorway: Colorway): Piece => ({
     id: toVariantId(product.id, colorway.id),
     product,
@@ -25,13 +25,17 @@ function arrange(category: Category): Piece[] {
   );
 }
 
-const byCategory = new Map<Category, Piece[]>();
+let arranged = { version: -1, pieces: new Map<Category, Piece[]>() };
 
 export function piecesIn(category: Category): Piece[] {
-  let pieces = byCategory.get(category);
-  if (!pieces) byCategory.set(category, (pieces = arrange(category)));
+  if (arranged.version !== catalog.version) arranged = { version: catalog.version, pieces: new Map() };
+  let pieces = arranged.pieces.get(category);
+  if (!pieces) arranged.pieces.set(category, (pieces = arrange(category)));
   return pieces;
 }
+
+/** Categories with something to show. The seller can empty one. */
+export const openCategories = (): Category[] => CATEGORIES.filter((c) => piecesIn(c).length > 0);
 
 /** Where a product sits in its category, preferring the exact colour. */
 export function pieceIndex(productId: string, colorId?: string): number {
@@ -52,4 +56,6 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 /** Shoes and accessories sit on shelves. Everything else hangs. */
 export const isShelved = (category: Category): boolean => category === 'shoes' || category === 'accessories';
 
-export const stillPath = (product: Product, colorway: Colorway): string => `/assets/garments/${product.id}.${colorway.id}.png`;
+/** The picture of one colour: our own render, or the seller's for a colour they added. */
+export const stillPath = (product: Product, colorway: Colorway): string =>
+  colorway.picture ?? `/assets/garments/${product.id}.${colorway.id}.png`;

@@ -1,0 +1,34 @@
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 90px);
+  align-items: start;
+}
+
+.text {
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+}
+
+.text h2 {
+  max-width: 11ch;
+  font-size: var(--title-l);
+}
+
+.text p {
+  color: var(--ink-2);
+  font-size: var(--text-l);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 899px) {
+  .closing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

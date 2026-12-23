@@ -1,0 +1,202 @@
+.dock {
+  position: absolute;
+  z-index: 2;
+  top: calc(76px + env(safe-area-inset-top));
+  bottom: 16px;
+  left: 16px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  width: 228px;
+  padding: 12px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.drawer {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Kinds: a row on a phone, two by two in the dock. */
+.kinds {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  gap: 4px;
+  padding: 4px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--pill);
+  background: var(--card);
+}
+
+.dock .kinds {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: row;
+  padding: 0;
+  border: 0;
+}
+
+.kinds button {
+  min-height: 38px;
+  padding: 0 8px;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--pill);
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 560;
+  transition:
+    color var(--quick),
+    background-color var(--quick),
+    border-color var(--quick);
+}
+
+.dock .kinds button {
+  border-color: var(--border);
+}
+
+.kinds button:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+.kinds button[aria-pressed='true'] {
+  color: #fff;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.kinds button:focus-visible {
+  border-color: var(--accent);
+}
+
+.kinds button[aria-pressed='true']:focus-visible {
+  color: var(--ink);
+  background: var(--lime);
+}
+
+.pieces {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 84px;
+  gap: 8px;
+  /* Lets a row run to the edge of the panel, so it is plain that it scrolls. */
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.pieces::-webkit-scrollbar {
+  display: none;
+}
+
+.dock .pieces {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  align-content: start;
+  margin: 0 -12px;
+  padding: 0 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.pieces li {
+  scroll-snap-align: center;
+}
+
+.piece {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 4px 8px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    border-color var(--quick),
+    background-color var(--quick);
+}
+
+.piece img {
+  width: 100%;
+  max-width: 76px;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transition: transform 260ms var(--ease);
+}
+
+.piece:hover {
+  border-color: var(--border-strong);
+}
+
+.piece:hover img {
+  transform: scale(1.05);
+}
+
+.piece:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.piece[aria-current] {
+  border-color: var(--ink);
+  background: var(--card);
+  font-weight: 600;
+}
+
+/* On the mannequin, but not the piece being looked at. */
+.worn {
+  border-color: var(--lilac);
+  background: var(--lilac-wash);
+}
+
+.on {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--accent);
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.steps p {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+@media (min-width: 900px) {
+  .drawer .pieces {
+    margin: 0;
+    padding: 0;
+  }
+}

@@ -51,3 +51,45 @@ export const STAMPS = [
     path: 'M50 38c-8-34 30-34 14-6 26-22 42 12 10 14 34 4 18 40-6 18 18 30-22 36-18 6-4 30-44 24-18-6-24 22-40-14-6-18-32-2-16-36 10-14-16-28 22-28 14 6z',
   },
 ] as const;
+
+interface Mark {
+  /** Words, or the id of a stamp. */
+  text?: string;
+  stamp?: (typeof STAMPS)[number]['id'];
+  font?: FontId;
+  fill: string;
+  /** Letter height for words, width for stamps, in canvas units. */
+  size: number;
+  /** Centre, as a share of the board. */
+  at: readonly [x: number, y: number];
+  angle?: number;
+}
+
+/** Somewhere to start. An empty shirt is a hard thing to look at. */
+export const EXAMPLES: readonly { id: string; label: string; marks: readonly Mark[] }[] = [
+  {
+    id: 'sun-club',
+    label: 'Sun club',
+    marks: [
+      { stamp: 'sun', fill: '#e0492f', size: 210, at: [0.5, 0.3] },
+      { text: 'slow sun club', font: 'serif', fill: '#e0492f', size: 58, at: [0.5, 0.62] },
+    ],
+  },
+  {
+    id: 'loud',
+    label: 'Loud',
+    marks: [
+      { text: 'TOO', font: 'sans', fill: '#6747e0', size: 150, at: [0.5, 0.2] },
+      { text: 'LOUD', font: 'sans', fill: '#6747e0', size: 150, at: [0.5, 0.45] },
+      { stamp: 'bolt', fill: '#f2b632', size: 150, at: [0.76, 0.66], angle: 14 },
+    ],
+  },
+  {
+    id: 'bloom',
+    label: 'Bloom',
+    marks: [
+      { stamp: 'bloom', fill: '#f3a9c0', size: 250, at: [0.5, 0.34] },
+      { text: 'soft days', font: 'serif', fill: '#2f7d6b', size: 66, at: [0.5, 0.36], angle: -7 },
+    ],
+  },
+];

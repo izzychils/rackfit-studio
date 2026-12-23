@@ -1,0 +1,167 @@
+.finder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  border-radius: calc(var(--radius-l) * 1.4);
+  overflow: hidden;
+  color: #fff;
+  background: var(--ink);
+}
+
+.controls {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 22px;
+  padding: clamp(28px, 4.4vw, 68px);
+}
+
+.controls h2 {
+  font-size: clamp(38px, 4.4vw, 68px);
+}
+
+.lead {
+  max-width: 44ch;
+  color: #cdc5d8;
+  font-size: var(--text-l);
+}
+
+.chest {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.chest > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 560;
+}
+
+.chest b {
+  margin-left: auto;
+  font-size: 28px;
+  font-stretch: 86%;
+  line-height: 1;
+}
+
+.chest fieldset {
+  width: 108px;
+}
+
+.chest fieldset > div {
+  padding: 2px;
+  border-color: #443c50;
+  background: transparent;
+}
+
+.chest fieldset span {
+  min-height: 30px;
+  color: #cdc5d8;
+}
+
+.chest fieldset input:hover + span {
+  color: #fff;
+}
+
+.chest fieldset input:checked + span {
+  color: var(--ink);
+  background: #fff;
+}
+
+.chest input[type='range'] {
+  --knob: var(--lime);
+}
+
+.chest > p,
+.next > p {
+  color: #a99fb8;
+  font-size: var(--text-s);
+}
+
+.answer {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  padding: 20px 22px;
+  border: var(--border-width) solid #443c50;
+  border-radius: var(--radius-m);
+}
+
+/* Room for the longest answer, so the page does not move as it changes. */
+.answer > p {
+  min-height: 5.4em;
+  color: #cdc5d8;
+}
+
+.answer strong {
+  display: block;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.next {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.next a {
+  color: var(--ink);
+  border-color: #fff;
+  background: #fff;
+}
+
+.stage {
+  min-height: 620px;
+  background: linear-gradient(170deg, #e8e1f5, #d2c6ea);
+}
+
+/* The photograph is a whole figure. Show the part the 3D view shows. */
+.still {
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.tag,
+.refused {
+  position: absolute;
+  left: 50%;
+  padding: 9px 18px;
+  border-radius: var(--pill);
+  font-size: var(--text-s);
+  font-weight: 560;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tag {
+  bottom: 22px;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.9);
+}
+
+.refused {
+  top: 22px;
+  color: #fff;
+  background: var(--alert);
+}
+
+@media (max-width: 959px) {
+  .finder {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 calc(var(--gutter) * -0.5);
+  }
+
+  .controls {
+    padding: 34px 20px 30px;
+  }
+
+  .stage {
+    min-height: 0;
+    height: min(118vw, 620px);
+  }
+}

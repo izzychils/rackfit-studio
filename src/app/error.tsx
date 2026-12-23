@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Button, ButtonLink } from '@/components/ui';
-import styles from './status.module.css';
+import styles from '@/components/layout/StatusPage.module.css';
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => console.error(error), [error]);

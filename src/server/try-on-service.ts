@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Catalog } from '../domain/catalog/catalog.ts';
 import { CONSENT_VERSION, type FailureCode, type PhotoStatus, type TryOnView } from '../domain/try-on/contract.ts';
 import { FAILURES, TryOnError } from '../domain/try-on/failures.ts';
+import { API } from '../domain/try-on/wire.ts';
 import type { GarmentImages } from './garment-images.ts';
 import type { Logger } from './log.ts';
 import { sanitizePhoto } from './photo.ts';
@@ -226,7 +227,7 @@ export class TryOnService {
       id: job.id,
       status,
       variantId: job.variantId,
-      imageUrl: status === 'ready' ? `/api/try-ons/${job.id}/image` : null,
+      imageUrl: status === 'ready' ? `${API}/try-ons/${job.id}/image` : null,
       simulated: job.simulated,
       failure: code ? { code, message: FAILURES[code].message, retryable: FAILURES[code].retryable } : null,
       createdAt: new Date(job.createdAt).toISOString(),

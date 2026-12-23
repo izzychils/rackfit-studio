@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Segments, Switch } from '@/components/ui';
-import manifest from '@/content/asset-manifest.json';
-import { bodyMeasurements, isMeasured, MORPHS, PRESETS, type AvatarProfile } from '@/domain/avatar/profile';
-import { previewAvailability, type AssetManifest, type PreviewAvailability } from '@/domain/catalog/assets';
+import { Button, Segments } from '@/components/ui';
+import { assets } from '@/content/manifest';
+import { bodyMeasurements, isMeasured } from '@/domain/avatar/profile';
+import { previewOf } from '@/domain/catalog/assets';
 import type { Selection } from '@/domain/catalog/catalog';
+import { isSmall } from '@/domain/catalog/kinds';
 import { compareSizes, evaluateFit, recommendSize } from '@/domain/fit/engine';
 import type { FitPoint } from '@/domain/measurements';
 import { ColorPicker } from '@/features/product/ColorPicker';
@@ -13,13 +14,15 @@ import { panelEdge } from '@/features/studio/panel-edge';
 import { stillPath } from '@/features/studio/pieces';
 import { useStudio } from '@/features/studio/store';
 import { useTurntable, viewAt, type View } from '@/features/studio/turntable';
+import { OutfitList } from '@/features/wardrobe/OutfitList';
+import { PieceSwitcher, useDocked } from '@/features/wardrobe/PieceSwitcher';
 import styles from './AvatarRoom.module.css';
 import { BodyControls } from './BodyControls';
+import { useDressed } from './dressed';
 import { FitReport } from './FitReport';
 import { onPins } from './pins';
 import { RoomTabs } from './RoomTabs';
-
-const assets = manifest as unknown as AssetManifest;
+import { StretchNote } from './StretchNote';
 
 const VIEWS: readonly { value: View; label: string }[] = [
   { value: 'front', label: 'Front' },
@@ -32,8 +35,10 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
   const ref = useReportInset<HTMLElement>('fitting', panelEdge);
   const profile = useStudio((s) => s.profile);
   const display = useStudio((s) => s.display);
-  const styled = useStudio((s) => s.styled);
   const compareSizeId = useStudio((s) => s.compareSizeId);
+  const dressed = useDressed((s) => s.dressed);
+  const changing = useDressed((s) => s.waiting > 0);
+  const docked = useDocked();
   const [active, setActive] = useState<FitPoint | null>(null);
   const comparable = product.modes.includes('fit');
   const other = comparable ? product.sizes.find((s) => s.id === compareSizeId) : undefined;
@@ -46,27 +51,32 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
 
   return (
     <>
+      {docked && <PieceSwitcher selection={selection} />}
       {display === '3d' ? (
-        <div className={styles.stage}>
+        <div className={styles.stage} data-dressed={dressed}>
           <div className={styles.slots} data-count={shown.length}>
             {shown.map((s, i) => (
               <div key={i} className={styles.slot}>
-                <Unavailable
-                  availability={comparable ? previewAvailability(assets, product, s.id, profile) : null}
-                  profile={profile}
-                />
                 {comparable && (
-                  <p className={styles.sizeLabel} data-side={i === 0 ? 'a' : 'b'}>
-                    {s.label}
-                  </p>
+                  <>
+                    <p className={styles.sizeLabel} data-side={i === 0 ? 'a' : 'b'}>
+                      {s.label}
+                    </p>
+                    <StretchNote preview={previewOf(assets, product, s.id, profile)} />
+                  </>
                 )}
               </div>
             ))}
           </div>
+          {(!dressed || changing) && (
+            <p className={styles.dressing} role="status">
+              {dressed ? 'Changing…' : 'Getting dressed…'}
+            </p>
+          )}
           {results.length > 0 && (
             <Pins points={results[0]!.points.map((p) => p.point)} count={shown.length} active={active} onPick={setActive} />
           )}
-          <ViewButtons />
+          <ViewButtons small={isSmall(product.asset.kind)} />
         </div>
       ) : (
         <div className={styles.flat}>
@@ -82,6 +92,7 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
       )}
 
       <section ref={ref} className={styles.panel} data-flat={display === 'list'} aria-labelledby="room-title">
+        {!docked && <PieceSwitcher selection={selection} />}
         <RoomTabs product={product} />
         <div className={styles.title}>
           <h1 id="room-title">{product.name}</h1>
@@ -107,41 +118,27 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
               : 'It has no fit data.'}
           </p>
         )}
-        <Switch checked={styled} onChange={useStudio.getState().setStyled}>
-          Dress the whole outfit
-        </Switch>
+        <OutfitList />
         <BodyControls profile={profile} />
       </section>
     </>
   );
 }
 
-function ViewButtons() {
+function ViewButtons({ small }: { small: boolean }) {
   // Counted as covered, so the avatar stands above them.
   const ref = useReportInset<HTMLDivElement>('views', () => 'bottom');
   const view = useTurntable((s) => viewAt(s.angle));
-  const show = useTurntable((s) => s.show);
+  const { show, setClose } = useTurntable.getState();
+  const close = useTurntable((s) => s.close);
   return (
     <div ref={ref} className={styles.views}>
+      {small && (
+        <Button tone="secondary" size="small" icon={close ? 'figure' : 'search'} onClick={() => setClose(!close)}>
+          {close ? 'Whole outfit' : 'Close up'}
+        </Button>
+      )}
       <Segments name="view" legend="Turn the avatar" options={VIEWS} value={view} onChange={show} />
-    </div>
-  );
-}
-
-function Unavailable({ availability, profile }: { availability: PreviewAvailability | null; profile: AvatarProfile }) {
-  if (!availability || availability.available) return null;
-  const names = MORPHS.filter((m) => availability.exceeded.includes(m)).join(' and ');
-  const text = {
-    'too-small': names
-      ? `This size was not made to go around a ${names} this large, so there is no honest shape to show.`
-      : `This size does not go around the ${PRESETS[profile.presetId].label.toLowerCase()} avatar.`,
-    'not-authored': 'This size has no 3D shape yet. Its measurements are still compared below.',
-    'outside-range': `The avatar cannot show a ${names} of that size. Your number is still used in the comparison.`,
-  }[availability.reason];
-  return (
-    <div className={styles.unavailable} role="status">
-      <strong>Preview unavailable</strong>
-      <p>{text}</p>
     </div>
   );
 }

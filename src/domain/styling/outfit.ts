@@ -1,5 +1,5 @@
 import type { AvatarProfile } from '../avatar/profile.ts';
-import { previewAvailability, type AssetManifest } from '../catalog/assets.ts';
+import { goesAround, type AssetManifest } from '../catalog/assets.ts';
 import type { Catalog, Selection } from '../catalog/catalog.ts';
 import { isFitted, placeOf, type Place } from '../catalog/kinds.ts';
 
@@ -7,12 +7,30 @@ import { isFitted, placeOf, type Place } from '../catalog/kinds.ts';
 export interface PieceRef {
   productId: string;
   colorId?: string;
+  /** Only when the shopper picked the size. Otherwise the body decides. */
+  sizeId?: string;
 }
+
+/** What the shopper has put on, part by part. Null means they took that part off. */
+export type Worn = Partial<Record<Place, PieceRef | null>>;
+
+/** Their own choices first, then whatever the house suggests for the parts they left open. */
+export const wearing = (
+  worn: Worn,
+  suggested: readonly PieceRef[],
+  placeOfPiece: (id: string) => Place | undefined,
+): PieceRef[] => [
+  ...Object.values(worn).filter((p): p is PieceRef => p !== null),
+  ...suggested.filter((p) => {
+    const place = placeOfPiece(p.productId);
+    return place !== undefined && worn[place] === undefined;
+  }),
+];
 
 /**
  * Turns pieces into something the avatar can wear. Sized pieces get the first
- * size that really goes around this body, starting from the usual one. Pieces
- * that cannot be worn here, or whose place is taken, are left out.
+ * size that really goes around this body, starting from the usual one, and the
+ * largest when none does. Pieces whose place is taken are left out.
  */
 export function dress(
   catalog: Catalog,
@@ -23,23 +41,20 @@ export function dress(
 ): Selection[] {
   const used = new Set<Place>(taken);
   const worn: Selection[] = [];
-  for (const { productId, colorId } of pieces) {
-    const base = catalog.resolve({ productId, ...(colorId && { colorId }) });
+  for (const { productId, colorId, sizeId } of pieces) {
+    const base = catalog.resolve({ productId, ...(colorId && { colorId }), ...(sizeId && { sizeId }) });
     if (!base) continue;
     const { product } = base;
     const place = placeOf(product.asset.kind);
     if (used.has(place)) continue;
-    if (!isFitted(product.asset.kind)) {
-      used.add(place);
+    used.add(place);
+    if (sizeId || !isFitted(product.asset.kind)) {
       worn.push(base);
       continue;
     }
     const order = [product.defaultSizeId, ...product.asset.fittedSizeIds];
-    const sizeId = order.find((id) => previewAvailability(manifest, product, id, profile).available);
-    const sized = sizeId && catalog.resolve({ productId, colorId: base.colorway.id, sizeId });
-    if (!sized) continue;
-    used.add(place);
-    worn.push(sized);
+    const fits = order.find((id) => goesAround(manifest, product, id, profile)) ?? order.at(-1)!;
+    worn.push(catalog.resolve({ productId, colorId: base.colorway.id, sizeId: fits }) ?? base);
   }
   return worn;
 }

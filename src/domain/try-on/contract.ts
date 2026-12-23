@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** The HTTP contract shared by the route handlers and the browser client. */
+/** What the browser and the server agree on. wire.ts says how it is written down in transit. */
 
 export const CONSENT_VERSION = '2026-12-15';
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
@@ -35,29 +35,18 @@ export type FailureCode = z.infer<typeof failureCodeSchema>;
 export const JOB_STATUSES = ['pending', 'ready', 'failed', 'expired'] as const;
 
 /** What the browser is allowed to know about a job. No provider ids or URLs. */
-export const tryOnViewSchema = z.object({
-  id: z.string(),
-  status: z.enum(JOB_STATUSES),
-  variantId: z.string(),
+export interface TryOnView {
+  id: string;
+  status: (typeof JOB_STATUSES)[number];
+  variantId: string;
   /** Set only when ready. Served by RackFit, so access ends with the session. */
-  imageUrl: z.string().nullable(),
+  imageUrl: string | null;
   /** True when the image came from the development stand-in, not Clothsy. */
-  simulated: z.boolean(),
-  failure: z.object({ code: failureCodeSchema, message: z.string(), retryable: z.boolean() }).nullable(),
-  createdAt: z.string(),
-  expiresAt: z.string(),
-});
-export type TryOnView = z.infer<typeof tryOnViewSchema>;
-
-export const apiErrorSchema = z.object({
-  error: z.object({
-    code: failureCodeSchema,
-    message: z.string(),
-    retryable: z.boolean(),
-    retryAfterSeconds: z.number().optional(),
-  }),
-});
-export type ApiError = z.infer<typeof apiErrorSchema>;
+  simulated: boolean;
+  failure: { code: FailureCode; message: string; retryable: boolean } | null;
+  createdAt: string;
+  expiresAt: string;
+}
 
 export const photoStatusSchema = z.object({
   /** "live" is the only value that may be described as a Clothsy result. */
@@ -66,11 +55,11 @@ export const photoStatusSchema = z.object({
 });
 export type PhotoStatus = z.infer<typeof photoStatusSchema>;
 
-/** Fields that accompany the photo in the multipart body. */
+/** Fields that accompany the photo in the multipart body, named as they are sent. */
 export const tryOnFieldsSchema = z.object({
-  variantId: z.string().min(3).max(120),
-  idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
+  variant_id: z.string().min(3).max(120),
+  idempotency_key: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
   adult: z.literal('true'),
-  photoRights: z.literal('true'),
-  consentVersion: z.literal(CONSENT_VERSION),
+  photo_rights: z.literal('true'),
+  consent_version: z.literal(CONSENT_VERSION),
 });

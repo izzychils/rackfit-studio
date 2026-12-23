@@ -65,7 +65,7 @@
   transform: scale(1.06);
 }
 
-.pieces a {
+.pieces :is(a, strong) {
   font-weight: 600;
   text-decoration: none;
 }
@@ -85,11 +85,23 @@
   font-size: var(--text-s);
 }
 
+.total span {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+
 .total {
   display: flex;
   justify-content: space-between;
   width: 100%;
   font-size: var(--text-l);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 @media (max-width: 899px) {

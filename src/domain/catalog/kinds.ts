@@ -6,6 +6,9 @@ export const isFitted = (kind: AssetKind): boolean => kind === 'top' || kind ===
 /** Hung by the waistband instead of the shoulders. */
 export const hangsByWaist = (kind: AssetKind): boolean => kind === 'trousers' || kind === 'skirt';
 
+/** Too small to judge from across the room. */
+export const isSmall = (kind: AssetKind): boolean => kind === 'shoe' || kind === 'headwear' || kind === 'eyewear';
+
 /** Which part of an outfit a piece fills. Two pieces cannot share one. */
 export type Place = 'upper' | 'lower' | 'feet' | 'head' | 'eyes' | 'hand';
 

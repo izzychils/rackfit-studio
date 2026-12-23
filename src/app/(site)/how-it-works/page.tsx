@@ -3,27 +3,32 @@ import { PageHero } from '@/components/layout/PageHero';
 import { Section } from '@/components/layout/Section';
 import { Reveal } from '@/components/motion/Reveal';
 import { ButtonLink, Card } from '@/components/ui';
-import { FitDemo } from '@/features/landing/FitDemo';
+import { StepArt, type Step } from '@/features/explain/StepArt';
+import { SizeFinder } from '@/features/landing/size-finder/SizeFinder';
 import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'How it works', description: 'From a spec sheet to a piece you can walk around.' };
 
-const STEPS = [
+const STEPS: readonly { art: Step; title: string; text: string }[] = [
   {
+    art: 'cut',
     title: 'Cut',
     text: 'Each size starts as flat panels drawn from its spec sheet. An M bomber is 54 cm across the front because the sheet says so.',
   },
   {
+    art: 'sew',
     title: 'Sew',
     text: 'Panels are joined along their seams. Rib is cut shorter than the cloth it gathers, which is why it pulls in.',
   },
   {
+    art: 'drape',
     title: 'Drape',
     text: 'The cloth is dropped onto a mannequin and left to settle under gravity. It folds where there is spare cloth, and cannot pass through itself.',
   },
   {
+    art: 'grow',
     title: 'Grow',
-    text: 'The mannequin is made larger in the chest, waist, hip and shoulder, and the cloth follows. Your measurements blend between the results.',
+    text: 'The mannequin is made larger in the chest, waist, hip and shoulder, and the cloth follows. Where a size runs out of cloth it is shown stretched, and says so.',
   },
 ];
 
@@ -57,6 +62,7 @@ export default function HowItWorksPage() {
           <ol className={styles.steps}>
             {STEPS.map((step) => (
               <li key={step.title}>
+                <StepArt step={step.art} />
                 <h2 className="display">{step.title}</h2>
                 <p>{step.text}</p>
               </li>
@@ -65,7 +71,7 @@ export default function HowItWorksPage() {
         </Reveal>
       </Section>
       <Section>
-        <FitDemo />
+        <SizeFinder />
       </Section>
       <Section>
         <h2 className={`display ${styles.heading}`}>What it can and cannot tell you</h2>

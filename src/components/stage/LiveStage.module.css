@@ -1,0 +1,40 @@
+.stage {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage[data-ready='true'] {
+  cursor: grab;
+}
+
+.stage[data-ready='true']:active {
+  cursor: grabbing;
+}
+
+.picture,
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  opacity: 0;
+  transition: opacity 320ms;
+}
+
+/*
+ * The model appears over the picture, and only then does the picture go. Fading
+ * both at once would leave the mannequin half see-through on the way.
+ */
+.stage[data-ready='true'] .picture {
+  transition: opacity 200ms 280ms;
+}
+
+.stage[data-ready='true'] .picture {
+  opacity: 0;
+}
+
+.stage[data-ready='true'] .canvas {
+  opacity: 1;
+}

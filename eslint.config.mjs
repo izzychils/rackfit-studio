@@ -11,7 +11,7 @@ const config = [
       'ref/**',
       '.tmp/**',
       'next-env.d.ts',
-      'playwright-report/**',
+      'playwright-report*/**',
       'test-results/**',
     ],
   },

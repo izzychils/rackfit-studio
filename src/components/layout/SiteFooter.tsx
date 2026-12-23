@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { FOOTER_NAV, SITE } from '@/config/site';
+import { catalog } from '@/content';
+import { anySamplePrice } from '@/domain/catalog/price';
 import styles from './SiteFooter.module.css';
 import { Wordmark } from './Wordmark';
 
@@ -24,7 +26,10 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className={styles.small}>{SITE.title}. Prices and measurements are samples. Product names are working names.</p>
+      <p className={styles.small}>
+        {SITE.title}. {anySamplePrice(catalog.products) ? 'Prices and measurements are samples.' : 'Measurements are samples.'}{' '}
+        Product names are working names.
+      </p>
     </footer>
   );
 }

@@ -1,0 +1,107 @@
+.picker {
+  width: 100%;
+}
+
+.picker legend {
+  margin-bottom: 10px;
+  font-weight: 560;
+}
+
+.picker > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.picker label {
+  position: relative;
+  display: grid;
+}
+
+.picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.picker label > span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 78px;
+  padding: 10px 2px;
+  border: var(--border-width) solid #443c50;
+  border-radius: var(--radius-m);
+  transition:
+    border-color 200ms,
+    background-color 200ms,
+    color 200ms;
+}
+
+.picker b {
+  font-size: 23px;
+  font-stretch: 84%;
+  line-height: 1;
+}
+
+.picker small {
+  color: #cdc5d8;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.picker label[data-glance='right'] > span {
+  border-color: var(--lime);
+}
+
+.picker label[data-glance='right'] small {
+  color: var(--lime);
+}
+
+.picker input:hover + span {
+  border-color: #8f859c;
+}
+
+.picker input:checked + span {
+  color: var(--ink);
+  border-color: #fff;
+  background: #fff;
+}
+
+.picker input:checked + span small {
+  color: var(--ink-2);
+}
+
+.picker label[data-glance='right'] input:checked + span {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.picker label[data-glance='right'] input:checked + span small {
+  color: var(--ink);
+}
+
+.picker input:focus-visible + span {
+  border-color: #fff;
+  background: #3a3246;
+}
+
+.picker input:checked:focus-visible + span {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+@media (max-width: 420px) {
+  .picker > div {
+    gap: 5px;
+  }
+
+  .picker small {
+    font-size: 11px;
+  }
+}

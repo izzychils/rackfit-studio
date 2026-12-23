@@ -1,5 +1,6 @@
 import { networkInterfaces } from 'node:os';
 import type { NextConfig } from 'next';
+import { apiOrigin } from './src/config/api-origin';
 
 const development = process.env.NODE_ENV === 'development';
 
@@ -16,7 +17,8 @@ const contentSecurityPolicy = [
   // Next.js inlines its bootstrap script. The mesh decoder is WebAssembly.
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${development ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  // Garment pictures the shop uploads live on Cloudinary.
+  "img-src 'self' blob: data: https://res.cloudinary.com",
   "media-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self' blob: data:",
@@ -27,6 +29,8 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+const api = apiOrigin();
+
 const config: NextConfig = {
   // tools/assets/stills.ts builds apart from an open dev server.
   distDir: process.env['NEXT_DIST_DIR'] ?? '.next',
@@ -34,7 +38,23 @@ const config: NextConfig = {
   ...(development && { allowedDevOrigins: ownAddresses() }),
   reactStrictMode: true,
   // The try-on route reads garment stills from disk at run time.
-  outputFileTracingIncludes: { '/api/try-ons': ['./public/assets/garments/*.png'] },
+  outputFileTracingIncludes: { '/api/v1/try-ons': ['./public/assets/garments/*.png'] },
+  // The shop's own garment pictures, once an API is connected.
+  images: { remotePatterns: [new URL('https://res.cloudinary.com/**')] },
+  // Starting a try-on uploads two pictures, which can outlast the usual 30 seconds.
+  experimental: { proxyTimeout: 90_000 },
+  /**
+   * With an API set, every /api/v1 request goes there instead of to the routes in
+   * this app. The browser only ever talks to this site, so the session cookie
+   * stays put and there is nothing to allow in CORS.
+   */
+  async rewrites() {
+    return {
+      beforeFiles: api ? [{ source: '/api/v1/:path*', destination: `${api}/api/v1/:path*` }] : [],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   // The studio used to be the home page. Links people saved still open it.
   async redirects() {
     return ['item', 'rail'].map((key) => ({

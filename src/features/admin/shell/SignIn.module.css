@@ -1,0 +1,52 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px var(--gutter);
+  background: radial-gradient(90% 70% at 50% 0%, var(--accent-wash), transparent 70%), var(--paper);
+}
+
+.card {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 460px);
+  padding: clamp(24px, 4vw, 44px);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.card h1 {
+  font-size: var(--title-m);
+}
+
+.card h1 + p,
+.small {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+
+.card form {
+  display: grid;
+  gap: 18px;
+}
+
+.small {
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.steps code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}

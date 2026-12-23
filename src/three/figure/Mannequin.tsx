@@ -6,6 +6,7 @@ import { MORPHS, SKIN_TONES, type AvatarProfile, type PresetId } from '@/domain/
 import { useModel } from '../garment/loader';
 import { adoptMorphs, requireMorphs, setMorphs } from '../garment/morphs';
 import { BodyMaterial } from '../materials/body-material';
+import { useCompiled } from '../scene/use-compiled';
 import { easeInfluences, type Influences } from './influences';
 
 export function avatarPath(presetId: PresetId): string {
@@ -48,6 +49,7 @@ export function Mannequin({ profile, influences, tucks, overlap, shod = 0, still
     requireMorphs(mesh, [...MORPHS, 'tuckTop', 'tuckBottom', 'tuckFoot']);
     return mesh;
   }, [scene]);
+  useCompiled(body);
   useEffect(() => () => body.material.dispose(), [body]);
   useEffect(() => {
     body.material.setTone(tone);

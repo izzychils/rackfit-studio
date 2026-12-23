@@ -4,15 +4,17 @@ import { animate, createScope, stagger } from 'animejs';
 import { useEffect, useRef, type HTMLAttributes } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
+/** How far below its place a block starts, in pixels. */
+const RISE = 40;
+
 interface RevealProps extends HTMLAttributes<HTMLDivElement> {
   /** Selector for pieces that arrive one after another. Default: the whole block. */
   each?: string;
 }
 
 /**
- * Brings a block in as it scrolls into view. The page is complete without it:
- * content is only hidden once the script is running and the block is still
- * below the fold.
+ * Lifts a block into place as it scrolls into view. Nothing is ever hidden, so
+ * a fast scroll, a printout or a broken script still shows the whole page.
  */
 export function Reveal({ each, children, ...rest }: RevealProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -21,7 +23,7 @@ export function Reveal({ each, children, ...rest }: RevealProps) {
     const element = root.current;
     if (!element || still || element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     const targets = each ? [...element.querySelectorAll<HTMLElement>(each)] : [element];
-    for (const t of targets) t.style.opacity = '0';
+    for (const t of targets) t.style.transform = `translateY(${RISE}px)`;
     const scope = createScope({ root });
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -29,21 +31,20 @@ export function Reveal({ each, children, ...rest }: RevealProps) {
         observer.disconnect();
         scope.add(() => {
           animate(targets, {
-            opacity: [0, 1],
-            translateY: [34, 0],
-            duration: 900,
-            delay: stagger(80),
+            translateY: [RISE, 0],
+            duration: 800,
+            delay: stagger(70),
             ease: 'out(4)',
           });
         });
       },
-      { rootMargin: '0px 0px -12% 0px' },
+      { rootMargin: '0px 0px -4% 0px' },
     );
     observer.observe(element);
     return () => {
       observer.disconnect();
       scope.revert();
-      for (const t of targets) t.style.opacity = '';
+      for (const t of targets) t.style.transform = '';
     };
   }, [each, still]);
   return (

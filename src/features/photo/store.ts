@@ -1,5 +1,6 @@
 import { createStore, useStore } from 'zustand';
 import type { PhotoStatus, TryOnView } from '@/domain/try-on/contract';
+import { FAILURES } from '@/domain/try-on/failures';
 import { photoApi, PhotoFailure, type PhotoApi } from './client';
 import type { PreparedPhoto } from './prepare';
 
@@ -12,12 +13,22 @@ export type Attempt =
   | { phase: 'sending'; key: string; startedAt: number }
   | { phase: 'waiting'; key: string; startedAt: number; view: TryOnView }
   | { phase: 'ready'; key: string; view: TryOnView }
-  | { phase: 'failed'; key: string; failure: PhotoFailure; /** The job ran and failed, so its key is spent. */ spent: boolean };
+  | {
+      phase: 'failed';
+      key: string;
+      failure: PhotoFailure;
+      /** The job ran and failed, so its key is spent. */
+      spent: boolean;
+      /** When the server will listen again, if it asked us to wait. */
+      retryAt: number | null;
+    };
 
 export interface PhotoState {
   photo: PreparedPhoto | null;
   attempts: Readonly<Record<string, Attempt>>;
   status: PhotoStatus | null;
+  /** Set when no try-on can start this visit, e.g. the site is out of credits. */
+  closed: string | null;
 }
 
 export interface PhotoActions {
@@ -26,6 +37,8 @@ export interface PhotoActions {
   /** Starts a try-on, or retries a failed one. Does nothing while one runs. */
   run: (variantId: string) => Promise<void>;
   discard: (variantId: string) => void;
+  /** Asks why a finished picture would not load. */
+  recheck: (variantId: string) => Promise<void>;
   /** Forgets the photo and results here and on the server. */
   clear: () => Promise<void>;
 }
@@ -39,6 +52,8 @@ const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (
 const POLL_MS = 2500;
 /** Roughly half a minute of dropped connections. */
 const MAX_MISSES = 12;
+/** Failures that trying again today cannot fix, whatever the photo. */
+const CLOSES = new Set<PhotoFailure['code']>(['PROVIDER_NOT_CONFIGURED', 'PROVIDER_OUT_OF_CREDITS']);
 
 interface Options {
   api?: PhotoApi;
@@ -67,6 +82,18 @@ export function createPhotoStore({
     };
     const asFailure = (error: unknown) =>
       error instanceof PhotoFailure ? error : new PhotoFailure('INTERNAL', 'Something went wrong. Try again in a moment.', true);
+    const fail = (variantId: string, key: string, failure: PhotoFailure, spent: boolean) => {
+      const wait = failure.retryAfterSeconds;
+      write(variantId, { phase: 'failed', key, failure, spent, retryAt: wait === null ? null : now() + wait * 1000 });
+      if (CLOSES.has(failure.code)) set({ closed: failure.message });
+    };
+    /** Files a finished job. The reply is a 200 even when the try-on failed. */
+    const settle = (variantId: string, key: string, view: TryOnView) => {
+      if (view.status === 'ready') return write(variantId, { phase: 'ready', key, view });
+      const code = view.failure?.code ?? (view.status === 'expired' ? 'EXPIRED' : 'GENERATION_FAILED');
+      const { message, retryable } = view.failure ?? FAILURES[code];
+      fail(variantId, key, new PhotoFailure(code, message, retryable), true);
+    };
 
     async function follow(variantId: string, key: string, startedAt: number, first: TryOnView, signal: AbortSignal) {
       let view = first;
@@ -82,28 +109,18 @@ export function createPhotoStore({
           if (signal.aborted) return;
           const failure = asFailure(error);
           const gone = failure.code === 'NOT_FOUND' || failure.code === 'SESSION_REQUIRED';
-          if (gone || ++misses >= MAX_MISSES) return write(variantId, { phase: 'failed', key, failure, spent: gone });
+          if (gone || ++misses >= MAX_MISSES) return fail(variantId, key, failure, gone);
         }
         if (signal.aborted) return;
       }
-      if (view.status === 'ready') return write(variantId, { phase: 'ready', key, view });
-      const f = view.failure;
-      write(variantId, {
-        phase: 'failed',
-        key,
-        spent: true,
-        failure: new PhotoFailure(
-          f?.code ?? 'GENERATION_FAILED',
-          f?.message ?? 'The try-on did not finish.',
-          f?.retryable ?? true,
-        ),
-      });
+      settle(variantId, key, view);
     }
 
     return {
       photo: null,
       attempts: {},
       status: null,
+      closed: null,
 
       loadStatus: async () => {
         // If this fails, sending will say why. Browsing should not.
@@ -135,7 +152,7 @@ export function createPhotoStore({
           if (controller.signal.aborted) return;
           await follow(variantId, key, startedAt, view, controller.signal);
         } catch (error) {
-          if (!controller.signal.aborted) write(variantId, { phase: 'failed', key, failure: asFailure(error), spent: false });
+          if (!controller.signal.aborted) fail(variantId, key, asFailure(error), false);
         } finally {
           if (running.get(variantId) === controller) running.delete(variantId);
           void get().loadStatus();
@@ -145,6 +162,18 @@ export function createPhotoStore({
       discard: (variantId) => {
         stop(variantId);
         write(variantId, null);
+      },
+
+      recheck: async (variantId) => {
+        const attempt = get().attempts[variantId];
+        if (attempt?.phase !== 'ready') return;
+        try {
+          const view = await api.check(attempt.view.id);
+          // Still ready: the picture failed to load on the way, so load it again.
+          if (view.status !== 'pending') settle(variantId, attempt.key, view);
+        } catch (error) {
+          fail(variantId, attempt.key, asFailure(error), true);
+        }
       },
 
       clear: async () => {

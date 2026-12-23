@@ -1,0 +1,161 @@
+.data {
+  display: grid;
+  gap: 20px;
+  transition: opacity var(--quick);
+}
+
+.data[data-loading='true'] {
+  opacity: 0.55;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px 22px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.tile dt {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.tile dd {
+  display: grid;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.tile strong {
+  color: var(--ink);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.tile small {
+  color: var(--ink-3);
+  font-size: 18px;
+  font-weight: 460;
+  letter-spacing: -0.01em;
+}
+
+.meter {
+  --fill: var(--accent);
+  --track: #ddd4fa;
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.meter[data-tone='good'] {
+  --fill: var(--good);
+  --track: #cfe8d8;
+}
+
+.meter[data-tone='warn'] {
+  --fill: #c4552f;
+  --track: #f4d9ce;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--fill);
+}
+
+/* Where the goal sits. The words beside it give the number. */
+.meter b {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--ink);
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: var(--border-width) solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.panel h2 {
+  font-size: 19px;
+  font-weight: 620;
+}
+
+.quiet {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.failures {
+  display: grid;
+}
+
+.failures li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(120px, 1fr);
+  align-items: center;
+  gap: 8px 28px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.failures li > div:first-child {
+  display: grid;
+}
+
+.failures strong {
+  font-weight: 580;
+}
+
+.failures strong::first-letter {
+  text-transform: uppercase;
+}
+
+.failures span {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar i {
+  height: 14px;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #e0704a;
+}
+
+.bar b {
+  font-size: var(--text-s);
+  font-weight: 580;
+}
+
+@media (max-width: 620px) {
+  .failures li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

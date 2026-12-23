@@ -1,0 +1,93 @@
+.filters {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1.4fr) repeat(2, minmax(150px, 1fr));
+  align-items: end;
+  gap: 14px;
+}
+
+.filters > :first-child {
+  min-height: 52px;
+}
+
+.log {
+  display: grid;
+  gap: 16px;
+  transition: opacity var(--quick);
+}
+
+.log[data-loading='true'] {
+  opacity: 0.6;
+}
+
+.scroll {
+  border: var(--border-width) solid var(--border);
+  border-radius: 20px;
+  overflow-x: auto;
+  background: var(--card);
+}
+
+.scroll:focus-visible {
+  border-color: var(--accent);
+}
+
+.scroll table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.scroll :is(th, td) {
+  padding: 14px 20px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.scroll thead th {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 540;
+}
+
+.scroll tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.scroll tbody th {
+  font-weight: 580;
+}
+
+.scroll small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+@media (max-width: 899px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* All four columns on a phone. The piece's name says what its id would. */
+@media (max-width: 620px) {
+  .scroll table {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .scroll :is(th, td) {
+    padding: 12px 0 12px 12px;
+  }
+
+  .scroll :is(th, td):last-child {
+    padding-right: 12px;
+    white-space: nowrap;
+  }
+
+  .scroll tbody th small {
+    display: none;
+  }
+}

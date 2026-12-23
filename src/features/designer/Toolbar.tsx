@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button, IconButton, Segments, TextField } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { FONTS, INKS, STAMPS } from './artboard';
+import { EXAMPLES, FONTS, INKS, STAMPS } from './artboard';
 import styles from './Toolbar.module.css';
 import type { useArtboard } from './use-artboard';
 
@@ -14,6 +14,14 @@ export function Toolbar({ artboard, onDownload }: { artboard: Artboard; onDownlo
   const { picked } = artboard;
   return (
     <div className={styles.toolbar}>
+      <div className={styles.examples} role="group" aria-label="Start from an example">
+        <span aria-hidden>Start from</span>
+        {[...EXAMPLES, { id: 'blank', label: 'Blank' }].map((e) => (
+          <button key={e.id} type="button" onClick={() => artboard.start(e.id)} disabled={!artboard.ready}>
+            {e.label}
+          </button>
+        ))}
+      </div>
       <div className={styles.row}>
         <Button size="small" tone="secondary" icon="text" onClick={() => artboard.addText('HELLO')} disabled={!artboard.ready}>
           Words

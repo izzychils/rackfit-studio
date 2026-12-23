@@ -17,7 +17,7 @@ export default function DesignPage() {
             Make it <em>yours</em>
           </>
         }
-        lead="Draw on the flat shirt. The one beside it is the same artwork printed on moving cloth."
+        lead="Draw on the flat shirt and watch it print on the moving one. Start from an example, or from nothing."
       />
       <Section close>
         <Designer />

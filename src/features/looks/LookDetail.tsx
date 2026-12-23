@@ -1,16 +1,25 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Breadcrumbs, ButtonLink } from '@/components/ui';
+import { Price } from '@/components/product/Price';
+import { Badge, Breadcrumbs, ButtonLink } from '@/components/ui';
+import { catalog } from '@/content';
 import { LOOKS, type Look } from '@/content/outfits';
-import { formatPrice } from '@/domain/catalog/price';
+import { totalPrice } from '@/domain/catalog/price';
 import { stillPath } from '@/features/studio/pieces';
 import styles from './LookDetail.module.css';
 import { LookStage } from './LookStage';
 import { lookOutfit } from './wear';
+import { WearLook } from './WearLook';
 
 export function LookDetail({ look }: { look: Look }) {
   const outfit = lookOutfit(look);
-  const total = outfit.reduce((sum, s) => sum + s.product.price.amount, 0);
+  // The mannequin always wears the whole look. The shop may not sell all of it.
+  const pieces = outfit.map((worn) => {
+    const sold = catalog.resolve({ productId: worn.product.id, colorId: worn.colorway.id });
+    const same = sold?.colorway.id === worn.colorway.id && sold.colorway.available;
+    return { ...(sold ?? worn), colorway: worn.colorway, sold: Boolean(sold), same };
+  });
+  const total = totalPrice(pieces.filter((p) => p.sold).map((p) => p.product.price));
   const next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]!;
   return (
     <div className={styles.page}>
@@ -22,23 +31,35 @@ export function LookDetail({ look }: { look: Look }) {
         <h1 className="display">{look.title}</h1>
         <p className={styles.note}>{look.note}</p>
         <ul className={styles.pieces}>
-          {outfit.map(({ product, colorway }) => (
+          {pieces.map(({ product, colorway, sold, same }) => (
             <li key={product.id}>
               <Image src={stillPath(product, colorway)} alt="" width={120} height={120} />
               <div>
-                <Link href={`/shop/${product.id}?color=${colorway.id}`}>{product.name}</Link>
-                <p>{colorway.label}</p>
+                {sold ? (
+                  <Link href={`/shop/${product.id}?color=${colorway.id}`}>{product.name}</Link>
+                ) : (
+                  <strong>{product.name}</strong>
+                )}
+                <p>{same || !sold ? colorway.label : `${colorway.label} is out of stock`}</p>
               </div>
-              <span className="numeric">{formatPrice(product.price)}</span>
+              <span className="numeric">{sold ? <Price price={product.price} brief /> : <Badge>Not in the shop</Badge>}</span>
             </li>
           ))}
         </ul>
-        <p className={styles.total}>
-          Whole look <strong className="numeric">{formatPrice({ amount: total, currency: 'USD', placeholder: true })}</strong>
-        </p>
-        <ButtonLink href={`/lookbook/${next.id}`} tone="secondary" trailing="arrow">
-          Next: {next.title}
-        </ButtonLink>
+        {total && (
+          <p className={styles.total}>
+            {pieces.every((p) => p.sold) ? 'Whole look' : 'Everything in the shop'}{' '}
+            <strong className="numeric">
+              <Price price={total} />
+            </strong>
+          </p>
+        )}
+        <div className={styles.actions}>
+          <WearLook lookId={look.id} />
+          <ButtonLink href={`/lookbook/${next.id}`} tone="secondary" trailing="arrow">
+            Next: {next.title}
+          </ButtonLink>
+        </div>
       </div>
     </div>
   );

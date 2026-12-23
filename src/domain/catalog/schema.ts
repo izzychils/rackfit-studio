@@ -12,7 +12,7 @@ export const categorySchema = z.enum(CATEGORIES);
 export type Category = z.infer<typeof categorySchema>;
 
 /** What a product can honestly do. UI actions key off this, never off category. */
-export const MODES = ['avatar', 'photo', 'fit'] as const;
+export const MODES = ['rack', 'avatar', 'photo', 'fit'] as const;
 export const modeSchema = z.enum(MODES);
 export type Mode = z.infer<typeof modeSchema>;
 
@@ -52,6 +52,10 @@ export const colorwaySchema = z.object({
   /** Rib, lining and trim colour. */
   trimHex: hex,
   available: z.boolean().default(true),
+  /** False when the shop has no garment picture for photo try-on in this colour. */
+  photo: z.boolean().default(true),
+  /** Only for a colour added by the seller. Ours have rendered stills. */
+  picture: z.string().optional(),
 });
 export type Colorway = z.infer<typeof colorwaySchema>;
 
@@ -115,7 +119,8 @@ export const productSchema = z
     material: z.string().min(1),
     /** Null when the seller has not said. The UI must not guess. */
     stretch: z.enum(['none', 'low', 'high']).nullable(),
-    price: z.object({ amount: z.number().positive(), currency: z.literal('USD'), placeholder: z.boolean() }),
+    /** A placeholder is a sample price. The shop says so beside it. */
+    price: z.object({ amount: z.number().min(0), currency: z.string().length(3), placeholder: z.boolean() }),
     hero: z.boolean().default(false),
     /** Shown as new in the shop. */
     fresh: z.boolean().default(false),

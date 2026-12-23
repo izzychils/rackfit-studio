@@ -26,7 +26,6 @@ export const shirts = [
       cuff: [23, 24, 25, 26, 27],
     },
     ease: { chest: [10, 20, true], waist: [12, 38, false], hip: [6, 20, true], shoulder: [0, 7, true] },
-    fitted: ['s', 'm', 'l', 'xl', 'xxl'],
   }),
   top({
     id: 'quill-oxford',

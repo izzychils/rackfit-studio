@@ -1,5 +1,5 @@
-import { IconButton } from '@/components/ui';
-import { formatPrice } from '@/domain/catalog/price';
+import { Price } from '@/components/product/Price';
+import { Button, IconButton } from '@/components/ui';
 import { useReportInset } from '@/features/studio/insets';
 import { isShelved, piecesIn } from '@/features/studio/pieces';
 import { useStudio } from '@/features/studio/store';
@@ -16,7 +16,7 @@ export function BrowseCaption() {
   const position = useStudio((s) => s.position[s.category]);
   const facing = useStudio((s) => s.facing);
   const ready = useStudio((s) => s.ready);
-  const { moveTo, tapPiece } = useStudio.getState();
+  const { moveTo, tapPiece, tryOn } = useStudio.getState();
   const pieces = piecesIn(category);
   const faced = facing === null ? undefined : pieces[facing];
   const shelved = isShelved(category);
@@ -39,7 +39,7 @@ export function BrowseCaption() {
               onClick={() => tap(i)}
             >
               {facing === i ? 'Open ' : ''}
-              {piece.product.name}, {piece.colorway.label}, {formatPrice(piece.product.price)} sample price
+              {piece.product.name}, {piece.colorway.label}, <Price price={piece.product.price} />
             </button>
           </li>
         ))}
@@ -47,12 +47,19 @@ export function BrowseCaption() {
 
       <div className={styles.lead}>
         {faced && facing !== null ? (
-          <button type="button" className={styles.name} onClick={() => tap(facing)}>
-            <strong>{faced.product.name}</strong>
-            <span>
-              {faced.colorway.label}, {formatPrice(faced.product.price)}
-            </span>
-          </button>
+          <div className={styles.faced}>
+            <button type="button" className={styles.name} onClick={() => tap(facing)}>
+              <strong>{faced.product.name}</strong>
+              <span>
+                {faced.colorway.label}, <Price price={faced.product.price} brief />
+              </span>
+            </button>
+            {faced.product.modes.includes('avatar') && (
+              <Button icon="figure" onClick={() => tryOn({ productId: faced.product.id, colorId: faced.colorway.id })}>
+                Try it on
+              </Button>
+            )}
+          </div>
         ) : (
           // Until the page is live, do not invite a tap that would do nothing.
           <p className={styles.hint}>

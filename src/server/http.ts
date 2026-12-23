@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
-import type { ApiError } from '@/domain/try-on/contract';
 import { TryOnError } from '@/domain/try-on/failures';
+import { failureEnvelope, successEnvelope } from '@/domain/try-on/wire';
 import { getContainer } from './container';
 import type { Caller } from './quota';
 import { SESSION_SECONDS } from './session';
@@ -11,6 +11,10 @@ const PRODUCTION = process.env.NODE_ENV === 'production';
 const COOKIE = PRODUCTION ? '__Host-rackfit' : 'rackfit';
 
 export const noStore = { 'cache-control': 'no-store' };
+
+/** A reply in the envelope every RackFit API uses. */
+export const reply = <T>(message: string, data: T, status = 200): Response =>
+  Response.json(successEnvelope(status, message, data), { status, headers: noStore });
 
 /** Runs a handler and turns anything thrown into the documented error shape. */
 export async function respond(handler: () => Promise<Response>): Promise<Response> {
@@ -22,15 +26,7 @@ export async function respond(handler: () => Promise<Response>): Promise<Respons
       const cause = failure.cause instanceof Error ? failure.cause : undefined;
       getContainer().log.error('unexpected failure', { name: cause?.name, reason: cause?.message });
     }
-    const body: ApiError = {
-      error: {
-        code: failure.code,
-        message: failure.message,
-        retryable: failure.retryable,
-        ...(failure.retryAfterSeconds !== undefined && { retryAfterSeconds: failure.retryAfterSeconds }),
-      },
-    };
-    return Response.json(body, {
+    return Response.json(failureEnvelope(failure), {
       status: failure.status,
       headers: {
         ...noStore,

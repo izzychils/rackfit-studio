@@ -1,7 +1,7 @@
 'use client';
 
-import { Canvas } from '@react-three/fiber';
-import type { ReactNode } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { NeutralToneMapping } from 'three';
 import { FrameBudget } from './FrameBudget';
 import { Lights } from './Lights';
@@ -22,9 +22,12 @@ interface StageProps {
 
 /** The canvas every 3D scene shares. It draws only when something moves. */
 export function Stage({ children, wall, focus, still, onTooSlow, onLost }: StageProps) {
+  const [lit, setLit] = useState(false);
+  const onLit = useCallback(() => setLit(true), []);
   return (
     <Canvas
-      frameloop="demand"
+      // Nothing is drawn in the dark: a first frame drawn too soon would stop the page.
+      frameloop={lit ? 'demand' : 'never'}
       shadows="variance"
       dpr={[1, 1.75]}
       camera={{ fov: 24, near: 0.1, far: 30, position: [0, 0, 5] }}
@@ -40,7 +43,8 @@ export function Stage({ children, wall, focus, still, onTooSlow, onLost }: Stage
         })
       }
     >
-      <Lights focus={focus} />
+      <Lights focus={focus} onLit={onLit} />
+      <FirstFrame lit={lit} />
       <Wind still={still} />
       <FrameBudget onTooSlow={onTooSlow} />
       {wall && (
@@ -52,4 +56,13 @@ export function Stage({ children, wall, focus, still, onTooSlow, onLost }: Stage
       {children}
     </Canvas>
   );
+}
+
+/** Asks for a frame once there may be one. */
+function FirstFrame({ lit }: { lit: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (lit) invalidate();
+  }, [lit, invalidate]);
+  return null;
 }
