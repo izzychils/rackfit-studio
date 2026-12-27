@@ -1,0 +1,82 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px var(--gutter);
+  background: radial-gradient(90% 70% at 50% 0%, var(--accent-wash), transparent 70%), var(--paper);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  width: min(100%, 520px);
+  padding: clamp(22px, 4vw, 44px);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.card h1 {
+  font-size: var(--title-m);
+}
+
+.card h1 + p,
+.demo > p,
+.small {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+
+.card h2 {
+  font-size: 19px;
+  font-weight: 620;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.small {
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.demo {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.demo ul {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.demo button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 18px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  text-align: left;
+  transition:
+    border-color var(--quick),
+    background-color var(--quick);
+}
+
+.demo button:hover,
+.demo button:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.demo button span {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

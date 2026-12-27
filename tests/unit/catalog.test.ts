@@ -78,7 +78,7 @@ describe('baked assets', () => {
 
   it('can show every size of every garment, on every body it is made for', () => {
     const garments = catalog.products.filter((p) => p.modes.includes('avatar') && p.modes.includes('fit'));
-    expect(garments).toHaveLength(24);
+    expect(garments).toHaveLength(26);
     const missing = garments.flatMap((p) =>
       PRESET_IDS.flatMap((preset) =>
         p.sizes

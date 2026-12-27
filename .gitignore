@@ -27,3 +27,6 @@ ref/
 
 # scratch
 .tmp/
+
+# The shop's records on this computer
+.data/

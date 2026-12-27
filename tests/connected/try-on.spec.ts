@@ -45,8 +45,10 @@ test('with nothing left for today, the avatar is offered instead', async ({ page
   await expect(page.getByRole('button', { name: /^Try again/ })).toHaveCount(0);
 });
 
-test('photo try-on that is switched off says so before asking for a photo', async ({ page }) => {
+test('with photo try-on switched off, the clothes are still laid over the photo on this device', async ({ page }) => {
   await set({ mode: 'off' });
   await page.goto('/studio?item=halo-bomber&room=photo');
-  await expect(page.getByLabel('Choose a photo')).toHaveCount(0);
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: await portrait() });
+  await expect(page.getByText('Approximate preview')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Send it/ })).toHaveCount(0);
 });

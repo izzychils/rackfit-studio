@@ -25,6 +25,8 @@ export const feedProductSchema = z.object({
   sizes: z.array(z.string()),
   modes: z.array(z.string()),
   photo_try_on: z.boolean(),
+  /** True while the price is one we made up. */
+  sample: z.boolean().optional(),
   colourways: z.array(feedColorSchema),
 });
 export type FeedProduct = z.infer<typeof feedProductSchema>;
@@ -57,7 +59,7 @@ export interface PicturePiece {
 }
 
 const priceOf = (p: FeedProduct): Price | null =>
-  p.price === null ? null : { amount: p.price, currency: p.currency, placeholder: false };
+  p.price === null ? null : { amount: p.price, currency: p.currency, placeholder: p.sample ?? false };
 
 /** A second tone for a colour the seller added, since only one was given. */
 function darker(hex: string): string {
@@ -110,10 +112,12 @@ function overlay(product: Product, live: FeedProduct): Product {
   };
 }
 
-/** Words sellers use for our four categories. The API takes any text. */
+/** Words sellers use for our categories. The API takes any text. */
 const FAMILY: Record<Category, readonly string[]> = {
-  tops: ['top', 'outerwear', 'jacket', 'coat', 'shirt', 'blouse', 'tee', 't-shirt', 'knitwear', 'hoodie', 'dress'],
+  tops: ['top', 'shirt', 'blouse', 'tee', 't-shirt', 'knitwear', 'hoodie'],
   bottoms: ['bottom', 'trouser', 'pant', 'jean', 'denim', 'short', 'skirt'],
+  'one-piece': ['dress', 'jumpsuit', 'gown', 'one piece', 'playsuit'],
+  outerwear: ['jacket', 'coat', 'vest', 'blazer'],
   shoes: ['shoe', 'footwear', 'sneaker', 'boot', 'sandal'],
   accessories: ['accessory', 'bag', 'hat', 'cap', 'eyewear', 'sunglasses', 'jewellery', 'jewelry'],
 };
@@ -141,6 +145,14 @@ const pictureOnly = (p: FeedProduct): PicturePiece => ({
     photo: p.photo_try_on && c.available && c.garment_image_url !== null,
   })),
 });
+
+/** A piece of ours without a price in the API yet keeps our sample price, on the page and in the cart alike. */
+export function withSamplePrices(wardrobe: Catalog, feed: readonly FeedProduct[]): FeedProduct[] {
+  return feed.map((p) => {
+    const ours = p.price === null ? wardrobe.find(p.id)?.price : undefined;
+    return ours ? { ...p, price: ours.amount, currency: ours.currency, sample: true } : p;
+  });
+}
 
 /**
  * What the shop sells right now. Once the API lists any piece this site has a

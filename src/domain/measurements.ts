@@ -20,13 +20,14 @@ export const FIT_POINT_INFO: Record<FitPoint, { label: string; kind: 'circumfere
 
 export type BodyMeasurements = Partial<Record<FitPoint, number>>;
 
-/** "+10 cm", "−4 cm", "0 cm", using a real minus sign. */
-export function formatDelta(cm: number): string {
-  const rounded = Math.round(cm * 10) / 10;
-  if (rounded === 0) return '0 cm';
-  return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)} cm`;
-}
+export const UNITS = ['cm', 'in'] as const;
+export type Unit = (typeof UNITS)[number];
+export const CM_PER_INCH = 2.54;
 
-export function formatCm(cm: number): string {
-  return `${Math.round(cm * 10) / 10} cm`;
-}
+/** Inches go to the nearest half, which is as fine as a tape measure is read. */
+export const inUnit = (cm: number, unit: Unit): number =>
+  unit === 'cm' ? Math.round(cm * 10) / 10 : Math.round((cm / CM_PER_INCH) * 2) / 2;
+
+export const formatLength = (cm: number, unit: Unit): string => `${inUnit(cm, unit)} ${unit}`;
+
+export const formatCm = (cm: number): string => formatLength(cm, 'cm');

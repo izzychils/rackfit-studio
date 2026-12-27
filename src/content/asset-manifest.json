@@ -1263,6 +1263,230 @@
         }
       }
     },
+    "harbour-shirt-dress": {
+      "display": {
+        "bytes": 148772,
+        "path": "/assets/3d/harbour-shirt-dress.display.a4faf6c97f.glb"
+      },
+      "fitted": {
+        "man": {
+          "l": {
+            "bytes": 494732,
+            "limits": {
+              "chest": 112,
+              "hip": 120,
+              "shoulder": 46,
+              "waist": 104
+            },
+            "path": "/assets/3d/harbour-shirt-dress.l.man.f81116ec0f.glb"
+          },
+          "m": {
+            "bytes": 471884,
+            "limits": {
+              "chest": 104,
+              "hip": 112,
+              "shoulder": 44,
+              "waist": 96
+            },
+            "path": "/assets/3d/harbour-shirt-dress.m.man.07e57e7fee.glb"
+          },
+          "s": {
+            "bytes": 447840,
+            "limits": {
+              "chest": 98,
+              "hip": 106,
+              "shoulder": 42,
+              "waist": 90
+            },
+            "path": "/assets/3d/harbour-shirt-dress.s.man.2f7388913b.glb"
+          },
+          "xl": {
+            "bytes": 503572,
+            "limits": {
+              "chest": 120,
+              "hip": 124,
+              "shoulder": 48,
+              "waist": 112
+            },
+            "path": "/assets/3d/harbour-shirt-dress.xl.man.a5aa819465.glb"
+          },
+          "xxl": {
+            "bytes": 440116,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/harbour-shirt-dress.xxl.man.b29ebd624a.glb"
+          }
+        },
+        "woman": {
+          "l": {
+            "bytes": 488724,
+            "limits": {
+              "chest": 112,
+              "hip": 120,
+              "shoulder": 46,
+              "waist": 104
+            },
+            "path": "/assets/3d/harbour-shirt-dress.l.woman.97b20abab1.glb"
+          },
+          "m": {
+            "bytes": 485576,
+            "limits": {
+              "chest": 104,
+              "hip": 112,
+              "shoulder": 44,
+              "waist": 96
+            },
+            "path": "/assets/3d/harbour-shirt-dress.m.woman.e193ed8f30.glb"
+          },
+          "s": {
+            "bytes": 463984,
+            "limits": {
+              "chest": 98,
+              "hip": 106,
+              "shoulder": 42,
+              "waist": 90
+            },
+            "path": "/assets/3d/harbour-shirt-dress.s.woman.c8d74ffcdc.glb"
+          },
+          "xl": {
+            "bytes": 515400,
+            "limits": {
+              "chest": 120,
+              "hip": 128,
+              "shoulder": 46,
+              "waist": 112
+            },
+            "path": "/assets/3d/harbour-shirt-dress.xl.woman.25f10e0db0.glb"
+          },
+          "xxl": {
+            "bytes": 455096,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/harbour-shirt-dress.xxl.woman.050e350a28.glb"
+          }
+        }
+      }
+    },
+    "isle-tee-dress": {
+      "display": {
+        "bytes": 111052,
+        "path": "/assets/3d/isle-tee-dress.display.c41f81a9ad.glb"
+      },
+      "fitted": {
+        "man": {
+          "l": {
+            "bytes": 415320,
+            "limits": {
+              "chest": 108,
+              "hip": 116,
+              "shoulder": 46,
+              "waist": 104
+            },
+            "path": "/assets/3d/isle-tee-dress.l.man.b1273696a6.glb"
+          },
+          "m": {
+            "bytes": 381076,
+            "limits": {
+              "chest": 100,
+              "hip": 108,
+              "shoulder": 44,
+              "waist": 96
+            },
+            "path": "/assets/3d/isle-tee-dress.m.man.f76196d998.glb"
+          },
+          "s": {
+            "bytes": 364524,
+            "limits": {
+              "chest": 94,
+              "hip": 102,
+              "shoulder": 42,
+              "waist": 90
+            },
+            "path": "/assets/3d/isle-tee-dress.s.man.b250a4e79d.glb"
+          },
+          "xl": {
+            "bytes": 421908,
+            "limits": {
+              "chest": 116,
+              "hip": 124,
+              "shoulder": 48,
+              "waist": 112
+            },
+            "path": "/assets/3d/isle-tee-dress.xl.man.bc151e101e.glb"
+          },
+          "xxl": {
+            "bytes": 365712,
+            "limits": {
+              "chest": 124,
+              "hip": 124,
+              "shoulder": 51,
+              "waist": 120
+            },
+            "path": "/assets/3d/isle-tee-dress.xxl.man.bd85849fcd.glb"
+          }
+        },
+        "woman": {
+          "l": {
+            "bytes": 414048,
+            "limits": {
+              "chest": 108,
+              "hip": 116,
+              "shoulder": 46,
+              "waist": 104
+            },
+            "path": "/assets/3d/isle-tee-dress.l.woman.1ba832dc8f.glb"
+          },
+          "m": {
+            "bytes": 397732,
+            "limits": {
+              "chest": 100,
+              "hip": 108,
+              "shoulder": 44,
+              "waist": 96
+            },
+            "path": "/assets/3d/isle-tee-dress.m.woman.9615e7a56d.glb"
+          },
+          "s": {
+            "bytes": 378520,
+            "limits": {
+              "chest": 94,
+              "hip": 102,
+              "shoulder": 42,
+              "waist": 90
+            },
+            "path": "/assets/3d/isle-tee-dress.s.woman.5b022b59d7.glb"
+          },
+          "xl": {
+            "bytes": 436016,
+            "limits": {
+              "chest": 116,
+              "hip": 124,
+              "shoulder": 46,
+              "waist": 112
+            },
+            "path": "/assets/3d/isle-tee-dress.xl.woman.4a26c623c1.glb"
+          },
+          "xxl": {
+            "bytes": 387100,
+            "limits": {
+              "chest": 124,
+              "hip": 130,
+              "shoulder": 46,
+              "waist": 116
+            },
+            "path": "/assets/3d/isle-tee-dress.xxl.woman.cd6cfd3c7d.glb"
+          }
+        }
+      }
+    },
     "kite-mid": {
       "display": {
         "bytes": 98724,

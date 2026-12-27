@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { catalog } from '@/content';
-import { bodyMeasurements, defaultProfile, isMeasured, setDimension } from '@/domain/avatar/profile';
-import type { SizeSpec } from '@/domain/catalog/schema';
-import { compareSizes, evaluateFit, recommendSize } from '@/domain/fit/engine';
+import {
+  applyVolume,
+  bodyMeasurements,
+  defaultProfile,
+  isMeasured,
+  setDimension,
+  type AvatarProfile,
+} from '@/domain/avatar/profile';
+import type { Product, SizeSpec } from '@/domain/catalog/schema';
+import { compareSizes, evaluateFit, suggestSize } from '@/domain/fit/engine';
+import { explainPoint, roomLabel, VERDICT_LABEL } from '@/domain/fit/words';
 
 const bomber = catalog.find('halo-bomber')!;
 const size = (id: string): SizeSpec => bomber.sizes.find((s) => s.id === id)!;
@@ -31,7 +39,7 @@ describe('evaluateFit', () => {
     const result = evaluateFit(bomber, size('m'), withoutChest);
     expect(result.overall).toBe('unknown');
     expect(result.unknownCritical).toEqual(['chest']);
-    expect(result.headline).toBe('Not enough measurements to compare');
+    expect(result.headline).toBe('We need the size chart to estimate fit');
   });
 
   it('gives no overall label when a critical garment measurement is missing', () => {
@@ -44,47 +52,99 @@ describe('evaluateFit', () => {
     expect(point('m', 'chest', { ...man, chest: 102 }).verdict).toBe('close');
   });
 
-  it('names units in every reason it can compute', () => {
+  it('gets tighter as the body grows, on the very same garment', () => {
+    const volumes = [0, 0.25, 0.5, 0.75, 1];
+    const rooms = volumes.map((v) => {
+      const body = bodyMeasurements(applyVolume(defaultProfile('man'), v));
+      return point('m', 'chest', body).easeCm!;
+    });
+    expect(rooms).toEqual([...rooms].sort((a, b) => b - a));
+    expect(rooms[0]).toBeGreaterThan(rooms[4]!);
+    const largest = evaluateFit(bomber, size('m'), bodyMeasurements(applyVolume(defaultProfile('man'), 1)));
+    expect(VERDICT_LABEL[largest.overall]).toBe('May not fit');
+  });
+});
+
+describe('fit in plain words', () => {
+  const chest = (cm: number) => evaluateFit(bomber, size('m'), { ...man, chest: cm });
+  const tank = catalog.find('sable-tank')!;
+
+  it.each([
+    [116, 'May be too small at your chest'],
+    [106, 'May feel tight at your chest'],
+    [102, 'Fits close to your chest'],
+    [98, 'Should fit the way it was made to'],
+    [90, 'Roomy around the chest'],
+  ])('names the one thing that decides it on a %i cm chest', (cm, headline) => {
+    expect(chest(cm).headline).toBe(headline);
+  });
+
+  it('uses the unit it is asked for, and no jargon, for every piece and size', () => {
     for (const product of catalog.products)
       for (const s of product.sizes)
         for (const p of evaluateFit(product, s, man).points) {
-          if (p.verdict !== 'unknown' && p.point !== 'inseam') expect(p.reason, `${product.id} ${s.id} ${p.point}`).toMatch(/cm/);
+          const text = `${explainPoint(p, 'in')} ${roomLabel(p, 'in')}`;
+          expect(text, `${product.id} ${s.id} ${p.point}`).not.toMatch(/ease|band|intended|critical|undefined|NaN| cm\b/i);
+          expect(roomLabel(p, 'cm')).not.toMatch(/ in\b/);
         }
+  });
+
+  it('knows that rib stretches and canvas does not', () => {
+    const tight = { chest: 104, waist: 88, hip: 104 };
+    const on = (product: Product) =>
+      evaluateFit(
+        product,
+        product.sizes.find((s) => s.id === 'm')!,
+        tight,
+      );
+    expect(on(tank)).toMatchObject({ overall: 'close', headline: 'May feel tight at your chest' });
+    expect(on({ ...tank, stretch: 'none' }).overall).toBe('too-small');
+    expect(on({ ...tank, stretch: null }).overall).toBe('too-small');
   });
 });
 
 describe('compareSizes', () => {
   it('explains the difference from garment measurements', () => {
     const result = compareSizes(bomber, size('m'), size('xxl'), man);
-    expect(result.why).toBe('XXL is cut 24 cm larger around the chest and 10 cm larger in length than M.');
+    expect(result.why('cm')).toBe('XXL is 24 cm bigger around the chest and 10 cm bigger in length than M.');
+    expect(result.why('in')).toBe('XXL is 9.5 in bigger around the chest and 4 in bigger in length than M.');
   });
 
   it('has nothing to explain when both sizes are the same', () => {
-    expect(compareSizes(bomber, size('m'), size('m'), man).why).toBeNull();
+    expect(compareSizes(bomber, size('m'), size('m'), man).why('cm')).toBeNull();
   });
 });
 
-describe('recommendSize', () => {
-  it('never recommends from a preset or a slider', () => {
-    const profile = setDimension(defaultProfile('man'), 'chest', 99, 'slider');
-    const result = recommendSize(bomber, bodyMeasurements(profile), (p) => isMeasured(profile, p));
-    expect(result).toEqual({ size: null, missing: ['shoulder', 'chest', 'waist'] });
+describe('suggestSize', () => {
+  const suggest = (profile: AvatarProfile) => suggestSize(bomber, bodyMeasurements(profile), (p) => isMeasured(profile, p));
+
+  it('suggests from the mannequin too, and says that is what it did', () => {
+    expect(suggest(defaultProfile('man'))).toMatchObject({
+      size: { id: 'm' },
+      basis: 'mannequin',
+      missing: ['shoulder', 'chest', 'waist'],
+    });
   });
 
-  it('recommends once every critical point was measured', () => {
+  it('is only about the shopper once every point that matters was measured', () => {
     let profile = defaultProfile('man');
-    for (const [k, v] of [
-      ['chest', 98],
-      ['waist', 84],
-      ['shoulder', 45],
-    ] as const)
-      profile = setDimension(profile, k, v, 'measured');
-    const result = recommendSize(bomber, bodyMeasurements(profile), (p) => isMeasured(profile, p));
-    expect(result.size?.id).toBe('m');
+    profile = setDimension(profile, 'chest', 98, 'measured');
+    expect(suggest(profile)).toMatchObject({ basis: 'partly', missing: ['shoulder', 'waist'] });
+    profile = setDimension(setDimension(profile, 'waist', 84, 'measured'), 'shoulder', 45, 'measured');
+    expect(suggest(profile)).toMatchObject({ size: { id: 'm' }, basis: 'yours', missing: [] });
   });
 
-  it('says so when no size suits every point', () => {
-    const result = recommendSize(bomber, { chest: 98, waist: 84, shoulder: 60 }, () => true);
-    expect(result).toEqual({ size: null, missing: [] });
+  it('goes up as the body does, and never leaves anyone without an answer', () => {
+    const order = bomber.sizes.map((s) => s.id);
+    const picks = [0, 0.3, 0.5, 0.7, 1].map((v) => order.indexOf(suggest(applyVolume(defaultProfile('man'), v))!.size.id));
+    expect(picks).toEqual([...picks].sort((a, b) => a - b));
+    const huge = suggestSize(bomber, { chest: 170, waist: 170, shoulder: 60 }, () => true)!;
+    expect(huge.size.id).toBe('xxl');
+    expect(huge.result.overall).toBe('too-small');
+  });
+
+  it('stays quiet when the seller gave no size chart', () => {
+    const bare = { ...bomber, sizes: bomber.sizes.map((s) => ({ ...s, garment: {} })) };
+    expect(suggestSize(bare, man, () => true)).toBeNull();
   });
 });

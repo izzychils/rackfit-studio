@@ -49,6 +49,8 @@ export function pieceIndex(productId: string, colorId?: string): number {
 export const CATEGORY_LABEL: Record<Category, string> = {
   tops: 'Tops',
   bottoms: 'Bottoms',
+  'one-piece': 'One-piece',
+  outerwear: 'Outerwear',
   shoes: 'Shoes',
   accessories: 'Accessories',
 };

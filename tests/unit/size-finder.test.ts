@@ -5,7 +5,8 @@ import { goesAround } from '@/domain/catalog/assets';
 import { evaluateFit } from '@/domain/fit/engine';
 import { glanceAt, nearest } from '@/domain/fit/glance';
 import { bodyFor, CHEST_MAX, CHEST_MIN, JACKET, outfitFor } from '@/features/landing/size-finder/body';
-import { explain, headline, length } from '@/features/landing/size-finder/words';
+import { formatLength as length } from '@/domain/measurements';
+import { explain, headline } from '@/features/landing/size-finder/words';
 
 const chests = Array.from({ length: CHEST_MAX - CHEST_MIN + 1 }, (_, i) => CHEST_MIN + i);
 const sizesAt = (chest: number) => glanceAt(JACKET, 'chest', chest);
@@ -33,7 +34,8 @@ describe('the size finder', () => {
     for (const m of MORPHS) expect(isInAuthoredRange('man', m, profile.dimensions[m])).toBe(true);
     const best = bestAt(chest);
     expect(goesAround(assets, JACKET, best.sizeId, profile)).toBe(true);
-    expect(outfitFor(profile, best.sizeId)).toHaveLength(3);
+    // The jacket, a tee under it, jeans and shoes.
+    expect(outfitFor(profile, best.sizeId)).toHaveLength(4);
   });
 
   it('stretches exactly the sizes it calls too small', () => {

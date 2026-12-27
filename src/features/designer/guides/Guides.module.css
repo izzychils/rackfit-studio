@@ -1,0 +1,84 @@
+.guides {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  color: rgb(24 20 31 / 0.34);
+  pointer-events: none;
+}
+
+:global([data-dark='true']) > .guides {
+  color: rgb(255 255 255 / 0.42);
+}
+
+.guides::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--border-width) dashed currentcolor;
+  border-radius: 4px;
+  filter: contrast(1.4);
+}
+
+.guides line {
+  stroke: currentcolor;
+  stroke-width: 0.6;
+}
+
+.guides line[data-middle] {
+  stroke: #8d72f2;
+  stroke-width: 1.2;
+}
+
+.guides line[data-held] {
+  stroke: #e0359c;
+  stroke-width: 2;
+}
+
+.ruler {
+  position: absolute;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink-2);
+}
+
+.ruler[data-across='true'] {
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  height: 20px;
+}
+
+.ruler[data-across='false'] {
+  top: 0;
+  right: calc(100% + 4px);
+  bottom: 0;
+  width: 20px;
+}
+
+.ruler i {
+  position: absolute;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.ruler[data-across='true'] i {
+  bottom: 0;
+  height: 4px;
+  padding-left: 2px;
+  border-left: 1px solid currentcolor;
+}
+
+.ruler[data-across='true'] i[data-long='true'] {
+  height: 13px;
+}
+
+.ruler[data-across='false'] i {
+  right: 0;
+  width: 4px;
+  border-top: 1px solid currentcolor;
+}
+
+.ruler[data-across='false'] i[data-long='true'] {
+  width: 15px;
+  padding-top: 1px;
+}

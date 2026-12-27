@@ -1,0 +1,79 @@
+.skus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.artwork {
+  display: grid;
+  gap: 12px;
+}
+
+.artwork h3 {
+  font-size: 16px;
+  font-weight: 620;
+}
+
+.artwork ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.artwork li {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-s);
+}
+
+.artwork img {
+  width: 148px;
+  aspect-ratio: 420 / 504;
+  border: var(--border-width) solid var(--border);
+  border-radius: 14px;
+  object-fit: contain;
+  /* Shows where the artwork lets the cloth through. */
+  background: repeating-conic-gradient(var(--paper-2) 0 25%, var(--card) 0 50%) 0 0 / 18px 18px;
+}
+
+.address {
+  display: grid;
+  gap: 4px;
+  font-style: normal;
+}
+
+.address em {
+  color: var(--ink-2);
+  font-style: normal;
+}
+
+.address span {
+  overflow-wrap: anywhere;
+}
+
+.events {
+  display: grid;
+  gap: 14px;
+}
+
+.events li {
+  display: grid;
+  gap: 2px;
+  padding-left: 16px;
+  border-left: 3px solid var(--border);
+}
+
+.events li:first-child {
+  border-color: var(--accent);
+}
+
+.events strong {
+  font-weight: 560;
+}
+
+.events span {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

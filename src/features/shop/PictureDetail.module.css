@@ -92,3 +92,24 @@
   font-size: var(--title-s);
   font-weight: 620;
 }
+
+.buy {
+  display: grid;
+  gap: 16px;
+}
+
+.each {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-l);
+}
+
+.quiet {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.failure {
+  color: var(--alert);
+}

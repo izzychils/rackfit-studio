@@ -53,7 +53,7 @@ describe('the product list from the API', () => {
   it('sells a product it has no shape for with pictures only', () => {
     const shop = merge(wardrobe, [bomber(), bomber({ id: 'silk-scarf', name: 'Silk Scarf', category: 'Jackets' })]);
     expect(shop.find('silk-scarf')).toBeUndefined();
-    expect(shop.extras).toMatchObject([{ id: 'silk-scarf', category: 'tops', kind: 'Jackets', price: { amount: 48500 } }]);
+    expect(shop.extras).toMatchObject([{ id: 'silk-scarf', category: 'outerwear', kind: 'Jackets', price: { amount: 48500 } }]);
   });
 
   it('leaves out one product that is written wrongly, not the whole shop', () => {

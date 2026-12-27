@@ -1,0 +1,14 @@
+.note {
+  color: var(--good);
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.note[data-state='low'] {
+  color: #8a5a00;
+}
+
+.note[data-state='sold-out'] {
+  color: var(--alert);
+}

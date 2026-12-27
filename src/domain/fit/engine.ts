@@ -1,8 +1,9 @@
 import type { EaseBand, Product, Provenance, SizeSpec } from '../catalog/schema.ts';
-import { FIT_POINT_INFO, FIT_POINTS, formatCm, formatDelta, type BodyMeasurements, type FitPoint } from '../measurements.ts';
+import { FIT_POINT_INFO, FIT_POINTS, formatLength, type BodyMeasurements, type FitPoint, type Unit } from '../measurements.ts';
+import { headlineFor } from './words.ts';
 
 /** Bumped whenever the rules change, so a saved comparison can say which it used. */
-export const FIT_SPEC_VERSION = 1;
+export const FIT_SPEC_VERSION = 2;
 
 export type PointVerdict = 'tight' | 'close' | 'as-intended' | 'roomy' | 'unknown';
 
@@ -15,8 +16,6 @@ export interface PointResult {
   garmentCm?: number;
   easeCm?: number;
   band?: EaseBand;
-  /** A full sentence, in plain words, with units. */
-  reason: string;
 }
 
 export type OverallVerdict = 'too-small' | 'close' | 'as-intended' | 'oversized' | 'unknown';
@@ -25,6 +24,7 @@ export interface FitResult {
   sizeId: string;
   sizeLabel: string;
   overall: OverallVerdict;
+  /** The one thing that matters most about this size, in everyday words. */
   headline: string;
   points: PointResult[];
   /** Critical points with no usable data. Any entry here blocks an overall label. */
@@ -33,45 +33,15 @@ export interface FitResult {
   specVersion: number;
 }
 
-/** Below this, a garment without stretch would have to compress the body. */
-const PHYSICAL_MIN_EASE = 0;
+/** How far cloth goes past its own size before it is simply too small, as a share of the body. */
+const GIVE = { none: 0, low: 0.01, high: 0.05 } as const;
 
-function judge(ease: number, band: EaseBand): PointVerdict {
+function judge(ease: number, band: EaseBand, give: number): PointVerdict {
   // A dropped armhole or a cropped leg can be negative on purpose, so the
-  // band's own minimum wins when it is already below zero.
-  if (ease < Math.min(PHYSICAL_MIN_EASE, band.min)) return 'tight';
+  // band's own minimum wins when it is already below what the cloth gives.
+  if (ease < Math.min(-give, band.min)) return 'tight';
   if (ease < band.min) return 'close';
   return ease <= band.max ? 'as-intended' : 'roomy';
-}
-
-const isLength = (p: FitPoint) => FIT_POINT_INFO[p].kind === 'length';
-
-function describe(point: FitPoint, verdict: PointVerdict, ease: number, band: EaseBand): string {
-  const where = FIT_POINT_INFO[point].label.toLowerCase();
-  const range = `${band.min} to ${band.max} cm`;
-  if (point === 'inseam') {
-    if (verdict === 'tight' || verdict === 'close')
-      return `The hem sits ${formatCm(Math.abs(ease))} off the floor, higher than this cut intends.`;
-    return verdict === 'roomy'
-      ? `${formatCm(ease)} longer than the leg, so it will stack on the shoe.`
-      : ease < 0
-        ? `The hem sits ${formatCm(Math.abs(ease))} off the floor, as intended.`
-        : 'The hem reaches the floor, as intended.';
-  }
-  switch (verdict) {
-    case 'tight':
-      return isLength(point)
-        ? `The garment is ${formatCm(Math.abs(ease))} narrower than the body at the ${where}.`
-        : `Snug at the ${where}. The garment is ${formatCm(Math.abs(ease))} smaller than the body.`;
-    case 'close':
-      return `Closer at the ${where} than this cut intends. It has ${formatCm(ease)} of room, designed for ${range}.`;
-    case 'as-intended':
-      return `${formatDelta(ease)} at the ${where}, inside the ${range} this cut is designed for.`;
-    case 'roomy':
-      return `Extra room at the ${where}. ${formatCm(ease)}, where this cut is designed for ${range}.`;
-    case 'unknown':
-      return `No ${where} measurement, so this point cannot be compared.`;
-  }
 }
 
 /** Compares one size with one body. Pure, and silent about anything it cannot know. */
@@ -90,12 +60,13 @@ export function evaluateFit(product: Product, size: SizeSpec, body: BodyMeasurem
         band,
         ...(bodyCm !== undefined && { bodyCm }),
         ...(garmentCm !== undefined && { garmentCm }),
-        reason: describe(point, 'unknown', 0, band),
       });
       continue;
     }
     const easeCm = Math.round((garmentCm - bodyCm) * 10) / 10;
-    const verdict = judge(easeCm, band);
+    // Cloth stretches around a body, not along it. When the seller says nothing about stretch, none is assumed.
+    const give = FIT_POINT_INFO[point].kind === 'circumference' ? GIVE[product.stretch ?? 'none'] * bodyCm : 0;
+    const verdict = judge(easeCm, band, give);
     points.push({
       point,
       critical: band.critical,
@@ -104,7 +75,6 @@ export function evaluateFit(product: Product, size: SizeSpec, body: BodyMeasurem
       garmentCm,
       easeCm,
       band,
-      reason: describe(point, verdict, easeCm, band),
     });
   }
 
@@ -115,7 +85,7 @@ export function evaluateFit(product: Product, size: SizeSpec, body: BodyMeasurem
     sizeId: size.id,
     sizeLabel: size.label,
     overall,
-    headline: headline(overall, critical),
+    headline: headlineFor(overall, critical),
     points,
     unknownCritical,
     provenance: size.provenance,
@@ -131,27 +101,8 @@ function summarise(critical: PointResult[], missing: boolean): OverallVerdict {
   return critical.some((p) => p.verdict === 'roomy') ? 'oversized' : 'as-intended';
 }
 
-function headline(overall: OverallVerdict, critical: PointResult[]): string {
-  const names = (verdict: PointVerdict) =>
-    listOf(critical.filter((p) => p.verdict === verdict).map((p) => FIT_POINT_INFO[p.point].label.toLowerCase()));
-  switch (overall) {
-    case 'too-small':
-      return `Likely too tight at the ${names('tight')}`;
-    case 'close':
-      return `Closer at the ${names('close')} than intended`;
-    case 'as-intended':
-      return 'Sits the way this cut is meant to';
-    case 'oversized':
-      return `Extra room at the ${names('roomy')}`;
-    case 'unknown':
-      return 'Not enough measurements to compare';
-  }
-}
-
-function listOf(items: string[]): string {
-  if (items.length <= 1) return items[0] ?? '';
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
+const listOf = (items: string[]): string =>
+  items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 export interface FitComparison {
   a: FitResult;
@@ -159,7 +110,7 @@ export interface FitComparison {
   /** Garment B minus garment A at each shared point of measure, in cm. */
   differences: { label: string; deltaCm: number }[];
   /** One sentence on why the two look different. Null when they are identical. */
-  why: string | null;
+  why: (unit: Unit) => string | null;
 }
 
 const COMPARED = [
@@ -183,29 +134,58 @@ export function compareSizes(product: Product, a: SizeSpec, b: SizeSpec, body: B
   const top = differences
     .slice(0, 1)
     .concat(differences.filter((d) => d.label === 'in length' || d.label === 'around the thigh').slice(0, 1));
-  const why =
+  const why = (unit: Unit) =>
     top.length === 0
       ? null
-      : `${b.label} is cut ${listOf(top.map((d) => `${formatCm(Math.abs(d.deltaCm))} ${d.deltaCm > 0 ? 'larger' : 'smaller'} ${d.label}`))} than ${a.label}.`;
+      : `${b.label} is ${listOf(top.map((d) => `${formatLength(Math.abs(d.deltaCm), unit)} ${d.deltaCm > 0 ? 'bigger' : 'smaller'} ${d.label}`))} than ${a.label}.`;
   return { a: evaluateFit(product, a, body), b: evaluateFit(product, b, body), differences, why };
 }
 
+export interface Suggestion {
+  size: SizeSpec;
+  result: FitResult;
+  /** Whose numbers it rests on. Only `yours` is about the shopper's own body. */
+  basis: 'yours' | 'partly' | 'mannequin';
+  /** What they could still measure to make it more certain. */
+  missing: FitPoint[];
+}
+
+/** How far a size is from how the piece was meant to sit. Too small is far worse than too big. */
+function miss({ points }: FitResult): number {
+  let total = 0;
+  for (const { critical, easeCm, band, verdict } of points) {
+    if (!critical || easeCm === undefined || !band) continue;
+    if (verdict === 'tight') total += 100 + 10 * (band.min - easeCm);
+    else if (verdict === 'close') total += 5 + 3 * (band.min - easeCm);
+    else if (verdict === 'roomy') total += 2 * (easeCm - band.max);
+    // Two sizes can both be right. The one nearer the middle of the range wins.
+    else total += Math.abs(easeCm - (band.min + band.max) / 2) * 0.05;
+  }
+  return total;
+}
+
 /**
- * Names a size only when the shopper has measured every critical point. The
- * avatar's preset or slider values are never grounds for a recommendation.
+ * The size nearest to how the piece was meant to sit on this body. It always
+ * says whose body that is, because a mannequin's numbers are only a guess at
+ * the shopper's. Null when the seller gave too little to go on.
  */
-export function recommendSize(
+export function suggestSize(
   product: Product,
   body: BodyMeasurements,
   isMeasured: (point: FitPoint) => boolean,
-): { size: SizeSpec; result: FitResult } | { size: null; missing: FitPoint[] } {
+): Suggestion | null {
   const critical = FIT_POINTS.filter((p) => product.easeBands[p]?.critical);
-  const missing = critical.filter((p) => !isMeasured(p));
-  if (critical.length === 0 || missing.length > 0) return { size: null, missing };
+  if (critical.length === 0) return null;
+  let best: { size: SizeSpec; result: FitResult; miss: number } | undefined;
   for (const size of product.sizes) {
     if (!size.available) continue;
     const result = evaluateFit(product, size, body);
-    if (result.overall === 'as-intended') return { size, result };
+    if (result.overall === 'unknown') continue;
+    const far = miss(result);
+    if (!best || far < best.miss) best = { size, result, miss: far };
   }
-  return { size: null, missing: [] };
+  if (!best) return null;
+  const missing = critical.filter((p) => !isMeasured(p));
+  const basis = missing.length === 0 ? 'yours' : missing.length < critical.length ? 'partly' : 'mannequin';
+  return { size: best.size, result: best.result, basis, missing };
 }

@@ -1,0 +1,36 @@
+.cart {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  transition: border-color var(--quick);
+}
+
+.cart:hover {
+  border-color: var(--ink);
+}
+
+.cart:focus-visible {
+  border-color: var(--accent);
+  border-radius: 50%;
+}
+
+.cart span {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--pill);
+  background: var(--lime);
+  font-size: 12px;
+  font-weight: 640;
+}

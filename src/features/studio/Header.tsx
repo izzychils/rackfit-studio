@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { Wordmark } from '@/components/layout/Wordmark';
 import { Button, Icon } from '@/components/ui';
+import { CartButton } from '@/features/cart/CartButton';
 import { useSavedPieces } from '@/features/saved/store';
 import styles from './Header.module.css';
 import { useReportInset } from './insets';
 import { CATEGORY_LABEL, openCategories } from './pieces';
+import { useLastTried } from './persist';
 import { useStudio } from './store';
 
 export function Header() {
@@ -14,7 +16,8 @@ export function Header() {
   const display = useStudio((s) => s.display);
   const reason = useStudio((s) => s.displayReason);
   const { pieces } = useSavedPieces();
-  const { showCategory, setDisplay, back } = useStudio.getState();
+  const last = useLastTried((s) => s.last);
+  const { showCategory, setDisplay, back, tryOn } = useStudio.getState();
   const browsing = stage === 'browse';
 
   return (
@@ -28,12 +31,18 @@ export function Header() {
           </Button>
         )}
         <div className={styles.actions}>
+          {browsing && last && (
+            <Button tone="secondary" size="small" icon="figure" className={styles.outfit} onClick={() => tryOn(last)}>
+              Your outfit
+            </Button>
+          )}
           {browsing && (
             <Link href="/saved" className={styles.saved} aria-label={`Saved pieces, ${pieces.length}`}>
               <Icon name="bookmark" size={19} filled={pieces.length > 0} />
               {pieces.length > 0 && <span aria-hidden>{pieces.length}</span>}
             </Link>
           )}
+          <CartButton />
           <Button
             tone="secondary"
             size="small"

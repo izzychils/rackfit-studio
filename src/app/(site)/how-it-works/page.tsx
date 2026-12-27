@@ -43,7 +43,11 @@ const LIMITS = [
     yes: 'Compare your body with the garment in centimetres.',
     no: 'Are sample specifications, not a tape measure on the piece you will get.',
   },
-  { title: 'The photo', yes: 'Shows colour, shape and mood on you.', no: 'Is made by AI and says nothing about fit.' },
+  {
+    title: 'The photo',
+    yes: 'Shows colour, shape and mood on you.',
+    no: 'Is a flat preview, or made by AI. Neither says anything about fit.',
+  },
 ];
 
 export default function HowItWorksPage() {

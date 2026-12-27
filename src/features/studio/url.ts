@@ -1,7 +1,7 @@
 import { catalog } from '@/content';
 import { categorySchema } from '@/domain/catalog/schema';
 import { openCategories, pieceIndex } from './pieces';
-import { suggestCompareSize, type StudioState } from './store';
+import type { StudioState } from './store';
 
 type Location = Pick<StudioState, 'stage' | 'category' | 'selection' | 'compareSizeId' | 'room'>;
 
@@ -19,7 +19,7 @@ export function toSearch({ stage, category, selection, compareSizeId, room }: Lo
     q.set('size', selection.sizeId);
     if (stage === 'fitting') {
       q.set('room', room);
-      if (room === 'avatar') q.set('vs', compareSizeId ?? 'none');
+      if (room === 'avatar' && compareSizeId) q.set('vs', compareSizeId);
     }
   }
   const search = q.toString();
@@ -41,8 +41,7 @@ export function fromSearch(search: string): Partial<StudioState> {
   }
   const { product, colorway, size } = selection;
   const vs = q.get('vs');
-  const compare =
-    vs === 'none' ? null : (product.sizes.find((s) => s.id === vs && s.id !== size.id)?.id ?? suggestCompareSize(selection));
+  const compare = product.sizes.find((s) => s.id === vs && s.id !== size.id)?.id ?? null;
   const room = q.get('room');
   return {
     stage: room === 'avatar' || room === 'photo' ? 'fitting' : 'detail',

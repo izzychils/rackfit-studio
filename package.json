@@ -24,10 +24,12 @@
     "assets:stills": "node tools/assets/stills.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@react-three/fiber": "^9.8.2",
     "animejs": "5.0.1",
     "fabric": "7.4.0",
     "next": "^16.5.2",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
@@ -43,6 +45,7 @@
     "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

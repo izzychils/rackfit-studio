@@ -7,6 +7,7 @@ import { Badge, Breadcrumbs, Icon } from '@/components/ui';
 import { catalog } from '@/content';
 import { toVariantId } from '@/domain/catalog/catalog';
 import { PhotoFlow } from '@/features/photo/PhotoFlow';
+import { BuyPicture } from './BuyPicture';
 import styles from './PictureDetail.module.css';
 import page from './ProductDetail.module.css';
 
@@ -63,14 +64,7 @@ export function PictureDetail({ id, colorId }: { id: string; colorId?: string })
             ))}
           </fieldset>
         )}
-        {piece.sizes.length > 0 && (
-          <dl className={page.facts}>
-            <div>
-              <dt>Sizes</dt>
-              <dd>{piece.sizes.join(', ')}</dd>
-            </div>
-          </dl>
-        )}
+        {piece.price && <BuyPicture id={piece.id} name={piece.name} colorId={colorway?.id} />}
         {colorway?.photo && (
           <section className={styles.photo} aria-labelledby="photo-title">
             <h2 id="photo-title">See it on you</h2>

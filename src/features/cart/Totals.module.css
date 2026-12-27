@@ -1,0 +1,43 @@
+.totals,
+.totals dl {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.totals dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.totals dt {
+  color: var(--ink-2);
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: 560;
+}
+
+.totals div[data-last] {
+  align-items: baseline;
+  margin-top: 5px;
+  padding-top: 14px;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.totals div[data-last] dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.totals div[data-last] dd {
+  font-size: 25px;
+  font-weight: 660;
+}
+
+.totals p {
+  color: var(--ink-2);
+  font-size: 14px;
+}

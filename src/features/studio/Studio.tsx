@@ -7,9 +7,11 @@ import { PhotoRoom } from '@/features/photo/PhotoRoom';
 import { ProductPanel } from '@/features/product/ProductPanel';
 import { BrowseCaption } from '@/features/rack/BrowseCaption';
 import { ProductGrid } from '@/features/rack/ProductGrid';
+import { LayerQuestion } from '@/features/wardrobe/LayerQuestion';
 import { Header } from './Header';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { hasWebGl } from '@/lib/webgl';
+import { restoreOutfit, useSavedOutfit } from './persist';
 import { useSelection, useStudio } from './store';
 import styles from './Studio.module.css';
 import { fromSearch, toSearch } from './url';
@@ -20,6 +22,7 @@ const Scene = dynamic(() => import('./Scene'), { ssr: false });
 function useAddressBar(): void {
   useEffect(() => {
     const read = () => useStudio.getState().hydrate(fromSearch(window.location.search));
+    restoreOutfit();
     read();
     if (!hasWebGl()) useStudio.getState().setDisplay('list', 'no-webgl');
     useStudio.getState().hydrate({ ready: true });
@@ -40,6 +43,7 @@ function useAddressBar(): void {
 
 export function Studio() {
   useAddressBar();
+  useSavedOutfit();
   const ready = useStudio((s) => s.ready);
   const still = useReducedMotion();
   const stage = useStudio((s) => s.stage);
@@ -65,6 +69,7 @@ export function Studio() {
         Skip to the pieces
       </a>
       <Header />
+      <LayerQuestion />
       {ready && threeD && (
         <div className={styles.canvas}>
           <Scene still={still} onTooSlow={tooSlow} onLost={lost} />

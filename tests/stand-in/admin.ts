@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { AdminProduct } from '../../src/features/admin/api/schemas.ts';
+import type { AdminProduct } from '../../src/features/admin/service/api/schemas.ts';
 import { invalid, no, ok } from './replies.ts';
 import { PICTURE, toColourway, toProduct, withPhotoFlag, type State } from './state.ts';
 import { stats } from './stats.ts';

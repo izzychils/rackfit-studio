@@ -69,6 +69,7 @@ export function createPhotoStore({
   now = Date.now,
 }: Options = {}) {
   const running = new Map<string, AbortController>();
+  const secondTry = new Set<string>();
 
   return createStore<PhotoState & PhotoActions>()((set, get) => {
     const write = (variantId: string, attempt: Attempt | null) =>
@@ -131,6 +132,7 @@ export function createPhotoStore({
       usePhoto: (photo) => {
         for (const id of [...running.keys()]) stop(id);
         get().photo?.release();
+        secondTry.clear();
         // Earlier results belong to the earlier photo.
         set({ photo, attempts: {} });
       },
@@ -151,6 +153,13 @@ export function createPhotoStore({
           const view = await api.start({ variantId, key, photo: photo.blob, signal: controller.signal });
           if (controller.signal.aborted) return;
           await follow(variantId, key, startedAt, view, controller.signal);
+          const after = get().attempts[variantId];
+          if (after?.phase === 'failed' && after.failure.code === 'TIMED_OUT' && !secondTry.has(variantId)) {
+            // One quiet second try. After that it is the shopper's decision.
+            secondTry.add(variantId);
+            running.delete(variantId);
+            await get().run(variantId);
+          }
         } catch (error) {
           if (!controller.signal.aborted) fail(variantId, key, asFailure(error), false);
         } finally {

@@ -7,7 +7,7 @@ import { FIT_POINTS } from '../measurements.ts';
  * Adding a garment should mean adding data here, not editing a component.
  */
 
-export const CATEGORIES = ['tops', 'bottoms', 'shoes', 'accessories'] as const;
+export const CATEGORIES = ['tops', 'bottoms', 'one-piece', 'outerwear', 'shoes', 'accessories'] as const;
 export const categorySchema = z.enum(CATEGORIES);
 export type Category = z.infer<typeof categorySchema>;
 

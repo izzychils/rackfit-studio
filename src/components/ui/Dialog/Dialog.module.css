@@ -1,0 +1,53 @@
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: var(--shadow-m);
+}
+
+.dialog::backdrop {
+  background: rgb(24 20 31 / 0.42);
+}
+
+.dialog[open] {
+  animation: rise 220ms var(--ease);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.box {
+  display: grid;
+  gap: 16px;
+  padding: 26px;
+}
+
+.box h2 {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-stretch: 78%;
+  font-weight: 640;
+  line-height: 1.12;
+}
+
+.body {
+  display: grid;
+  gap: 10px;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

@@ -7,7 +7,7 @@ export const knitwear = [
     summary: 'Heavy fleece with a dropped shoulder and a kangaroo pocket.',
     material: '460 gsm cotton fleece',
     stretch: 'low',
-    price: 96,
+    price: 24_000,
     finish: 'fleece',
     colors: [
       ['heather', 'Heather', '#bdb9c4', '#b0acb8'],
@@ -32,7 +32,7 @@ export const knitwear = [
     summary: 'Everyday sweatshirt with ribbed neck, cuffs and hem.',
     material: '380 gsm loopback cotton',
     stretch: 'low',
-    price: 78,
+    price: 19_500,
     finish: 'fleece',
     colors: [
       ['moss', 'Moss', '#4d5e45', '#42523b'],
@@ -56,7 +56,7 @@ export const knitwear = [
     summary: 'Ribbed stand collar and a short zip. Smart enough for a desk, soft enough for a flight.',
     material: 'Merino and cotton knit',
     stretch: 'low',
-    price: 112,
+    price: 28_000,
     finish: 'knit',
     fresh: true,
     colors: [
@@ -82,7 +82,7 @@ export const knitwear = [
     summary: 'Fine-gauge V-neck with a deep rib at the hem. Leaves room for a shirt underneath.',
     material: 'Lambswool blend',
     stretch: 'low',
-    price: 94,
+    price: 23_500,
     finish: 'knit',
     colors: [
       ['berry', 'Berry', '#7d2f4c', '#6a2640'],

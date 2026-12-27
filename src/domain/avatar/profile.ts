@@ -16,8 +16,10 @@ export interface AvatarPreset {
   defaults: MorphRecord;
   /** Authored range. The mesh is never pushed outside it. */
   range: Record<Morph, readonly [min: number, max: number]>;
-  /** Not adjustable in this build, but needed to compare trousers. */
-  fixed: { thigh: number; inseam: number };
+  /** How far the mannequin can be made shorter or taller, in cm. */
+  heights: readonly [min: number, max: number];
+  /** Of the body at rest. The thigh follows the hip, and the inseam follows the height. */
+  legs: { thigh: number; inseam: number };
 }
 
 export const PRESETS: Record<PresetId, AvatarPreset> = {
@@ -27,7 +29,8 @@ export const PRESETS: Record<PresetId, AvatarPreset> = {
     heightCm: 178,
     defaults: { chest: 98, waist: 84, hip: 98, shoulder: 45 },
     range: { chest: [88, 124], waist: [72, 120], hip: [88, 124], shoulder: [41, 51] },
-    fixed: { thigh: 53, inseam: 80 },
+    heights: [165, 195],
+    legs: { thigh: 53, inseam: 80 },
   },
   woman: {
     id: 'woman',
@@ -35,7 +38,8 @@ export const PRESETS: Record<PresetId, AvatarPreset> = {
     heightCm: 168,
     defaults: { chest: 94, waist: 76, hip: 102, shoulder: 41 },
     range: { chest: [80, 124], waist: [62, 116], hip: [88, 130], shoulder: [36, 46] },
-    fixed: { thigh: 55, inseam: 76.5 },
+    heights: [155, 183],
+    legs: { thigh: 55, inseam: 76.5 },
   },
 };
 
@@ -56,16 +60,23 @@ export type SkinToneId = (typeof SKIN_TONES)[number]['id'];
  */
 export type ProfileSource = 'preset' | 'slider' | 'measured';
 
+/** Everything about a body that can be set. Lengths move the whole figure; the rest are blend shapes. */
+export const BODY_POINTS = ['height', ...MORPHS, 'inseam'] as const;
+export type BodyPoint = (typeof BODY_POINTS)[number];
+
 export interface AvatarProfile {
   presetId: PresetId;
   dimensions: MorphRecord;
-  /** Which dimensions the shopper typed in from a tape measure. */
-  measured: readonly Morph[];
+  heightCm: number;
+  inseamCm: number;
+  /** Which numbers the shopper typed in from a tape measure. */
+  measured: readonly BodyPoint[];
   skinToneId: SkinToneId;
 }
 
 export function defaultProfile(presetId: PresetId = 'man', skinToneId: SkinToneId = 'tone-3'): AvatarProfile {
-  return { presetId, dimensions: { ...PRESETS[presetId].defaults }, measured: [], skinToneId };
+  const { defaults, heightCm, legs } = PRESETS[presetId];
+  return { presetId, dimensions: { ...defaults }, heightCm, inseamCm: legs.inseam, measured: [], skinToneId };
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -91,33 +102,87 @@ export function profileInfluences(profile: AvatarProfile): MorphRecord {
  * authored range. 0.5 is the preset default, so the slider starts centred.
  */
 export function applyVolume(profile: AvatarProfile, volume: number): AvatarProfile {
-  const preset = PRESETS[profile.presetId];
   const t = clamp(volume, 0, 1);
-  const along = (morph: Morph) => {
-    const [min, max] = preset.range[morph];
-    const mid = preset.defaults[morph];
-    return Math.round(t < 0.5 ? min + (mid - min) * (t / 0.5) : mid + (max - mid) * ((t - 0.5) / 0.5));
-  };
+  const along = (morph: Morph) => between(profile.presetId, morph, t);
   return {
     ...profile,
     dimensions: { ...profile.dimensions, chest: along('chest'), waist: along('waist'), hip: along('hip') },
-    measured: profile.measured.filter((m) => m === 'shoulder'),
+    measured: profile.measured.filter((m) => m !== 'chest' && m !== 'waist' && m !== 'hip'),
   };
 }
 
-export function setDimension(profile: AvatarProfile, morph: Morph, cm: number, source: 'slider' | 'measured'): AvatarProfile {
-  const others = profile.measured.filter((m) => m !== morph);
+/** Starting points only. They describe a mannequin, not a kind of person. */
+export const BUILDS = [
+  { id: 'slim', label: 'Slim', volume: 0.2, shoulder: 0.35 },
+  { id: 'regular', label: 'Regular', volume: 0.5, shoulder: 0.5 },
+  { id: 'plus', label: 'Plus', volume: 0.82, shoulder: 0.7 },
+] as const;
+export type BuildId = (typeof BUILDS)[number]['id'];
+
+/** Between the ends of the authored range, with the body at rest in the middle. */
+function between(presetId: PresetId, morph: Morph, t: number): number {
+  const { range, defaults } = PRESETS[presetId];
+  const [min, max] = range[morph];
+  const mid = defaults[morph];
+  return Math.round(t < 0.5 ? min + (mid - min) * (t / 0.5) : mid + (max - mid) * ((t - 0.5) / 0.5));
+}
+
+export function applyBuild(profile: AvatarProfile, id: BuildId): AvatarProfile {
+  const build = BUILDS.find((b) => b.id === id)!;
+  const grown = applyVolume(profile, build.volume);
   return {
-    ...profile,
-    dimensions: { ...profile.dimensions, [morph]: cm },
-    measured: source === 'measured' ? [...others, morph] : others,
+    ...grown,
+    dimensions: { ...grown.dimensions, shoulder: between(profile.presetId, 'shoulder', build.shoulder) },
+    measured: grown.measured.filter((m) => m !== 'shoulder'),
   };
 }
 
-export function bodyMeasurements(profile: AvatarProfile): BodyMeasurements {
-  return { ...profile.dimensions, ...PRESETS[profile.presetId].fixed };
+/** The build these numbers are, if nobody has moved them since. */
+export const buildOf = (profile: AvatarProfile): BuildId | null =>
+  BUILDS.find(({ id }) => {
+    const { dimensions } = applyBuild(profile, id);
+    return MORPHS.every((m) => dimensions[m] === profile.dimensions[m]);
+  })?.id ?? null;
+
+const toHalf = (cm: number) => Math.round(cm * 2) / 2;
+
+export const bodyValue = (profile: AvatarProfile, point: BodyPoint): number =>
+  point === 'height' ? profile.heightCm : point === 'inseam' ? profile.inseamCm : profile.dimensions[point];
+
+/** What a slider can reach. A typed measurement may go further, and is compared as it is. */
+export function bodyRange(presetId: PresetId, point: BodyPoint): readonly [min: number, max: number] {
+  const { heights, legs, heightCm, range } = PRESETS[presetId];
+  if (point === 'height') return heights;
+  if (point === 'inseam')
+    return [Math.round((legs.inseam * heights[0]) / heightCm) - 4, Math.round((legs.inseam * heights[1]) / heightCm) + 4];
+  return range[point];
 }
 
+export function setDimension(profile: AvatarProfile, point: BodyPoint, cm: number, source: 'slider' | 'measured'): AvatarProfile {
+  const others = profile.measured.filter((m) => m !== point);
+  const measured = source === 'measured' ? [...others, point] : others;
+  if (point === 'inseam') return { ...profile, inseamCm: cm, measured };
+  if (point === 'height') {
+    // Longer bodies have longer legs, until somebody measures theirs.
+    const { legs, heightCm } = PRESETS[profile.presetId];
+    const inseamCm = measured.includes('inseam') ? profile.inseamCm : toHalf((legs.inseam * cm) / heightCm);
+    return { ...profile, heightCm: cm, inseamCm, measured };
+  }
+  return { ...profile, dimensions: { ...profile.dimensions, [point]: cm }, measured };
+}
+
+/** How much taller the mannequin stands than it was modelled. */
+export function statureOf({ presetId, heightCm }: Pick<AvatarProfile, 'presetId' | 'heightCm'>): number {
+  const preset = PRESETS[presetId];
+  return clamp(heightCm, ...preset.heights) / preset.heightCm;
+}
+
+export function bodyMeasurements({ presetId, dimensions, inseamCm }: AvatarProfile): BodyMeasurements {
+  const { legs, defaults } = PRESETS[presetId];
+  return { ...dimensions, thigh: toHalf((legs.thigh * dimensions.hip) / defaults.hip), inseam: inseamCm };
+}
+
+/** Nobody is asked for their thigh. It is worked out from the hip, so it is only as good as that. */
 export function isMeasured(profile: AvatarProfile, point: FitPoint): boolean {
-  return (profile.measured as readonly FitPoint[]).includes(point);
+  return profile.measured.includes(point === 'thigh' ? 'hip' : point);
 }

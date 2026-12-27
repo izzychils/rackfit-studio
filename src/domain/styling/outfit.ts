@@ -1,7 +1,7 @@
 import type { AvatarProfile } from '../avatar/profile.ts';
 import { goesAround, type AssetManifest } from '../catalog/assets.ts';
 import type { Catalog, Selection } from '../catalog/catalog.ts';
-import { isFitted, placeOf, type Place } from '../catalog/kinds.ts';
+import { conflictsWith, isFitted, placeOf, PLACES, type Place } from '../catalog/kinds.ts';
 
 /** A piece named by product and colour, e.g. in an outfit or a link. */
 export interface PieceRef {
@@ -20,12 +20,16 @@ export const wearing = (
   suggested: readonly PieceRef[],
   placeOfPiece: (id: string) => Place | undefined,
 ): PieceRef[] => [
-  ...Object.values(worn).filter((p): p is PieceRef => p !== null),
+  // Always in the same order, whatever was put on first.
+  ...PLACES.flatMap((place) => worn[place] ?? []),
   ...suggested.filter((p) => {
     const place = placeOfPiece(p.productId);
-    return place !== undefined && worn[place] === undefined;
+    return place !== undefined && worn[place] === undefined && !conflictsWith(place).some((c) => worn[c]);
   }),
 ];
+
+/** What has to come off before a piece can go on. Only what the shopper chose counts, not what the house added. */
+export const inTheWay = (worn: Worn, place: Place): Place[] => conflictsWith(place).filter((c) => worn[c]);
 
 /**
  * Turns pieces into something the avatar can wear. Sized pieces get the first
@@ -45,8 +49,8 @@ export function dress(
     const base = catalog.resolve({ productId, ...(colorId && { colorId }), ...(sizeId && { sizeId }) });
     if (!base) continue;
     const { product } = base;
-    const place = placeOf(product.asset.kind);
-    if (used.has(place)) continue;
+    const place = placeOf(product);
+    if (used.has(place) || conflictsWith(place).some((c) => used.has(c))) continue;
     used.add(place);
     if (sizeId || !isFitted(product.asset.kind)) {
       worn.push(base);

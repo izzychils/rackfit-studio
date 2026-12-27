@@ -2,15 +2,15 @@ import { useRef, useState } from 'react';
 import { Button, IconButton, Segments, TextField } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { EXAMPLES, FONTS, INKS, STAMPS } from './artboard';
+import { Position } from './Position';
 import styles from './Toolbar.module.css';
-import type { useArtboard } from './use-artboard';
-
-type Artboard = ReturnType<typeof useArtboard>;
+import type { Artboard } from './use-artboard';
 
 /** Everything that adds to the design or changes the picked piece of it. */
 export function Toolbar({ artboard, onDownload }: { artboard: Artboard; onDownload: () => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [stamps, setStamps] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const { picked } = artboard;
   return (
     <div className={styles.toolbar}>
@@ -47,13 +47,19 @@ export function Toolbar({ artboard, onDownload }: { artboard: Artboard; onDownlo
           onChange={(e) => {
             const chosen = e.currentTarget.files?.[0];
             e.currentTarget.value = '';
-            if (chosen) void artboard.addPicture(chosen);
+            setProblem(null);
+            if (chosen) artboard.addPicture(chosen).catch((error: Error) => setProblem(error.message));
           }}
         />
         <span className={styles.gap} />
-        <IconButton icon="undo" label="Undo" onClick={artboard.undo} disabled={artboard.count === 0} />
         <IconButton icon="download" label="Download artwork" onClick={onDownload} disabled={artboard.count === 0} />
       </div>
+
+      {problem && (
+        <p className={styles.problem} role="alert">
+          {problem}
+        </p>
+      )}
 
       {stamps && (
         <div className={styles.stamps}>
@@ -86,6 +92,7 @@ export function Toolbar({ artboard, onDownload }: { artboard: Artboard; onDownlo
               />
             </>
           )}
+          <Position artboard={artboard} />
           {picked.kind !== 'picture' && (
             <div className={styles.inks} role="group" aria-label="Ink">
               {INKS.map((ink) => (
@@ -108,18 +115,15 @@ export function Toolbar({ artboard, onDownload }: { artboard: Artboard; onDownlo
             <Button size="small" tone="ghost" onClick={() => artboard.resize(0.89)}>
               Smaller
             </Button>
-            <Button size="small" tone="ghost" onClick={() => artboard.nudge(0, -12)}>
-              Up
-            </Button>
-            <Button size="small" tone="ghost" onClick={() => artboard.nudge(0, 12)}>
-              Down
-            </Button>
             <span className={styles.gap} />
             <IconButton icon="trash" label="Delete" onClick={artboard.remove} />
           </div>
         </div>
       ) : (
-        <p className={styles.tip}>Pick anything on the shirt to move, resize or recolour it. Pictures stay in this browser.</p>
+        <p className={styles.tip}>
+          Pick anything on the shirt to move, resize or recolour it. Pictures stay in this browser until you add the tee to your
+          cart.
+        </p>
       )}
     </div>
   );

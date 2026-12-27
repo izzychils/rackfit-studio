@@ -45,6 +45,8 @@ export const topStyles: Record<string, TopStyle> = {
   'cove-camp-shirt': { ...shirt, neckline: 'camp', pockets: 'chest', bend: 0.14, thickness: 0.1 },
   'harbor-polo': { ...plain, neckline: 'collar', ribNeck: 0, closure: 'placket', bend: 0.2, thickness: 0.16, ribCuff: 2.4 },
   'sable-tank': { ...plain, neckline: 'scoop', ribNeck: 1.4, bend: 0.16, thickness: 0.12 },
+  'isle-tee-dress': { ...plain, ribNeck: 1.6, bend: 0.14, thickness: 0.13 },
+  'harbour-shirt-dress': { ...shirt, bend: 0.2, thickness: 0.11 },
   'atlas-varsity': {
     ...sweat,
     neckline: 'stand',

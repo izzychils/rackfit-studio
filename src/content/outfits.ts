@@ -11,6 +11,12 @@ export const COMPANIONS: Record<Category, readonly PieceRef[]> = {
     { productId: 'anchor-tee', colorId: 'chalk' },
     { productId: 'orbit-low', colorId: 'bone-lilac' },
   ],
+  'one-piece': [{ productId: 'orbit-low', colorId: 'bone-lilac' }],
+  outerwear: [
+    { productId: 'anchor-tee', colorId: 'chalk' },
+    { productId: 'drift-jean', colorId: 'rinse' },
+    { productId: 'orbit-low', colorId: 'bone-lilac' },
+  ],
   shoes: [
     { productId: 'canyon-cord', colorId: 'bark' },
     { productId: 'anchor-tee', colorId: 'chalk' },
@@ -24,6 +30,7 @@ export const COMPANIONS: Record<Category, readonly PieceRef[]> = {
 
 /** Pieces that ask for something different from the rest of their category. */
 const EXCEPTIONS: Readonly<Record<string, readonly PieceRef[]>> = {
+  'harbour-shirt-dress': [{ productId: 'penny-loafer', colorId: 'chestnut' }],
   'dune-slide': [
     { productId: 'tide-short', colorId: 'sage' },
     { productId: 'cove-camp-shirt', colorId: 'butter' },
@@ -56,6 +63,7 @@ export const LOOKS: readonly Look[] = [
     tone: '#dcd3ee',
     pieces: [
       { productId: 'halo-bomber', colorId: 'lilac' },
+      { productId: 'anchor-tee', colorId: 'chalk' },
       { productId: 'drift-jean', colorId: 'rinse' },
       { productId: 'orbit-low', colorId: 'bone-lilac' },
     ],
@@ -111,6 +119,7 @@ export const LOOKS: readonly Look[] = [
     tone: '#ecd7cc',
     pieces: [
       { productId: 'summit-puffer', colorId: 'ember' },
+      { productId: 'anchor-tee', colorId: 'ink' },
       { productId: 'ridge-cargo', colorId: 'black' },
       { productId: 'borough-chelsea', colorId: 'tobacco' },
     ],

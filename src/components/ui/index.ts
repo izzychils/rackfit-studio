@@ -4,6 +4,7 @@ export { Breadcrumbs } from './Breadcrumbs/Breadcrumbs';
 export { Button, ButtonLink, type ButtonSize, type ButtonTone } from './Button/Button';
 export { Card } from './Card/Card';
 export { Chip } from './Chip/Chip';
+export { Dialog } from './Dialog/Dialog';
 export { EmptyState } from './EmptyState/EmptyState';
 export { Icon, type IconName } from './Icon';
 export { IconButton } from './IconButton/IconButton';

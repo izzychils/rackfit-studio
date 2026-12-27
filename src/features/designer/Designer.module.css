@@ -5,6 +5,15 @@
   align-items: start;
 }
 
+.side {
+  display: grid;
+  gap: inherit;
+}
+
+.waiting {
+  min-height: 900px;
+}
+
 .board,
 .view {
   display: grid;
@@ -29,11 +38,26 @@
 
 /* The shirt runs off the sides, so the part being drawn on can be large. */
 .paper {
-  display: grid;
-  justify-items: center;
-  padding: 25% 0 9%;
+  overflow: hidden;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-m);
   background: var(--paper-2);
+}
+
+.paper:focus-visible {
+  border-color: var(--accent);
+}
+
+.paper[data-zoomed='true'] {
+  overflow: auto;
+  max-height: 640px;
+}
+
+.sheet {
+  display: grid;
+  justify-items: center;
+  width: calc(100% * var(--zoom));
+  padding: calc(25% * var(--zoom)) 0 calc(9% * var(--zoom));
   overflow: hidden;
 }
 
@@ -42,21 +66,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(58%, 340px);
+  width: min(58%, 340px * var(--zoom));
   aspect-ratio: 420 / 504;
-}
-
-.print::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: var(--border-width) dashed rgb(24 20 31 / 0.3);
-  border-radius: 6px;
-  pointer-events: none;
-}
-
-.print[data-dark='true']::after {
-  border-color: rgb(255 255 255 / 0.5);
 }
 
 /* 92 by 78 cm of drawing around a print of 29 by 34.8 that starts 13 cm down. */

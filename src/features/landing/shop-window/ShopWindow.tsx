@@ -10,6 +10,8 @@ import styles from './ShopWindow.module.css';
 const FACE: Record<(typeof CATEGORIES)[number], { id: string; tone: string }> = {
   tops: { id: 'dock-hoodie', tone: '#e3dcf1' },
   bottoms: { id: 'canyon-cord', tone: '#f0ded1' },
+  'one-piece': { id: 'harbour-shirt-dress', tone: '#dbe4ee' },
+  outerwear: { id: 'halo-bomber', tone: '#e6dff2' },
   shoes: { id: 'court-high', tone: '#d9e6de' },
   accessories: { id: 'market-tote', tone: '#dfe0e8' },
 };

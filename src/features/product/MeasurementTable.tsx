@@ -13,20 +13,33 @@ const ROWS: readonly (readonly [keyof GarmentMeasurements, string])[] = [
   ['hem', 'Hem, around'],
 ];
 
-export function MeasurementTable({ product, activeSizeId }: { product: Product; activeSizeId: string }) {
-  const rows = ROWS.filter(([key]) => product.sizes.some((s) => s.garment[key]));
+/** One of the shop's own pieces, whose spec sheet this site was made with. */
+export const MeasurementTable = ({ product, activeSizeId }: { product: Product; activeSizeId: string }) => (
+  <SizeChart
+    sizes={product.sizes.map((s) => ({ id: s.id, label: s.label, measurements: s.garment }))}
+    activeSizeId={activeSizeId}
+    note="Finished garment, in centimetres. These are the specifications the sample was cut to, not tape measurements of stock."
+  />
+);
+
+interface SizeChartProps {
+  sizes: readonly { id: string; label: string; measurements: GarmentMeasurements }[];
+  activeSizeId: string;
+  note: string;
+}
+
+export function SizeChart({ sizes, activeSizeId, note }: SizeChartProps) {
+  const rows = ROWS.filter(([key]) => sizes.some((s) => s.measurements[key]));
   return (
     <details className={styles.details}>
       <summary>All measurements</summary>
       <div className={styles.scroll}>
         <table className="numeric">
-          <caption>
-            Finished garment, in centimetres. These are the specifications the sample was cut to, not tape measurements of stock.
-          </caption>
+          <caption>{note}</caption>
           <thead>
             <tr>
               <td />
-              {product.sizes.map((s) => (
+              {sizes.map((s) => (
                 <th key={s.id} scope="col" data-active={s.id === activeSizeId}>
                   {s.label}
                 </th>
@@ -37,9 +50,9 @@ export function MeasurementTable({ product, activeSizeId }: { product: Product; 
             {rows.map(([key, label]) => (
               <tr key={key}>
                 <th scope="row">{label}</th>
-                {product.sizes.map((s) => (
+                {sizes.map((s) => (
                   <td key={s.id} data-active={s.id === activeSizeId}>
-                    {s.garment[key] ?? 'n/a'}
+                    {s.measurements[key] ?? 'n/a'}
                   </td>
                 ))}
               </tr>

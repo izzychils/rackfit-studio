@@ -50,6 +50,7 @@ export function bodyFor(chest: number): AvatarProfile {
 export function outfitFor(profile: AvatarProfile, sizeId: string): Selection[] {
   const jacket = wardrobe.resolve({ productId: JACKET.id, colorId: COLOR, sizeId });
   const rest = dress(wardrobe, assets, profile, [
+    { productId: 'anchor-tee', colorId: 'chalk' },
     { productId: 'drift-jean', colorId: 'rinse' },
     { productId: 'orbit-low', colorId: 'bone-lilac' },
   ]);

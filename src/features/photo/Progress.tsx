@@ -35,7 +35,7 @@ export function Progress({
             </Button>
           )}
           <Button tone="secondary" onClick={() => discard(variantId)}>
-            Change the photo
+            Back to the approximate preview
           </Button>
         </div>
       ) : (

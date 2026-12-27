@@ -3,7 +3,16 @@ import type { WebGLProgramParametersWithUniforms } from 'three';
 import type { Colorway, Finish } from '@/domain/catalog/schema';
 import { crumpleMap, surfaceLook, type SurfaceLook } from '../fabrics/textures';
 import { breezeDepth, breezeNormal, breezePars, breezePosition, breezeUniforms, type Breeze } from '../shaders/breeze';
-import { layerDepth, layerDiscard, layerPars, layerPosition, type Layer } from '../shaders/layer';
+import {
+  layerDepth,
+  layerDiscard,
+  layerPars,
+  layerPosition,
+  layerShadow,
+  layerShadowDiscard,
+  layerUniforms,
+  type Layer,
+} from '../shaders/layer';
 import { printPars, printUniforms, type Print } from '../shaders/print';
 import { wipePars, wipeUniforms, type Wipe } from '../shaders/wipe';
 import { SLOT_POLISH, slotColor, slotSurface, type Slot } from './slots';
@@ -68,7 +77,7 @@ export class ClothMaterial extends MeshPhysicalMaterial {
       breezeUniforms(breeze),
       wipeUniforms(wipe, this.#previous),
       {
-        uUnder: layer.under,
+        ...layerUniforms(layer),
         uCrumple: { value: crumpleMap() },
         uLook: { value: [this.#look.tile, this.#look.tint, this.#look.crumple, this.#look.sheen] },
       },
@@ -131,15 +140,18 @@ export class ClothMaterial extends MeshPhysicalMaterial {
   }
 }
 
-/** Depth for shadows, moved by the same breeze as the cloth it belongs to. */
-export function createClothDepth(breeze: Breeze): MeshDepthMaterial {
+/** Depth for shadows, moved by the same breeze and tucked in the same way as the cloth it belongs to. */
+export function createClothDepth(breeze: Breeze, layer: Layer): MeshDepthMaterial {
   // The default depth pass culls by side. Cloth is one sheet thick.
   const material = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, breezeUniforms(breeze));
+    Object.assign(shader.uniforms, breezeUniforms(breeze), layerUniforms(layer));
     shader.vertexShader = shader.vertexShader
-      .replace(...after('common', `attribute vec3 color;\n${breezePars}`))
-      .replace(...after('morphtarget_vertex', breezeDepth));
+      .replace(...after('common', `attribute vec3 color;\n${breezePars}\n${layerPars}\nvarying vec2 vPlace;`))
+      .replace(...after('morphtarget_vertex', `${layerShadow}\n${breezeDepth}`));
+    shader.fragmentShader = shader.fragmentShader
+      .replace(...after('common', `${layerPars}\nvarying vec2 vPlace;`))
+      .replace(...after('clipping_planes_fragment', layerShadowDiscard));
   };
   material.customProgramCacheKey = () => 'cloth-depth';
   return material;

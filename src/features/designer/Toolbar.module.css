@@ -72,6 +72,11 @@
   border: 4px solid var(--border-strong);
 }
 
+.problem {
+  color: var(--alert);
+  font-size: 15px;
+}
+
 .tip {
   color: var(--ink-2);
   font-size: var(--text-s);

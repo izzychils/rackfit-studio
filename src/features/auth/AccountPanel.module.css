@@ -30,6 +30,7 @@
 
 .who p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .face {
@@ -44,9 +45,8 @@
   font-weight: 620;
 }
 
-.demo {
+.panel > p {
   grid-column: 1 / -1;
-  font-size: var(--text-s);
 }
 
 @media (max-width: 700px) {
@@ -58,5 +58,69 @@
 @media (max-width: 520px) {
   .panel .who {
     grid-template-columns: auto 1fr;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.block {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.profile {
+  display: grid;
+  gap: 16px;
+}
+
+.state {
+  display: grid;
+  gap: 7px;
+}
+
+.state label {
+  font-size: var(--text-s);
+  font-weight: 560;
+}
+
+.state select {
+  height: 52px;
+  padding: 0 14px;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-s);
+  background: var(--card);
+  font: inherit;
+}
+
+.state select:focus-visible {
+  border-color: var(--accent);
+}
+
+.state p {
+  color: var(--alert);
+  font-size: var(--text-s);
+}
+
+.leave {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.save {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .profile {
+    grid-template-columns: 1fr 1fr;
   }
 }

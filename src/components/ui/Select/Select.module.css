@@ -32,6 +32,10 @@
   cursor: pointer;
 }
 
+.select label:global(.sr-only) + select {
+  padding-left: 18px;
+}
+
 .select svg {
   position: absolute;
   right: 15px;

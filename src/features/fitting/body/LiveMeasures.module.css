@@ -1,0 +1,69 @@
+.live {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 10px;
+  width: 116px;
+  padding: 8px 10px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  background: rgb(255 255 255 / 0.88);
+  pointer-events: auto;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* Two mannequins leave no room beside them on a phone. The panel has the same numbers. */
+.live[data-crowded='true'] {
+  display: none;
+}
+
+.live p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6px;
+  color: var(--ink-2);
+}
+
+.live b {
+  color: var(--ink);
+  font-weight: 640;
+}
+
+.live dl {
+  display: grid;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.live dt {
+  color: var(--ink-2);
+}
+
+.live dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (min-width: 560px) {
+  .live[data-crowded='true'] {
+    display: block;
+  }
+}
+
+@media (min-width: 900px) {
+  .live {
+    top: 14px;
+    left: 20px;
+    width: 176px;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  .live dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}

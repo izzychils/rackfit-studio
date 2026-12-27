@@ -32,7 +32,7 @@ export class Garment extends Group {
       layer: createLayer(),
       ...(print && { print }),
     };
-    const depth = createClothDepth(this.#effects.breeze);
+    const depth = createClothDepth(this.#effects.breeze, this.#effects.layer);
     source.updateWorldMatrix(true, true);
     source.traverse((node) => {
       if (!(node instanceof Mesh)) return;

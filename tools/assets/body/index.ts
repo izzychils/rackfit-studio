@@ -55,7 +55,7 @@ const landmarkCache = new Map<PresetId, Landmarks>();
 function landmarks(presetId: PresetId, t: Template): Landmarks {
   const known = landmarkCache.get(presetId);
   if (known) return known;
-  const crotch = PRESETS[presetId].fixed.inseam / 100;
+  const crotch = PRESETS[presetId].legs.inseam / 100;
   const chest = t.joints.chest[1];
   const trunk = (v: number) => t.arm[v]! < 0.5;
   const scan = (from: number, to: number, better: (a: number, b: number) => boolean) => {

@@ -1,0 +1,92 @@
+.page {
+  display: grid;
+  gap: 36px;
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 28px;
+}
+
+.main > section {
+  width: 100%;
+}
+
+.practice {
+  padding: 6px 16px;
+  border-radius: var(--pill);
+  background: var(--lime);
+  font-weight: 600;
+}
+
+.head {
+  display: grid;
+  gap: 12px;
+}
+
+.head h1 {
+  font-size: var(--title-m);
+}
+
+.head p {
+  max-width: 54ch;
+  color: var(--ink-2);
+}
+
+.number strong {
+  color: var(--ink);
+}
+
+.where {
+  display: grid;
+  gap: 22px;
+}
+
+.where h2 {
+  font-size: 16px;
+  font-weight: 640;
+}
+
+.where p {
+  color: var(--ink-2);
+}
+
+.summary {
+  display: grid;
+  gap: 20px;
+  align-self: start;
+}
+
+.summary h2 {
+  font-size: 21px;
+}
+
+.quiet {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.failure {
+  color: var(--alert);
+}
+
+@media (min-width: 640px) {
+  .where {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 56px;
+  }
+}
+
+@media print {
+  .page button {
+    display: none;
+  }
+}

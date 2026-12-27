@@ -1,10 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import sharp from 'sharp';
-
-const portrait = () =>
-  sharp({ create: { width: 900, height: 1200, channels: 3, background: '#b9a08a' } })
-    .jpeg()
-    .toBuffer();
+import { portrait } from './helpers.ts';
 
 const openPiece = async (page: Page, name: RegExp) => {
   const rack = page.getByRole('region', { name: /Rack|Shelf/ });
@@ -16,19 +11,13 @@ const openPiece = async (page: Page, name: RegExp) => {
 };
 
 test('one piece carries from the rack to the avatar to a photo', async ({ page }) => {
-  await page.goto('/studio');
+  await page.goto('/studio?rail=outerwear');
   await openPiece(page, /^Halo Bomber/);
   await expect(page.getByRole('heading', { name: 'Halo Bomber' })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Ink' }).check({ force: true });
-  await page.getByRole('button', { name: 'Compare sizes on a body' }).click();
-
-  // The two sizes the demo depends on, with the PRD's own numbers.
-  await expect(page.getByText('Sits the way this cut is meant to')).toBeVisible();
-  await expect(page.getByText(/Extra room at the .*chest/)).toBeVisible();
-  await expect(page.getByText('XXL is cut 24 cm larger around the chest and 10 cm larger in length than M.')).toBeVisible();
-  await page.getByRole('button', { name: /Chest.*\+10 cm/ }).click();
-  await expect(page.getByText(/\+10 cm at the chest, inside the 8 to 14 cm/)).toBeVisible();
+  await page.getByRole('button', { name: 'Try it on a body' }).click();
+  await expect(page.getByRole('heading', { name: 'Your body' })).toBeVisible();
 
   await page.getByRole('radio', { name: 'On my photo' }).check({ force: true });
   await expect(page.getByRole('radio', { name: 'Ink' })).toBeChecked();
@@ -52,11 +41,93 @@ test('one piece carries from the rack to the avatar to a photo', async ({ page }
   await expect(page.getByText('gone from RackFit')).toBeVisible();
 });
 
-test('a size that is too small is still shown, and says it is stretched', async ({ page }) => {
+test('moving the body updates its chart and the fit, on the same garment', async ({ page }) => {
+  await page.goto('/studio?item=anchor-tee&size=m&room=avatar&vs=none');
+  const volume = page.getByRole('slider', { name: 'Body volume', exact: true });
+  const chest = page.getByRole('textbox', { name: 'Chest or bust' });
+  const beside = page.locator('[data-point="chest"] dd');
+  await expect(volume).toBeVisible();
+  const seen: { chest: string; beside: string | null; says: string | null }[] = [];
+  for (const value of ['20', '60', '100']) {
+    await volume.fill(value);
+    await expect.poll(async () => `${await chest.inputValue()} cm`).toBe(await beside.textContent());
+    seen.push({
+      chest: await chest.inputValue(),
+      beside: await beside.textContent(),
+      says: await page.getByRole('status').filter({ hasText: /^M\./ }).textContent(),
+    });
+  }
+  expect(Number(seen[0]!.chest)).toBeLessThan(Number(seen[1]!.chest));
+  expect(Number(seen[1]!.chest)).toBeLessThan(Number(seen[2]!.chest));
+  expect(new Set(seen.map((s) => s.says)).size).toBeGreaterThan(1);
+  // It is still M, however large the body gets, until somebody asks for another size.
+  await expect(page).toHaveURL(/size=m/);
+  await expect(page.getByText('Approximate preview')).toBeVisible();
+  await page.getByRole('button', { name: /^Wear .+ instead$/ }).click();
+  await expect(page).not.toHaveURL(/size=m/);
+});
+
+test('a size that is too small is still shown, and says so', async ({ page }) => {
   await page.goto('/studio?item=halo-bomber&size=s&room=avatar&vs=m');
-  await expect(page.getByText(/Too small at the .*shown stretched/)).toBeVisible();
-  await expect(page.getByText(/Likely too tight at the/)).toBeVisible();
+  await expect(page.getByText(/^S\. (May|Fits)/)).toBeVisible();
+  await expect(page.getByText(/The picture is stretched/)).toBeVisible();
   await expect(page.getByText(/unavailable/i)).toHaveCount(0);
+});
+
+test('an outfit is built up piece by piece, and is still on after a reload and a visit elsewhere', async ({ page }) => {
+  await page.goto('/studio?item=anchor-tee&color=iris&room=avatar&vs=none');
+  const outfit = page.getByRole('region', { name: 'Your outfit' });
+  const kinds = page.getByRole('group', { name: 'Kind of piece' });
+  for (const [kind, piece] of [
+    ['Bottoms', 'Ridge Cargo'],
+    ['Shoes', 'Orbit Low'],
+    ['Accessories', 'Signal Cap'],
+  ] as const) {
+    await kinds.getByRole('button', { name: kind }).click();
+    await page
+      .getByRole('region', { name: 'Change the piece' })
+      .or(page.getByRole('complementary', { name: 'Change the piece' }))
+      .getByRole('button', { name: new RegExp(`^${piece}`) })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: piece })).toBeVisible();
+  }
+  const all = ['Anchor Tee', 'Ridge Cargo', 'Orbit Low', 'Signal Cap'];
+  for (const name of all) await expect(outfit.getByText(name)).toBeVisible();
+  await expect(outfit.getByText('Iris')).toBeVisible();
+
+  await page.reload();
+  for (const name of all) await expect(outfit.getByText(name)).toBeVisible();
+  await page.goto('/design');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goto('/studio?item=signal-cap&room=avatar&vs=none');
+  for (const name of all) await expect(outfit.getByText(name)).toBeVisible();
+
+  // One press puts all of it in the cart, and pressing again never doubles it.
+  await page.getByRole('button', { name: 'Add outfit to cart' }).click();
+  await expect(page.getByText('Everything is in your cart.')).toBeVisible();
+  await page.goto('/cart');
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('group', { name: /^How many/ }) })).toHaveCount(4);
+  await expect(page.getByText(/^Iris, /)).toBeVisible();
+});
+
+test('a dress asks before it takes the place of a top and trousers', async ({ page }) => {
+  await page.goto('/studio?item=anchor-tee&room=avatar&vs=none');
+  const kinds = page.getByRole('group', { name: 'Kind of piece' });
+  await kinds.getByRole('button', { name: 'Bottoms' }).click();
+  await page
+    .getByRole('button', { name: /^Ridge Cargo/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ridge Cargo' })).toBeVisible();
+  await kinds.getByRole('button', { name: 'One-piece' }).click();
+  await page.locator('#piece-switcher li button').first().click();
+  const question = page.getByRole('dialog');
+  await expect(question).toContainText(/Anchor Tee/);
+  await question.getByRole('button', { name: 'Keep what I have on' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ridge Cargo' })).toBeVisible();
+  await page.locator('#piece-switcher li button').first().click();
+  await question.getByRole('button', { name: 'Yes, swap them' }).click();
+  await expect(page.getByRole('region', { name: 'Your outfit' }).getByText('Anchor Tee')).toHaveCount(0);
 });
 
 test('one piece is swapped for another of a different kind without leaving the room', async ({ page }) => {
@@ -85,21 +156,21 @@ test('a look from the lookbook is worn in the studio', async ({ page }) => {
   await page.goto('/lookbook/cold-start');
   await page.getByRole('link', { name: 'Wear it in the studio' }).click();
   await expect(page.getByRole('heading', { name: 'Summit Puffer' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Take off / })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Take off / })).toHaveCount(3);
 });
 
-test('a suggestion appears only after real measurements', async ({ page }) => {
+test('a suggestion says whose body it is for', async ({ page }) => {
   await page.goto('/studio?item=halo-bomber&size=m&room=avatar&vs=xxl');
-  await expect(page.getByText('For a size suggestion, add your shoulder, chest and waist below.')).toBeVisible();
+  await expect(page.getByText(/An estimate for this mannequin, not for you/)).toBeVisible();
   for (const [label, cm] of [
     ['Chest or bust', '98'],
     ['Waist', '84'],
-    ['Shoulder', '45'],
+    ['Shoulders', '45'],
   ] as const) {
     await page.getByRole('textbox', { name: label }).fill(cm);
     await page.keyboard.press('Enter');
   }
-  await expect(page.getByText(/By the measurements you entered, M sits/)).toBeVisible();
+  await expect(page.getByText(/Based on the numbers you typed in/)).toBeVisible();
   expect(page.url()).not.toContain('84');
 });
 
@@ -109,7 +180,8 @@ test('every tab changes what is on the rack', async ({ page }) => {
     ['Bottoms', /^Column Trouser, Stone/],
     ['Shoes', /^Orbit Low, Bone/],
     ['Accessories', /^Ribline Beanie, Iris/],
-    ['Tops', /^Halo Bomber, Lilac/],
+    ['Outerwear', /^Halo Bomber, Lilac/],
+    ['Tops', /^Anchor Tee, Chalk/],
   ] as const) {
     await page.getByRole('button', { name: tab, exact: true }).click();
     await expect(page.getByRole('button', { name: tab, exact: true })).toHaveAttribute('aria-current', 'page');
@@ -121,32 +193,33 @@ test('every tab changes what is on the rack', async ({ page }) => {
 test('the back button returns to the same place', async ({ page }) => {
   await page.goto('/studio?rail=bottoms');
   await openPiece(page, /^Drift Jean, Rinse/);
-  await page.getByRole('button', { name: 'Compare sizes on a body' }).click();
+  await page.getByRole('button', { name: 'Try it on a body' }).click();
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'Compare sizes on a body' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try it on a body' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('region', { name: 'Rack' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bottoms' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('shoes open from the shelf and stay out of photo try-on', async ({ page }) => {
+test('shoes open from the shelf, and a foot length picks their size', async ({ page }) => {
   await page.goto('/studio?rail=shoes');
   await openPiece(page, /^Orbit Low, Bone/);
-  await expect(page.getByRole('button', { name: 'Try it on my photo' })).toHaveCount(0);
   await page.getByRole('textbox', { name: 'Your foot length' }).fill('270');
   await expect(page.getByText('EU 43 is cut for a foot 5 mm longer than yours.')).toBeVisible();
   await page.getByRole('button', { name: 'See it on the avatar' }).click();
-  await expect(page.getByText('This shows the look only.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Whole outfit' })).toBeVisible();
 });
 
 test('everything works as a list, without 3D', async ({ page }) => {
   await page.goto('/studio');
   await page.getByRole('button', { name: 'List view' }).click();
   await expect(page.locator('canvas')).toHaveCount(0);
-  await page.getByRole('button', { name: /Field Overshirt/ }).click();
-  await expect(page.getByRole('img', { name: 'Field Overshirt in Clay' })).toBeVisible();
-  await page.getByRole('button', { name: 'Compare sizes on a body' }).click();
-  await expect(page.getByText(/XXL is cut 24 cm larger/)).toBeVisible();
+  await page.getByRole('button', { name: /Anchor Tee/ }).click();
+  await expect(page.getByRole('img', { name: 'Anchor Tee in Chalk' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try it on a body' }).click();
+  await expect(page.getByRole('heading', { name: 'Measurements' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Compare side by side with' }).selectOption('XXL');
+  await expect(page.getByRole('status').filter({ hasText: /^M\..*XXL\./ })).toBeVisible();
 });
 
 test('a blocked camera still leaves a way forward', async ({ page }) => {

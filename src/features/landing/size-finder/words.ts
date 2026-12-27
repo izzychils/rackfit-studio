@@ -1,6 +1,5 @@
 import type { Glance, SizeGlance } from '@/domain/fit/glance';
-
-export type Unit = 'cm' | 'in';
+import { formatLength as length, type Unit } from '@/domain/measurements';
 
 /** The short answer on each size button. */
 export const SHORT: Record<Glance, string> = {
@@ -20,9 +19,6 @@ const HEADLINE: Record<Glance, string> = {
 };
 
 export const headline = ({ label, glance }: SizeGlance): string => `${label} ${HEADLINE[glance]}`;
-
-/** Inches go to the nearest half, which is as fine as a tape measure is read. */
-export const length = (cm: number, unit: Unit): string => `${unit === 'cm' ? cm : Math.round((cm / 2.54) * 2) / 2} ${unit}`;
 
 /** What that means once it is on. */
 export function explain({ glance, roomCm }: SizeGlance, unit: Unit): string {

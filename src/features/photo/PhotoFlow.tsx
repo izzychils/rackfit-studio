@@ -2,30 +2,37 @@
 
 import { useEffect } from 'react';
 import { Button } from '@/components/ui';
+import type { Selection } from '@/domain/catalog/catalog';
 import { Capture } from './Capture';
+import { OverlayPreview } from './overlay/OverlayPreview';
 import styles from './PhotoFlow.module.css';
 import type { TryOnPiece } from './piece';
 import { PrivacyNote } from './PrivacyNote';
 import { Progress } from './Progress';
 import { ResultView } from './ResultView';
+import { SendPanel } from './SendPanel';
 import { usePhotos } from './store';
 
 interface PhotoFlowProps {
   piece: TryOnPiece;
+  /** What to lay over the photo in the browser. Absent for pieces without a cut-out picture. */
+  outfit?: readonly Selection[];
   /** Opens the avatar. Absent for pieces that have no 3D shape. */
   onAvatar?: (() => void) | undefined;
 }
 
-/** Photo in, preview out: consent, sending, waiting and the result. */
-export function PhotoFlow({ piece, onAvatar }: PhotoFlowProps) {
+/**
+ * Photo in, preview out. A preview made on the device is always there; the AI
+ * one is offered beside it when the site has Clothsy connected.
+ */
+export function PhotoFlow({ piece, outfit, onAvatar }: PhotoFlowProps) {
   const { photo, status, closed, loadStatus } = usePhotos((s) => s);
   const attempt = usePhotos((s) => s.attempts[piece.variantId]);
   useEffect(() => void loadStatus(), [loadStatus]);
 
-  const off = closed ?? (status?.mode === 'off' ? 'Photo try-on is not connected on this site yet.' : null);
-  if (off && attempt?.phase !== 'ready') return <Notice text={off} onAvatar={onAvatar} />;
-  if (!piece.offered)
-    return <Notice text={`There is no photo try-on for ${piece.name} in ${piece.colorLabel}.`} onAvatar={onAvatar} />;
+  const off = closed ?? (status?.mode === 'off' ? 'AI photo try-on is not connected on this site yet.' : null);
+  const refused = off ?? (piece.offered ? null : `There is no AI photo try-on for ${piece.name} in ${piece.colorLabel}.`);
+  if (!outfit && refused && attempt?.phase !== 'ready') return <Notice text={refused} onAvatar={onAvatar} />;
 
   return (
     <div className={styles.flow}>
@@ -34,9 +41,19 @@ export function PhotoFlow({ piece, onAvatar }: PhotoFlowProps) {
       ) : attempt && attempt.phase !== 'ready' && photo ? (
         <Progress attempt={attempt} variantId={piece.variantId} photoUrl={photo.url} onAvatar={onAvatar} />
       ) : (
-        <Capture piece={piece} status={status} />
+        <>
+          {photo && outfit && <OverlayPreview photo={photo} pieces={outfit} />}
+          {photo && !outfit && (
+            // A local object URL. The image optimiser cannot and should not fetch it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className={styles.chosen} src={photo.url} alt="The photo you chose" width={photo.width} height={photo.height} />
+          )}
+          <Capture />
+          {photo && refused && <p className={styles.quiet}>{refused}</p>}
+          {photo && !refused && status && <SendPanel key={photo.url} piece={piece} status={status} />}
+        </>
       )}
-      <PrivacyNote />
+      <PrivacyNote sends={!refused} />
     </div>
   );
 }

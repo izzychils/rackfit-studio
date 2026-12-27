@@ -7,7 +7,7 @@ export const jersey = [
     summary: 'Boxy tee in a heavy jersey that holds its shape.',
     material: '260 gsm combed cotton',
     stretch: 'low',
-    price: 42,
+    price: 10_500,
     finish: 'jersey',
     colors: [
       ['chalk', 'Chalk', '#ece8e1', '#e2ddd4'],
@@ -33,7 +33,7 @@ export const jersey = [
     summary: 'Closer-cut jersey layer. The least ease on the rack.',
     material: '220 gsm cotton jersey',
     stretch: 'low',
-    price: 54,
+    price: 13_500,
     finish: 'jersey',
     colors: [
       ['oxblood', 'Oxblood', '#6d2530', '#5c1e28'],
@@ -58,7 +58,7 @@ export const jersey = [
     summary: 'Scooped tank with a clean armhole. Wear it alone or under everything else here.',
     material: '200 gsm cotton rib',
     stretch: 'high',
-    price: 32,
+    price: 8_000,
     finish: 'jersey',
     fresh: true,
     colors: [

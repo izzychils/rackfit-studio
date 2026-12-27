@@ -17,7 +17,7 @@ const COUNT = 4;
 function companionsOf(product: Product): Selection[] {
   const looks = LOOKS.filter((l) => l.pieces.some((p) => p.productId === product.id)).flatMap((l) => l.pieces);
   const others = catalog.products
-    .filter((p) => placeOf(p.asset.kind) !== placeOf(product.asset.kind))
+    .filter((p) => placeOf(p) !== placeOf(product))
     .sort((a, b) => Number(b.hero) - Number(a.hero))
     .map((p) => ({ productId: p.id }));
   const seen = new Set([product.id]);

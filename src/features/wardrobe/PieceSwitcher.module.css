@@ -39,7 +39,50 @@
   border: 0;
 }
 
+.choose {
+  display: grid;
+  gap: 8px;
+}
+
+.drawer .kinds {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.parts {
+  display: flex;
+  gap: 4px;
+}
+
+.parts button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--pill);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.dock .parts {
+  justify-content: space-between;
+}
+
+.dock .parts button {
+  padding: 0 8px;
+}
+
+.parts button[aria-pressed='true'] {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.parts button:focus-visible {
+  border-color: var(--ink);
+}
+
 .kinds button {
+  white-space: nowrap;
   min-height: 38px;
   padding: 0 8px;
   border: var(--border-width) solid transparent;
@@ -141,6 +184,12 @@
   aspect-ratio: 1;
   object-fit: contain;
   transition: transform 260ms var(--ease);
+}
+
+.piece small {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .piece:hover {

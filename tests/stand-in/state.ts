@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FailureCode } from '../../src/domain/try-on/contract.ts';
-import type { Admin, AdminProduct, Colourway, TryOnRecord } from '../../src/features/admin/api/schemas.ts';
+import type { Admin, AdminProduct, Colourway, TryOnRecord } from '../../src/features/admin/service/api/schemas.ts';
 
 /** Made up for these tests. The stand-in only ever listens on this computer. */
 export const OWNER = { email: 'owner@rackfit.test', password: 'stand-in-owner' };

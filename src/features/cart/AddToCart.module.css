@@ -1,0 +1,17 @@
+.add {
+  display: grid;
+  gap: 8px;
+}
+
+.reply {
+  color: var(--good);
+  font-size: 15px;
+}
+
+.reply:empty {
+  display: none;
+}
+
+.reply[data-ok='false'] {
+  color: var(--alert);
+}

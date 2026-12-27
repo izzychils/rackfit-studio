@@ -32,11 +32,11 @@ test('what an admin changes is what the shop shows', async ({ page }) => {
   await expect(page.getByText('sample price')).toHaveCount(0);
 
   // Hidden products leave the shop, their page and the studio.
-  await page.goto('/admin/products');
+  await page.goto('/admin/service/products');
   await page.getByRole('switch', { name: /^Halo Bomber/ }).click({ force: true });
   await expect(page.getByRole('switch', { name: /^Halo Bomber/ })).not.toBeChecked();
   await page.goto('/shop');
-  await expect(page.getByText('36 pieces', { exact: true })).toBeVisible();
+  await expect(page.getByText('38 pieces', { exact: true })).toBeVisible();
   expect((await page.goto('/shop/halo-bomber'))?.status()).toBe(404);
   await page.goto('/studio?item=halo-bomber');
   await expect(page.getByRole('region', { name: 'Rack' })).toBeVisible();
@@ -52,7 +52,7 @@ test('every dashboard page is accessible and fits a phone', async ({ page }) => 
   await addStudioPieces(page);
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ['', '/products', '/products/halo-bomber', '/products/new', '/try-ons', '/team', '/settings']) {
-    await page.goto(`/admin${path}`);
+    await page.goto(`/admin/service${path}`);
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('networkidle');
     const { violations } = await new AxeBuilder({ page }).analyze();

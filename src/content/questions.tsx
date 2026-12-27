@@ -18,8 +18,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         front: true,
         body: (
           <p>
-            Open a piece in the <Link href="/studio">studio</Link>, choose “Compare sizes on a body”, and type your own
-            measurements. If the piece has enough information, the fit report names a size and shows why.
+            Open a piece in the <Link href="/studio">studio</Link>, choose “Try it on a body”, and set your own measurements. Each
+            size then says whether it should fit you, and why, in plain words.
           </p>
         ),
       },
@@ -55,8 +55,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         front: true,
         body: (
           <p>
-            It is sent only when you tick both boxes and press send. RackFit does not keep it. The full story is on the{' '}
-            <Link href="/privacy">privacy page</Link>.
+            The first preview is made on your own device. The photo is sent only if you ask for the AI picture, tick both boxes
+            and press send. RackFit does not keep it. The full story is on the <Link href="/privacy">privacy page</Link>.
           </p>
         ),
       },
@@ -67,7 +67,53 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
       },
       {
         title: 'Where do pictures go when I design a tee?',
-        body: <p>Nowhere. They are read in this browser tab and are gone when you close it, unless you download your artwork.</p>,
+        body: (
+          <p>
+            They stay in this browser tab while you draw. When you add the tee to your cart, the artwork is sent to us so it can
+            be printed. Only you and the shop can open it.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    title: 'Buying',
+    items: [
+      {
+        title: 'How do I pay?',
+        front: true,
+        body: (
+          <p>
+            On Paystack’s own page, by card or any other way they offer. RackFit never sees your card. If the checkout says
+            “practice payment”, the shop is not taking money yet and nothing is charged.
+          </p>
+        ),
+      },
+      {
+        title: 'When will it arrive?',
+        body: (
+          <p>
+            Choose your state at the <Link href="/checkout">checkout</Link> and you will see the fee and the dates before you pay.
+            A piece with your own design takes a few days longer, because it is printed first.
+          </p>
+        ),
+      },
+      {
+        title: 'My payment did not go through',
+        body: (
+          <p>
+            Your order keeps its pieces for 30 minutes. Open it again and press “Try paying again”. You will not be charged twice.
+          </p>
+        ),
+      },
+      {
+        title: 'How do I find my order again?',
+        body: (
+          <p>
+            With an account, it is on your <Link href="/account">account page</Link>. As a guest, keep the address of the order
+            page. We do not send emails yet.
+          </p>
+        ),
       },
     ],
   },
@@ -79,7 +125,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         front: true,
         body: (
           <p>
-            No. Everything works without one. Accounts are a demo for now: any email and password will do, and nothing is checked.
+            No. You can try things on, design and buy as a guest. An account keeps your outfit, cart and orders together on every
+            device.
           </p>
         ),
       },

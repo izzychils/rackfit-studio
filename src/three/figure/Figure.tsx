@@ -2,23 +2,22 @@ import { useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { Group } from 'three';
 import { assets } from '@/content/manifest';
-import { PRESETS, profileInfluences, type AvatarProfile } from '@/domain/avatar/profile';
+import { profileInfluences, statureOf, type AvatarProfile } from '@/domain/avatar/profile';
 import { garmentShapes, previewOf } from '@/domain/catalog/assets';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isFitted, placeOf } from '@/domain/catalog/kinds';
-import { anchorPosition, ATTACHMENTS } from '../garment/anchors';
-import { useModel } from '../garment/loader';
+import { ATTACHMENTS } from '../garment/anchors';
 import { ContactShadow } from '../scene/ContactShadow';
 import { holdBack, prepared } from '../scene/use-compiled';
 import type { Print } from '../shaders/print';
-import { avatarPath, Mannequin } from './Mannequin';
+import { Fixed } from './Fixed';
+import { beneath, beneathJacket, hangs, hemHeight, showsBelow } from './layering';
+import { Mannequin } from './Mannequin';
 import { figurePaths } from './paths';
-import { Attached, Draped } from './Worn';
+import { Draped } from './Worn';
 
 /** Thickness of a sole, which lifts the avatar off the floor. A slide's footbed is thicker. */
 const SOLE = { closed: 0.027, open: 0.039 };
-/** Trousers and skirts draw in as they go under a top, and give way to it in depth. */
-const UNDER_TOP = { trousers: { narrow: 0.9, depth: 0.016 }, skirt: { narrow: 0.84, depth: 0.012 } } as const;
 /** Depth a shoe gives up to the trouser leg that falls over it, in metres. */
 const UNDER_LEG = 0.11;
 
@@ -107,7 +106,7 @@ function Dressed({ profile, outfit, still, print }: FigureProps) {
   const influences = useMemo(() => ({ ...profileInfluences(profile) }), [profile]);
   const worn = outfit.map((selection) => {
     const { product, size } = selection;
-    const place = placeOf(product.asset.kind);
+    const place = placeOf(product);
     const preview = isFitted(product.asset.kind) ? previewOf(assets, product, size.id, profile) : undefined;
     if (!preview?.available) return { selection, place };
     // Each size runs out of cloth at a different point, so each follows the body in its own way.
@@ -115,7 +114,8 @@ function Dressed({ profile, outfit, still, print }: FigureProps) {
     return { selection, place, path: preview.asset.path, shapes };
   });
   const has = (place: string) => worn.find((w) => w.place === place);
-  const upper = has('upper');
+  const outer = has('outer');
+  const upper = has('whole') ?? has('upper');
   const lower = has('lower');
   const skirt = lower?.selection.product.asset.kind === 'skirt';
   const shoe = has('feet')?.selection.product.asset;
@@ -124,41 +124,57 @@ function Dressed({ profile, outfit, still, print }: FigureProps) {
   /** Long trousers fall over the shoe. Shorts and skirts do not reach it. */
   const covered = lower?.path !== undefined && !skirt && (lower.selection.size.garment.inseam ?? 0) > 50;
   const tucks = {
-    tuckTop: upper?.path ? 1 : 0,
+    tuckTop: upper?.path || outer?.path ? 1 : 0,
     tuckBottom: lower?.path && !skirt ? 1 : 0,
     // A foot shrinks inside a closed shoe. In a slide it is in plain view.
     tuckFoot: shoe ? (open ? 0.3 : 1) : 0,
   };
-  // A waistband under a longer top is out of sight, so it is not drawn at all.
   const { presetId } = profile;
-  const hem = upper?.path ? hemHeight(presetId, upper.selection) : undefined;
+  const stature = statureOf(profile);
+  // A waistband under a longer top is out of sight, so it is not drawn at all.
+  const top = upper?.path ? upper.selection : undefined;
+  const jacket = outer?.path ? outer.selection : undefined;
+  const cover = jacket && !(top && showsBelow(presetId, top, jacket)) ? jacket : top;
+  const hem = cover && hemHeight(presetId, cover, stature);
+  const unders = useMemo(
+    () => ({
+      lower: cover && lower && beneath(cover, lower.selection, profile),
+      top: jacket && top && beneathJacket(presetId, top, jacket),
+    }),
+    [cover, lower?.selection, jacket, top, profile, presetId], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   return (
     <>
       <group position={[0, lift, 0]}>
-        <Mannequin
-          profile={profile}
-          influences={influences}
-          tucks={tucks}
-          overlap={lower?.path ? hem : undefined}
-          shod={(shoe?.coversFootCm ?? 0) / 100}
-          still={still}
-        />
-        {worn.map(
-          ({ selection, path, place, shapes }) =>
+        <group scale={[1, stature, 1]}>
+          <Mannequin
+            profile={profile}
+            influences={influences}
+            tucks={tucks}
+            overlap={lower?.path && hem !== undefined ? hem / stature : undefined}
+            shod={(shoe?.coversFootCm ?? 0) / 100}
+            still={still}
+          />
+        </group>
+        {worn.map((piece) => {
+          const { selection, path, place, shapes } = piece;
+          const covering = place === 'lower' ? unders.lower : place === 'outer' ? undefined : unders.top;
+          return (
             path && (
-              <Draped
-                key={selection.product.id}
-                path={path}
-                selection={selection}
-                influences={shapes}
-                still={still}
-                {...(place === 'lower' &&
-                  hem !== undefined && { under: { hem, ...beneath(upper!.selection, selection, profile) } })}
-                {...(place === 'upper' && print && { print })}
-              />
-            ),
-        )}
+              <group key={selection.product.id} {...hangs(presetId, place, stature)}>
+                <Draped
+                  path={path}
+                  selection={selection}
+                  influences={shapes}
+                  still={still}
+                  {...(covering && { under: covering })}
+                  {...(place === 'upper' && print && { print })}
+                />
+              </group>
+            )
+          );
+        })}
       </group>
       {worn.map(
         ({ selection }) =>
@@ -176,61 +192,4 @@ function Dressed({ profile, outfit, still, print }: FigureProps) {
       <ContactShadow />
     </>
   );
-}
-
-/**
- * How far a garment draws in under a top. A roomy XL has to draw in further
- * than an M to pass inside the same hem.
- */
-function beneath(cover: Selection, lower: Selection, { dimensions }: AvatarProfile) {
-  const base = UNDER_TOP[lower.product.asset.kind === 'skirt' ? 'skirt' : 'trousers'];
-  const opening = Math.max(cover.size.garment.hem ?? 0, dimensions.hip);
-  const passing = lower.size.garment.hip ?? opening;
-  return { depth: base.depth, narrow: base.narrow * Math.min(1, opening / passing) };
-}
-
-/** Lowest point of a top on this body, from its spec sheet. */
-function hemHeight(presetId: AvatarProfile['presetId'], { size }: Selection): number {
-  // Highest shoulder point, as tools/assets places it.
-  const shoulderPoint = presetId === 'man' ? 1.533 : 1.42;
-  return shoulderPoint - (size.garment.length ?? 65) / 100;
-}
-
-function Fixed({
-  selection,
-  profile,
-  still,
-  lift,
-  giveWay,
-}: {
-  selection: Selection;
-  profile: AvatarProfile;
-  still: boolean;
-  lift: number;
-  giveWay: number;
-}) {
-  const { scene } = useModel(avatarPath(profile.presetId));
-  const scale = PRESETS[profile.presetId].heightCm / PRESETS.man.heightCm;
-  const spots = useMemo(() => {
-    const widen = (profile.dimensions.shoulder - PRESETS[profile.presetId].range.shoulder[0]) / 200;
-    return (ATTACHMENTS[selection.product.asset.kind] ?? []).map((a) => {
-      const p = anchorPosition(scene, a.anchor);
-      const [dx, dy, dz] = a.offset ?? [0, 0, 0];
-      // Hands move out with the shoulders.
-      const side = a.anchor.startsWith('hand') ? Math.sign(p.x) * widen : 0;
-      return { ...a, position: [p.x + dx + side, p.y + dy + (a.grounded ? 0 : lift), p.z + dz] as const };
-    });
-  }, [scene, selection, profile, lift]);
-  return spots.map((spot) => (
-    <Attached
-      key={spot.anchor}
-      selection={selection}
-      still={still}
-      position={spot.position}
-      scale={scale}
-      yaw={spot.yaw ?? 0}
-      mirrored={spot.mirrored ?? false}
-      giveWay={giveWay}
-    />
-  ));
 }

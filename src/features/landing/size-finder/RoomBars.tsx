@@ -1,6 +1,6 @@
 import type { SizeGlance } from '@/domain/fit/glance';
 import styles from './RoomBars.module.css';
-import { length, type Unit } from './words';
+import { formatLength as length, type Unit } from '@/domain/measurements';
 
 interface RoomBarsProps {
   chest: number;

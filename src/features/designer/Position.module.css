@@ -1,0 +1,64 @@
+.position {
+  display: grid;
+  gap: 12px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.field label {
+  color: var(--ink-2);
+}
+
+.field span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 0 10px;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-s);
+  color: var(--ink-2);
+}
+
+.field span:focus-within {
+  border-color: var(--accent);
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.align {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-s);
+  background: var(--alert-wash);
+  font-size: 15px;
+}

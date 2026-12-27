@@ -4,7 +4,7 @@
 }
 
 .start,
-.review,
+.send,
 .progress {
   display: grid;
   gap: 12px;
@@ -14,7 +14,7 @@
   margin-bottom: 4px;
 }
 
-.review > img {
+.chosen {
   width: auto;
   height: auto;
   max-height: 46dvh;
@@ -65,6 +65,26 @@
 
 .problem {
   background: var(--alert-wash);
+}
+
+.send {
+  padding: 20px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--card);
+}
+
+.send h2 {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-stretch: 78%;
+  font-weight: 640;
+  line-height: 1.1;
+}
+
+.quiet {
+  color: var(--ink-2);
+  font-size: 15px;
 }
 
 .waiting {

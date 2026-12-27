@@ -1,0 +1,88 @@
+'use client';
+
+import { Button, ButtonLink, Card, EmptyState, Skeleton } from '@/components/ui';
+import { TemporaryNote } from '@/features/auth/TemporaryNote';
+import styles from './CartPage.module.css';
+import { CartRow } from './CartRow';
+import { useCart } from './store';
+import { Totals } from './Totals';
+
+export function CartPage() {
+  const { cart, busy, failure, load, setQuantity } = useCart();
+
+  if (!cart && failure)
+    return (
+      <EmptyState icon="alert" title="The cart did not load" action={<Button onClick={() => void load()}>Try again</Button>}>
+        {failure} Nothing in it has been lost.
+      </EmptyState>
+    );
+  if (!cart)
+    return (
+      <div className={styles.loading} role="status" aria-label="Loading your cart">
+        <Skeleton height={104} />
+        <Skeleton height={104} />
+      </div>
+    );
+  if (cart.lines.length === 0)
+    return (
+      <EmptyState
+        icon="cart"
+        title="Your cart is empty"
+        action={
+          <div className={styles.ways}>
+            <ButtonLink href="/shop">Browse the shop</ButtonLink>
+            <ButtonLink href="/studio" tone="secondary">
+              Dress the mannequin
+            </ButtonLink>
+          </div>
+        }
+      >
+        Anything you add from the shop, the studio or the design page lands here.
+      </EmptyState>
+    );
+
+  return (
+    <div className={styles.page}>
+      <div>
+        {failure && (
+          <p className={styles.failure} role="alert">
+            {failure}
+          </p>
+        )}
+        <ul className={styles.lines}>
+          {cart.lines.map((line) => (
+            <CartRow key={line.id} line={line} busy={busy === line.id} onQuantity={(n) => void setQuantity(line.id, n)} />
+          ))}
+        </ul>
+        <div className={styles.ways}>
+          <ButtonLink href="/shop" tone="secondary" size="small">
+            Keep shopping
+          </ButtonLink>
+          <ButtonLink href="/studio" tone="secondary" size="small" icon="figure">
+            Back to your outfit
+          </ButtonLink>
+        </div>
+      </div>
+      <Card className={styles.summary!}>
+        <h2>So far</h2>
+        <Totals totals={cart} label="Before delivery" />
+        {cart.ready ? (
+          <ButtonLink href="/checkout" size="large" block trailing="arrow">
+            Check out
+          </ButtonLink>
+        ) : (
+          <>
+            <p className={styles.failure} role="status">
+              One of these cannot be bought right now. Change or remove it to go on.
+            </p>
+            <Button size="large" block disabled>
+              Check out
+            </Button>
+          </>
+        )}
+        <p className={styles.quiet}>Delivery is worked out at the next step, before you pay.</p>
+        <TemporaryNote />
+      </Card>
+    </div>
+  );
+}

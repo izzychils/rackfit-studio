@@ -82,7 +82,7 @@ export function template(presetId: PresetId): Template {
   const { bodyVertices, face } = anatomy();
   const coarse = triangulate(face);
   const arm = armWeights();
-  const inseam = PRESETS[presetId].fixed.inseam / 100;
+  const inseam = PRESETS[presetId].legs.inseam / 100;
   const height = PRESETS[presetId].heightCm / 100;
 
   const build = (weight: number, scaleFrom?: number): { p: Float64Array; scale: number } => {

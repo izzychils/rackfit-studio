@@ -1,0 +1,188 @@
+.error {
+  color: var(--alert);
+  font-size: var(--text-s);
+}
+
+/* Colours */
+
+.colors {
+  display: grid;
+  gap: 14px;
+}
+
+.colors li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--ink-3);
+  background: var(--paper-2);
+  cursor: pointer;
+  transition: border-color var(--quick);
+}
+
+.picture:hover,
+.picture:focus-within {
+  border-color: var(--accent);
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+.picture input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.color {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.color > p {
+  grid-column: 1 / -1;
+}
+
+.color input[type='color'] {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: 50%;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+}
+
+.color input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color input[type='color']::-webkit-color-swatch,
+.color input[type='color']::-moz-color-swatch {
+  border: 0;
+}
+
+/* Sizes, and the small boxes of any table that is typed into. */
+
+.scroll {
+  /* A long chart scrolls inside its own box, so the page never does. Hidden labels count too. */
+  position: relative;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.chart {
+  border-collapse: separate;
+  border-spacing: 6px;
+  margin: -6px;
+}
+
+.chart th {
+  padding: 2px 4px;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 560;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.small {
+  width: 100%;
+  min-width: 78px;
+  height: 44px;
+  padding: 0 12px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+  font-size: 16px;
+}
+
+.small:hover {
+  border-color: var(--border-strong);
+}
+
+.small:focus {
+  border-color: var(--accent);
+}
+
+.small[aria-invalid='true'] {
+  border-color: var(--alert);
+}
+
+.points {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Variants */
+
+.sku {
+  min-width: 210px;
+}
+
+.price {
+  min-width: 104px;
+  max-width: 128px;
+}
+
+.stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.history li {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 2px 12px;
+  font-size: var(--text-s);
+}
+
+.history b[data-down='true'] {
+  color: var(--alert);
+}
+
+.history span {
+  grid-column: 2;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .sku,
+  .price {
+    min-width: 0;
+    max-width: 210px;
+    text-align: right;
+  }
+}

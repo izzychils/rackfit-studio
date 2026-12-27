@@ -8,6 +8,9 @@ export const ARTBOARD = { width: 420, height: 504 } as const;
 /** Pixels of texture per canvas unit. */
 export const PRINT_SCALE = 2;
 
+/** The same area as staff and the server know it. */
+export const PRINT_CM = { widthCm: 29, heightCm: 34.8 } as const;
+
 /** Left edge, bottom edge, width and height in metres. y = 0 is the shoulder point. */
 export const PRINT_AREA = { x: -0.145, y: -0.478, width: 0.29, height: 0.348 } as const;
 

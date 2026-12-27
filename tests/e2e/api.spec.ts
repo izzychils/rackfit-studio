@@ -68,7 +68,7 @@ test('jobs belong to one session, and the cookie is locked down', async ({ reque
   await stranger.dispose();
 });
 
-test('the dashboard says what is missing when no API is connected', async ({ page }) => {
-  await page.goto('/admin');
+test('the try-on dashboard says what is missing when no API is connected', async ({ page }) => {
+  await page.goto('/admin/service');
   await expect(page.getByRole('heading', { name: 'Not connected yet' })).toBeVisible();
 });

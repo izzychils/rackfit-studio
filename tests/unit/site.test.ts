@@ -7,8 +7,6 @@ import { placeOf } from '@/domain/catalog/kinds';
 import { CATEGORIES } from '@/domain/catalog/schema';
 import { searchProducts } from '@/domain/catalog/search';
 import { dress, wearing, type PieceRef } from '@/domain/styling/outfit';
-import { createDemoAuth } from '@/features/auth/demo-client';
-import type { Account } from '@/features/auth/types';
 
 const all = { text: '', category: 'all', sort: 'featured' } as const;
 
@@ -29,7 +27,7 @@ describe('searchProducts', () => {
 });
 
 describe('outfits', () => {
-  const place = (id: string) => placeOf(catalog.find(id)!.asset.kind);
+  const place = (id: string) => placeOf(catalog.find(id)!);
 
   it("puts the shopper's own pieces first and fills only what they left open", () => {
     const house = [{ productId: 'drift-jean' }, { productId: 'orbit-low' }];
@@ -62,41 +60,8 @@ describe('outfits', () => {
   it('dresses both mannequins around every category', () => {
     for (const preset of PRESET_IDS)
       for (const category of CATEGORIES) {
-        const places = dress(catalog, assets, defaultProfile(preset), COMPANIONS[category]).map((s) =>
-          placeOf(s.product.asset.kind),
-        );
+        const places = dress(catalog, assets, defaultProfile(preset), COMPANIONS[category]).map((s) => placeOf(s.product));
         expect(places, `${preset} ${category}`).toHaveLength(COMPANIONS[category].length);
       }
-  });
-});
-
-describe('demo sign-in', () => {
-  const make = () => {
-    let kept: Account | null = null;
-    const store = { read: () => kept, write: (v: Account | null) => void (kept = v), clear: () => void (kept = null) };
-    return { auth: createDemoAuth(store, () => 'id'), kept: () => kept };
-  };
-
-  it('accepts anyone, and keeps no password', async () => {
-    const { auth, kept } = make();
-    expect(await auth.signIn({ email: ' ada.l@example.com ', password: 'long enough' })).toMatchObject({ ok: true });
-    expect(kept()).toEqual({ id: 'id', name: 'Ada', email: 'ada.l@example.com', guest: false });
-  });
-
-  it.each([
-    [{ email: 'ada', password: 'long enough' }, 'invalid-email'],
-    [{ email: 'ada@example.com', password: 'short' }, 'password-too-short'],
-  ])('explains what is wrong with %o', async (credentials, reason) => {
-    const { auth, kept } = make();
-    expect(await auth.signIn(credentials)).toEqual({ ok: false, reason });
-    expect(kept()).toBeNull();
-  });
-
-  it('lets a guest in and forgets them on the way out', async () => {
-    const { auth } = make();
-    await auth.continueAsGuest();
-    expect(await auth.current()).toMatchObject({ guest: true });
-    await auth.signOut();
-    expect(await auth.current()).toBeNull();
   });
 });

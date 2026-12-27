@@ -29,6 +29,6 @@ describe('avatar circumferences', () => {
     let crotch = Infinity;
     for (let i = 0; i < position.length; i += 3)
       if (Math.abs(position[i]!) < 0.004 && position[i + 1]! > 0.5) crotch = Math.min(crotch, position[i + 1]!);
-    expect(Math.abs(crotch * 100 - PRESETS[preset].fixed.inseam)).toBeLessThan(2);
+    expect(Math.abs(crotch * 100 - PRESETS[preset].legs.inseam)).toBeLessThan(2);
   });
 });

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ButtonLink, Icon } from '@/components/ui';
 import { MAIN_NAV } from '@/config/site';
 import { useAccount } from '@/features/auth/store';
+import { CartButton } from '@/features/cart/CartButton';
 import { useSavedPieces } from '@/features/saved/store';
 import styles from './SiteHeader.module.css';
 import { Wordmark } from './Wordmark';
@@ -37,6 +38,7 @@ export function SiteHeader() {
             <Icon name="bookmark" filled={pieces.length > 0} />
             {pieces.length > 0 && <span aria-hidden>{pieces.length}</span>}
           </Link>
+          <CartButton />
           {account ? (
             <Link href="/account" className={styles.account}>
               <span aria-hidden>{account.name[0]}</span>

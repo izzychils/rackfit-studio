@@ -10,7 +10,7 @@ export const trouserProducts = [
     summary: 'Wide leg that falls straight from the hip and breaks on the shoe.',
     material: 'Cotton-wool twill',
     stretch: 'none',
-    price: 124,
+    price: 31_000,
     finish: 'twill',
     colors: [
       ['stone', 'Stone', '#a59d90', '#8f8779'],
@@ -32,7 +32,7 @@ export const trouserProducts = [
     summary: 'Straight five-pocket jean with a mid rise.',
     material: '13 oz rigid denim',
     stretch: 'none',
-    price: 98,
+    price: 24_500,
     finish: 'denim',
     colors: [
       ['rinse', 'Rinse', '#2f3d5c', '#27334d'],
@@ -55,7 +55,7 @@ export const trouserProducts = [
     summary: 'Roomy cargo with bellowed thigh pockets that sit flat until you fill them.',
     material: 'Cotton ripstop',
     stretch: 'none',
-    price: 116,
+    price: 29_000,
     finish: 'ripstop',
     fresh: true,
     colors: [
@@ -78,7 +78,7 @@ export const trouserProducts = [
     summary: 'Tapered trouser in a wide-wale corduroy with a soft hand.',
     material: 'Eight-wale cotton corduroy',
     stretch: 'low',
-    price: 108,
+    price: 27_000,
     finish: 'corduroy',
     fresh: true,
     colors: [
@@ -101,7 +101,7 @@ export const trouserProducts = [
     summary: 'Fleece jogger with a drawcord waist. It blouses over a ribbed ankle.',
     material: '400 gsm cotton fleece',
     stretch: 'low',
-    price: 74,
+    price: 18_500,
     finish: 'fleece',
     colors: [
       ['ash', 'Ash', '#b9b8bd', '#a9a8ae'],
@@ -123,7 +123,7 @@ export const trouserProducts = [
     summary: 'Roomy drawcord short that sits above the knee.',
     material: 'Washed cotton ripstop',
     stretch: 'none',
-    price: 62,
+    price: 15_500,
     finish: 'ripstop',
     colors: [
       ['sage', 'Sage', '#8f9a80', '#7b866c'],
@@ -148,7 +148,7 @@ export const skirtProducts = [
     summary: 'Cut from a circle, so it falls in deep even folds and swings when you walk.',
     material: 'Satin-back crepe',
     stretch: 'none',
-    price: 92,
+    price: 23_000,
     finish: 'poplin',
     fresh: true,
     colors: [
@@ -170,7 +170,7 @@ export const skirtProducts = [
     summary: 'A longer, quieter skirt in washed linen with a soft flare.',
     material: 'European linen',
     stretch: 'none',
-    price: 86,
+    price: 21_500,
     finish: 'linen',
     colors: [
       ['oatmeal', 'Oatmeal', '#cfc3ab', '#bdb096'],

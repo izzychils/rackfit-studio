@@ -6,14 +6,18 @@ import { useState, type FormEvent } from 'react';
 import { Button, TextField } from '@/components/ui';
 import styles from './AuthForm.module.css';
 import { auth } from './client';
-import { AUTH_MESSAGE } from './messages';
-import { useAuth } from './store';
+import { useAccount, useAuth } from './store';
+import { TemporaryNote } from './TemporaryNote';
 import type { AuthFailure, AuthResult } from './types';
+
+/** Only ever a page of this site, whatever the address says. */
+const safePath = (path: string | null) => (path && /^\/[a-z][\w/?=&%.-]*$/i.test(path) ? path : null);
 
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter();
   const enter = useAuth((s) => s.enter);
-  const [failure, setFailure] = useState<AuthFailure | null>(null);
+  useAccount();
+  const [failures, setFailures] = useState<readonly AuthFailure[]>([]);
   const [busy, setBusy] = useState(false);
   const joining = mode === 'sign-up';
 
@@ -21,8 +25,8 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     setBusy(true);
     const result = await enter(request);
     setBusy(false);
-    if (result.ok) router.push(next);
-    else setFailure(result.reason);
+    if (result.ok) router.push(safePath(new URLSearchParams(window.location.search).get('next')) ?? next);
+    else setFailures(result.failures);
   };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,28 +35,28 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     const credentials = { email: value('email'), password: value('password') };
     void attempt(joining ? auth.signUp({ ...credentials, name: value('name') }) : auth.signIn(credentials), '/account');
   };
-  const message = failure && AUTH_MESSAGE[failure];
-  const errorFor = (field: 'name' | 'email' | 'password') => (message?.field === field ? message.text : undefined);
+  const errorFor = (field: 'name' | 'email' | 'password') => failures.find((f) => f.field === field)?.text;
+  const general = failures.find((f) => f.field === null);
 
   return (
     <div className={styles.panel}>
       <div className={styles.intro}>
         <h1 className="display">{joining ? 'Make yourself a rail' : 'Good to see you'}</h1>
-        <p>{joining ? 'An account keeps your saved looks in one place.' : 'Sign in to pick up where you left off.'}</p>
-      </div>
-      {auth.demo && (
-        <p className={styles.demo}>
-          <strong>Accounts are a demo for now.</strong> Any email and password will do. Please do not use a real password.
+        <p>
+          {joining
+            ? 'An account keeps your outfit, your cart and your orders in one place.'
+            : 'Sign in to pick up where you left off.'}
         </p>
-      )}
+      </div>
+      <TemporaryNote />
       <form className={styles.form} onSubmit={submit} noValidate>
-        {joining && <TextField label="Name" name="name" icon="user" autoComplete="off" error={errorFor('name')} />}
+        {joining && <TextField label="Name" name="name" icon="user" autoComplete="name" error={errorFor('name')} />}
         <TextField
           label="Email"
           name="email"
           type="email"
           icon="mail"
-          autoComplete="off"
+          autoComplete="email"
           placeholder="ada@example.com"
           error={errorFor('email')}
         />
@@ -61,17 +65,17 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           name="password"
           type="password"
           icon="lock"
-          autoComplete="off"
-          hint="At least 8 characters"
+          autoComplete={joining ? 'new-password' : 'current-password'}
+          hint={joining ? 'At least 8 characters' : undefined}
           error={errorFor('password')}
         />
-        {message && !message.field && (
+        {general && (
           <p role="alert" className={styles.alert}>
-            {message.text}
+            {general.text}
           </p>
         )}
         <Button type="submit" size="large" block disabled={busy}>
-          {joining ? 'Create account' : 'Sign in'}
+          {busy ? 'One moment…' : joining ? 'Create account' : 'Sign in'}
         </Button>
       </form>
       <div className={styles.or}>

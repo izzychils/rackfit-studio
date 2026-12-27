@@ -1,13 +1,13 @@
-import { top } from './define.ts';
+import { outer, top } from './define.ts';
 
 export const shirts = [
-  top({
+  outer({
     id: 'field-overshirt',
     name: 'Field Overshirt',
     summary: 'Straight-hem shirt jacket with two chest pockets. Cut to go over a tee, so it carries more ease than a shirt.',
     material: 'Brushed cotton canvas',
     stretch: 'none',
-    price: 118,
+    price: 29_500,
     finish: 'canvas',
     hero: true,
     colors: [
@@ -33,7 +33,7 @@ export const shirts = [
     summary: 'The white shirt, done properly: a soft collar, one pocket and a curved tail you can leave out.',
     material: 'Washed cotton oxford',
     stretch: 'none',
-    price: 88,
+    price: 22_000,
     finish: 'poplin',
     fresh: true,
     colors: [
@@ -60,7 +60,7 @@ export const shirts = [
     summary: 'Open collar, short sleeves and a fluid cloth that moves when you do.',
     material: 'Linen and viscose',
     stretch: 'none',
-    price: 72,
+    price: 18_000,
     finish: 'linen',
     fresh: true,
     colors: [
@@ -87,7 +87,7 @@ export const shirts = [
     summary: 'Three-button polo in a dry pique knit, with ribbed sleeve ends.',
     material: '240 gsm cotton pique',
     stretch: 'low',
-    price: 64,
+    price: 16_000,
     finish: 'mesh',
     colors: [
       ['pine', 'Pine', '#31594b', '#284a3e'],

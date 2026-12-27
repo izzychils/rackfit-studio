@@ -1,4 +1,4 @@
-import type { ProductInput } from '../../domain/catalog/schema.ts';
+import type { Category, ProductInput } from '../../domain/catalog/schema.ts';
 import type { FitPoint } from '../../domain/measurements.ts';
 import { footwearSizes, specSheet } from './sizing.ts';
 
@@ -15,6 +15,7 @@ interface Basics {
   name: string;
   summary: string;
   material: string;
+  /** In naira. */
   price: number;
   finish: Finish;
   colors: readonly Swatch[];
@@ -38,7 +39,7 @@ const basics = (b: Basics) => ({
   name: b.name,
   summary: b.summary,
   material: b.material,
-  price: { amount: b.price, currency: 'USD' as const, placeholder: true },
+  price: { amount: b.price, currency: 'NGN' as const, placeholder: true },
   hero: b.hero ?? false,
   fresh: b.fresh ?? false,
   colorways: b.colors.map(([id, label, hex, trimHex]) => ({ id, label, hex, trimHex })),
@@ -52,7 +53,7 @@ const bands = (ease: Garment['ease']) =>
 
 function garment(
   g: Garment,
-  category: 'tops' | 'bottoms',
+  category: Exclude<Category, 'shoes' | 'accessories'>,
   kind: 'top' | 'trousers' | 'skirt',
   pair: [string, string],
 ): ProductInput {
@@ -70,6 +71,10 @@ function garment(
 }
 
 export const top = (g: Garment) => garment(g, 'tops', 'top', ['m', 'xxl']);
+/** Goes on over a top. */
+export const outer = (g: Garment) => garment(g, 'outerwear', 'top', ['m', 'xxl']);
+/** Cut like a long top, and worn instead of a top and a bottom. */
+export const dress = (g: Garment) => garment(g, 'one-piece', 'top', ['m', 'xl']);
 export const trousers = (g: Garment) => garment(g, 'bottoms', 'trousers', ['m', 'xl']);
 export const skirt = (g: Garment) => garment(g, 'bottoms', 'skirt', ['m', 'xl']);
 

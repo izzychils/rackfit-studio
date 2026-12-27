@@ -5,6 +5,9 @@ import { Price } from '@/components/product/Price';
 import { Badge, Breadcrumbs, ButtonLink } from '@/components/ui';
 import { catalog } from '@/content';
 import { isFitted } from '@/domain/catalog/kinds';
+import { AddToCart } from '@/features/cart/AddToCart';
+import { useStockLeft } from '@/features/cart/stock';
+import { StockNote } from '@/features/cart/StockNote';
 import { ColorPicker } from '@/features/product/ColorPicker';
 import { MeasurementTable } from '@/features/product/MeasurementTable';
 import { ProductStage } from '@/features/product/ProductStage';
@@ -22,6 +25,8 @@ export function ProductDetail({ productId, colorId }: { productId: string; color
   const [sizeId, setSizeId] = useState(first.size.id);
   const colorway = product.colorways.find((c) => c.id === color) ?? first.colorway;
   const studio = `/studio?item=${product.id}&color=${colorway.id}&size=${sizeId}`;
+  const selection = { product, colorway, size: product.sizes.find((s) => s.id === sizeId) ?? first.size };
+  const left = useStockLeft();
   const category = CATEGORY_LABEL[product.category];
 
   return (
@@ -43,22 +48,22 @@ export function ProductDetail({ productId, colorId }: { productId: string; color
         </div>
         <p className={styles.price}>
           <Price price={product.price} />
+          <StockNote left={left(selection)} />
           {product.fresh && <Badge tone="lime">New</Badge>}
         </p>
         <p className={styles.summary}>{product.summary}</p>
         <ColorPicker product={product} value={colorway.id} onChange={setColor} />
         <SizePicker product={product} value={sizeId} onChange={setSizeId} />
         <div className={styles.actions}>
+          <AddToCart selection={selection} size="large" />
           {product.modes.includes('avatar') && (
-            <ButtonLink href={`${studio}&room=avatar`} size="large" icon="figure" block>
-              {product.modes.includes('fit') ? 'Compare sizes on a body' : 'See it on the avatar'}
+            <ButtonLink href={`${studio}&room=avatar`} tone="secondary" size="large" icon="figure" block>
+              {product.modes.includes('fit') ? 'Try it on a body' : 'See it on the avatar'}
             </ButtonLink>
           )}
-          {product.modes.includes('photo') && colorway.photo && (
-            <ButtonLink href={`${studio}&room=photo`} tone="secondary" size="large" icon="camera" block>
-              Try it on my photo
-            </ButtonLink>
-          )}
+          <ButtonLink href={`${studio}&room=photo`} tone="secondary" size="large" icon="camera" block>
+            Try it on my photo
+          </ButtonLink>
         </div>
         <dl className={styles.facts}>
           <div>

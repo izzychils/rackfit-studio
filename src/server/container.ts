@@ -33,6 +33,7 @@ function build() {
   return {
     env,
     log,
+    store,
     sessions: new Sessions(env.SESSION_SECRET),
     tryOns: new TryOnService({ catalog: wardrobe, store, quota, provider, log, garments: new CatalogGarmentImages(wardrobe) }),
   };

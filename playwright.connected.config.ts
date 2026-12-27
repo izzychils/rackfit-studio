@@ -1,10 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
+import { PAYSTACK_KEY } from './tests/stand-in/paystack.ts';
 
 const site = 3220;
 const api = 8766;
 
 /**
- * The same site, built with an API connected. The API is the stand-in in
+ * The same site, built with an API and a payment company connected. The API is the stand-in in
  * tests/stand-in, which follows the two API guides and runs on this computer.
  * Its state is shared, so these run one at a time.
  */
@@ -36,7 +37,13 @@ export default defineConfig({
       command: `npm run build && npm run start -- -p ${site}`,
       url: `http://localhost:${site}/api/v1/health`,
       timeout: 300_000,
-      env: { RACKFIT_API_ORIGIN: `http://127.0.0.1:${api}`, NEXT_DIST_DIR: '.next/connected' },
+      env: {
+        RACKFIT_API_ORIGIN: `http://127.0.0.1:${api}`,
+        NEXT_DIST_DIR: '.next/connected',
+        SHOP_DATA_DIR: 'memory',
+        PAYSTACK_SECRET_KEY: PAYSTACK_KEY,
+        PAYSTACK_BASE_URL: `http://127.0.0.1:${api}/paystack`,
+      },
       reuseExistingServer: !process.env['CI'],
     },
   ],

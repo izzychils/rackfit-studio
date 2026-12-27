@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PerspectiveCamera, Vector3, type Group } from 'three';
 import { catalog } from '@/content';
-import { PRESETS, type AvatarProfile } from '@/domain/avatar/profile';
+import { PRESETS, statureOf, type AvatarProfile } from '@/domain/avatar/profile';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isSmall } from '@/domain/catalog/kinds';
 import type { AssetKind } from '@/domain/catalog/schema';
@@ -73,7 +73,8 @@ export function AvatarScene({ selection, profile, sizeIds, companions, still }: 
     };
   }, [gl]);
 
-  const height = PRESETS[profile.presetId].heightCm / 100;
+  const stature = statureOf(profile);
+  const height = (PRESETS[profile.presetId].heightCm / 100) * stature;
   const close = useTurntable((s) => s.close);
   const subject = useMemo(() => subjectFor(kind, height, close), [kind, height, close]);
   useEffect(() => invalidate(), [subject, invalidate]);
@@ -130,7 +131,7 @@ export function AvatarScene({ selection, profile, sizeIds, companions, still }: 
       gl.render(scene, camera);
       for (const p of FIT_POINTS) {
         const [px, py] = pinPosition(profile.presetId, p);
-        point.set(px, py, 0.16).project(camera);
+        point.set(px, py * stature, 0.16).project(camera);
         spots.set(`${i}:${p}`, { x: i * slot.width + ((point.x + 1) / 2) * slot.width, y: ((1 - point.y) / 2) * slot.height });
       }
     });

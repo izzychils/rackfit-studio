@@ -1,14 +1,14 @@
-import { top } from './define.ts';
+import { outer } from './define.ts';
 
 export const outerwear = [
-  top({
+  outer({
     id: 'halo-bomber',
     name: 'Halo Bomber',
     summary:
       'Cropped flight jacket with a blouson hem. The rib pulls the body in, so a size up adds volume before it adds length.',
     material: 'Matte nylon twill, cotton rib',
     stretch: 'none',
-    price: 148,
+    price: 37_000,
     finish: 'nylon',
     hero: true,
     colors: [
@@ -28,13 +28,13 @@ export const outerwear = [
     },
     ease: { chest: [8, 14, true], waist: [8, 30, true], shoulder: [0, 7, true] },
   }),
-  top({
+  outer({
     id: 'atlas-varsity',
     name: 'Atlas Varsity',
     summary: 'Wool-feel body with contrast sleeves and a striped-weight rib. Cut square, so it layers over a hoodie.',
     material: 'Brushed wool blend, smooth sleeve',
     stretch: 'none',
-    price: 178,
+    price: 44_500,
     finish: 'fleece',
     fresh: true,
     colors: [
@@ -54,13 +54,13 @@ export const outerwear = [
     },
     ease: { chest: [12, 22, true], waist: [12, 38, false], shoulder: [1, 9, true] },
   }),
-  top({
+  outer({
     id: 'summit-puffer',
     name: 'Summit Puffer',
     summary: 'Warm quilted jacket with a deep stand collar and a short, boxy body.',
     material: 'Recycled nylon, synthetic down',
     stretch: 'none',
-    price: 212,
+    price: 53_000,
     finish: 'nylon',
     fresh: true,
     colors: [
@@ -80,13 +80,13 @@ export const outerwear = [
     },
     ease: { chest: [16, 30, true], waist: [16, 44, false], shoulder: [1, 10, true] },
   }),
-  top({
+  outer({
     id: 'relay-vest',
     name: 'Relay Vest',
     summary: 'Sleeveless quilted layer with a stand collar and slanted pockets.',
     material: 'Ripstop shell, recycled fill',
     stretch: 'none',
-    price: 104,
+    price: 26_000,
     finish: 'ripstop',
     colors: [
       ['fern', 'Fern', '#9fae8c', '#83936f'],
@@ -104,13 +104,13 @@ export const outerwear = [
     },
     ease: { chest: [8, 20, true], waist: [10, 36, false], shoulder: [-5, 3, false] },
   }),
-  top({
+  outer({
     id: 'mason-chore-coat',
     name: 'Mason Chore Coat',
     summary: 'Workwear jacket with three patch pockets and a square hem.',
     material: '12 oz cotton drill',
     stretch: 'none',
-    price: 136,
+    price: 34_000,
     finish: 'twill',
     colors: [
       ['indigo', 'Indigo', '#34436b', '#2a3759'],

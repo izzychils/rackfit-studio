@@ -1,0 +1,20 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zoom {
+  min-width: 48px;
+  font-size: var(--text-s);
+  font-weight: 600;
+  text-align: center;
+}

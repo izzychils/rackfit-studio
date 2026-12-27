@@ -1,0 +1,56 @@
+/* Always in reach at the bottom of the panel. */
+.bar {
+  position: sticky;
+  z-index: 3;
+  bottom: calc(-28px - env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  margin: 0 calc(-1 * var(--gutter)) calc(-28px - env(safe-area-inset-bottom));
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  border-top: var(--border-width) solid var(--border);
+  background: var(--card);
+}
+
+.bar[data-plain='true'] {
+  position: static;
+  margin: 0;
+  padding: 16px 18px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+}
+
+.total p {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.total b {
+  font-size: 21px;
+  font-weight: 660;
+}
+
+.note,
+.failure {
+  grid-column: 1 / -1;
+  color: var(--good);
+  font-size: 14px;
+}
+
+.note:not(:empty),
+.failure:not(:empty) {
+  padding-top: 6px;
+}
+
+.failure {
+  color: var(--alert);
+}
+
+@media (min-width: 900px) {
+  .bar {
+    bottom: -40px;
+    margin: 0 -34px -40px;
+    padding: 14px 34px 16px;
+  }
+}

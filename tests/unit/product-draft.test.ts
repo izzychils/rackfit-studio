@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { wardrobe } from '@/content';
-import { toDraft } from '@/features/admin/products/import-pieces';
-import { BLANK, changesIn, readFields, toFields, toSlug } from '@/features/admin/products/product-draft';
+import { toDraft } from '@/features/admin/service/products/import-pieces';
+import { BLANK, changesIn, readFields, toFields, toSlug } from '@/features/admin/service/products/product-draft';
 import { toProduct } from '../stand-in/state';
 
 const typed = { ...BLANK, id: 'silk-scarf', name: 'Silk Scarf' };

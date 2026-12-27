@@ -2,6 +2,7 @@ import { Catalog } from '../domain/catalog/catalog.ts';
 import { merge, type FeedProduct } from '../domain/catalog/feed.ts';
 import type { Category } from '../domain/catalog/schema.ts';
 import { accessories } from './products/accessories.ts';
+import { dresses } from './products/dresses.ts';
 import { jersey } from './products/jersey.ts';
 import { knitwear } from './products/knitwear.ts';
 import { outerwear } from './products/outerwear.ts';
@@ -14,9 +15,11 @@ import { skirtProducts, trouserProducts } from './products/trousers.ts';
  * the build instead of reaching a shopper. Mannequins are dressed from here.
  */
 export const wardrobe = Catalog.parse([
-  ...[...outerwear, ...shirts, ...jersey, ...knitwear].sort((a, b) => Number(b.hero) - Number(a.hero)),
+  ...outerwear,
+  ...[...shirts, ...jersey, ...knitwear].sort((a, b) => Number(b.hero) - Number(a.hero)),
   ...trouserProducts,
   ...skirtProducts,
+  ...dresses,
   ...shoes,
   ...accessories,
 ]);

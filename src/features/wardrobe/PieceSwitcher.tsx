@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { Price } from '@/components/product/Price';
 import { Icon, IconButton } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
+import { placeOf, type Place } from '@/domain/catalog/kinds';
 import type { Category } from '@/domain/catalog/schema';
 import { useMedia } from '@/hooks/use-media';
 import { cn } from '@/lib/cn';
@@ -10,6 +12,7 @@ import { useReportInset } from '@/features/studio/insets';
 import { ROOMY } from '@/features/studio/panel-edge';
 import { CATEGORY_LABEL, openCategories, piecesIn, stillPath, type Piece } from '@/features/studio/pieces';
 import { useStudio } from '@/features/studio/store';
+import { ACCESSORY_LABEL, ACCESSORY_PLACES, usePicker } from './picker';
 import styles from './PieceSwitcher.module.css';
 import { letGo, warm } from './warm';
 
@@ -17,8 +20,6 @@ interface PieceSwitcherProps {
   selection: Selection;
   /** On small screens the pieces can start folded away behind the tabs. */
   folded?: boolean;
-  /** Only pieces that can be tried on a photo. */
-  photo?: boolean;
 }
 
 /** Whether there is room for the pieces beside the stage. Otherwise they go in the panel. */
@@ -28,60 +29,65 @@ export const useDocked = (): boolean => useMedia(ROOMY);
  * Every piece in the shop, two presses away from any other. Pick a kind, pick a
  * piece, and it changes in place: no way back through the rack.
  */
-export function PieceSwitcher({ selection, folded = false, photo = false }: PieceSwitcherProps) {
+export function PieceSwitcher({ selection, folded = false }: PieceSwitcherProps) {
   const docked = useDocked();
-  return docked ? <Dock {...{ selection, photo }} /> : <Drawer {...{ selection, folded, photo }} />;
+  return docked ? <Dock selection={selection} /> : <Drawer selection={selection} folded={folded} />;
 }
 
-function Dock({ selection, photo }: { selection: Selection; photo: boolean }) {
+function Dock({ selection }: { selection: Selection }) {
   const ref = useReportInset<HTMLElement>('pieces', () => 'left');
-  const [category, setCategory] = useCategory(selection);
+  const { category, place, look } = useLooking(selection);
   return (
-    <aside ref={ref} className={styles.dock} aria-label="Change the piece">
-      <Kinds value={category} photo={photo} onPick={setCategory} />
-      <Pieces category={category} selection={selection} />
+    <aside ref={ref} id="piece-switcher" className={styles.dock} aria-label="Change the piece">
+      <div className={styles.choose}>
+        <Kinds value={category} onPick={look} />
+        {category === 'accessories' && <Parts value={place} onPick={(p) => look('accessories', p)} />}
+      </div>
+      <Pieces category={category} place={place} selection={selection} />
       <Steps selection={selection} />
     </aside>
   );
 }
 
-function Drawer({ selection, folded, photo }: { selection: Selection; folded: boolean; photo: boolean }) {
-  const [category, setCategory] = useCategory(selection);
+function Drawer({ selection, folded }: { selection: Selection; folded: boolean }) {
+  const { category, place, look } = useLooking(selection);
   const [open, setOpen] = useState(!folded);
   return (
-    <section className={styles.drawer} aria-label="Change the piece">
+    <section id="piece-switcher" className={styles.drawer} aria-label="Change the piece">
       <Kinds
         value={open ? category : null}
-        photo={photo}
         onPick={(next) => {
           // Pressing the open kind again folds it away.
           setOpen(!folded || !open || next !== category);
-          setCategory(next);
+          look(next);
         }}
       />
-      {open && <Pieces category={category} selection={selection} />}
+      {open && category === 'accessories' && <Parts value={place} onPick={(p) => look('accessories', p)} />}
+      {open && <Pieces category={category} place={place} selection={selection} />}
     </section>
   );
 }
 
 /** Follows the piece on show, until the shopper looks at another kind. */
-function useCategory({ product }: Selection): [Category, (category: Category) => void] {
-  const [looking, setLooking] = useState({ from: product.id, category: product.category });
-  const category = looking.from === product.id ? looking.category : product.category;
-  return [category, (next) => setLooking({ from: product.id, category: next })];
+function useLooking({ product }: Selection) {
+  const { looking, look } = usePicker();
+  const own = looking?.from === product.id ? looking : null;
+  return {
+    category: own?.category ?? product.category,
+    place: own?.place ?? null,
+    look: (category: Category, place: Place | null = null) => look(product.id, category, place),
+  };
 }
 
 interface KindsProps {
   value: Category | null;
-  photo: boolean;
   onPick: (category: Category) => void;
 }
 
-function Kinds({ value, photo, onPick }: KindsProps) {
-  const kinds = openCategories().filter((c) => !photo || piecesIn(c).some((p) => p.product.modes.includes('photo')));
+function Kinds({ value, onPick }: KindsProps) {
   return (
     <div className={styles.kinds} role="group" aria-label="Kind of piece">
-      {kinds.map((c) => (
+      {openCategories().map((c) => (
         <button key={c} type="button" aria-pressed={c === value} onClick={() => onPick(c)}>
           {CATEGORY_LABEL[c]}
         </button>
@@ -90,7 +96,29 @@ function Kinds({ value, photo, onPick }: KindsProps) {
   );
 }
 
-function Pieces({ category, selection }: { category: Category; selection: Selection }) {
+/** Hats, glasses and bags share a shelf in the shop, but not a place on the body. */
+function Parts({ value, onPick }: { value: Place | null; onPick: (place: Place | null) => void }) {
+  return (
+    <div className={styles.parts} role="group" aria-label="Kind of accessory">
+      <button type="button" aria-pressed={value === null} onClick={() => onPick(null)}>
+        All
+      </button>
+      {ACCESSORY_PLACES.map((p) => (
+        <button key={p} type="button" aria-pressed={value === p} onClick={() => onPick(p)}>
+          {ACCESSORY_LABEL[p]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+interface PiecesProps {
+  category: Category;
+  place: Place | null;
+  selection: Selection;
+}
+
+function Pieces({ category, place, selection }: PiecesProps) {
   const swap = useStudio((s) => s.swap);
   const fitting = useStudio((s) => s.stage === 'fitting');
   const companions = useCompanions();
@@ -107,12 +135,14 @@ function Pieces({ category, selection }: { category: Category; selection: Select
       top: chosen.offsetTop - (box.clientHeight - chosen.offsetHeight) / 2,
       behavior: 'smooth',
     });
-  }, [category, current]);
+  }, [category, place, current]);
 
   const pick = ({ product, colorway }: Piece) => swap({ productId: product.id, colorId: colorway.id });
+  const pieces = onePerProduct(piecesIn(category));
+  const inPlace = place === null ? [] : pieces.filter((p) => placeOf(p.product) === place);
   return (
     <ul ref={list} className={styles.pieces}>
-      {onePerProduct(piecesIn(category)).map((piece) => {
+      {(inPlace.length > 0 ? inPlace : pieces).map((piece) => {
         const { product, colorway } = piece;
         const chosen = product.id === current;
         const worn = fitting ? companions.find((c) => c.product.id === product.id) : undefined;
@@ -129,6 +159,9 @@ function Pieces({ category, selection }: { category: Category; selection: Select
             >
               <Image src={stillPath(product, shown)} alt="" width={128} height={128} sizes="96px" />
               <span>{product.name}</span>
+              <small>
+                <Price price={product.price} brief />
+              </small>
               {worn && (
                 <span className={styles.on}>
                   <Icon name="check" size={12} />

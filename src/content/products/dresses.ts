@@ -1,0 +1,58 @@
+import { dress } from './define.ts';
+
+export const dresses = [
+  dress({
+    id: 'isle-tee-dress',
+    name: 'Isle Tee Dress',
+    summary: 'Your softest tee, carried on past the knee. Easy at the waist, with a skirt that swings.',
+    material: '220 gsm cotton jersey',
+    stretch: 'high',
+    price: 19_500,
+    finish: 'jersey',
+    fresh: true,
+    colors: [
+      ['ember', 'Ember', '#c2532f', '#a54323'],
+      ['black', 'Black', '#232327', '#1a1a1d'],
+      ['sage', 'Sage', '#98a585', '#838f70'],
+      ['lilac', 'Lilac', '#b6a4dc', '#9d89c9'],
+    ],
+    spec: {
+      chest: [96, 102, 110, 118, 126],
+      waist: [92, 98, 106, 114, 122],
+      hip: [104, 110, 118, 126, 134],
+      hem: [146, 154, 164, 174, 184],
+      shoulder: [40, 42, 44, 46.5, 49],
+      length: [108, 110, 112, 114, 116],
+      sleeve: [19, 20, 21, 22, 23],
+      bicep: [34, 36, 38.5, 41.5, 45],
+      cuff: [33, 35, 37.5, 40.5, 44],
+    },
+    ease: { chest: [2, 16, true], waist: [6, 30, false], hip: [2, 20, true], shoulder: [-2, 6, false] },
+  }),
+  dress({
+    id: 'harbour-shirt-dress',
+    name: 'Harbour Shirt Dress',
+    summary: 'Buttons from collar to hem, short sleeves and a little shape at the waist.',
+    material: 'Washed cotton poplin',
+    stretch: 'none',
+    price: 28_500,
+    finish: 'poplin',
+    colors: [
+      ['sky', 'Sky', '#a9c1da', '#93adc8'],
+      ['white', 'White', '#eeebe4', '#dcd7cc'],
+      ['clay', 'Clay', '#b8795a', '#9f6547'],
+    ],
+    spec: {
+      chest: [100, 106, 114, 122, 130],
+      waist: [92, 98, 106, 114, 122],
+      hip: [108, 114, 122, 130, 138],
+      hem: [140, 148, 157, 167, 176],
+      shoulder: [40, 42, 44, 46.5, 49],
+      length: [102, 104, 106, 108, 110],
+      sleeve: [21, 22, 23, 24, 25],
+      bicep: [36, 38, 41, 44, 47],
+      cuff: [35, 37, 40, 43, 46],
+    },
+    ease: { chest: [6, 18, true], waist: [6, 28, true], hip: [4, 24, true], shoulder: [-2, 6, false] },
+  }),
+];

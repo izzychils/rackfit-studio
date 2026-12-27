@@ -16,6 +16,7 @@ const failureDataSchema = z
     retryable: z.boolean(),
     retry_after_seconds: z.number(),
     errors: z.array(z.object({ field: z.string(), message: z.string() })),
+    detail: z.record(z.string(), z.unknown()),
   })
   .partial();
 
@@ -33,6 +34,8 @@ export class ApiFailure extends Error {
   readonly retryAfterSeconds: number | null;
   /** What was wrong with each field of a form. */
   readonly fields: readonly FieldError[];
+  /** What the server sent along to recover with, such as a fresh total. Not checked yet. */
+  readonly detail: Readonly<Record<string, unknown>>;
 
   constructor(status: number, message: string, details: z.infer<typeof failureDataSchema> = {}) {
     super(message);
@@ -42,6 +45,7 @@ export class ApiFailure extends Error {
     this.retryable = details.retryable ?? false;
     this.retryAfterSeconds = details.retry_after_seconds ?? null;
     this.fields = details.errors ?? [];
+    this.detail = details.detail ?? {};
   }
 }
 

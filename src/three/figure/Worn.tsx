@@ -9,6 +9,7 @@ import { easeInfluences, type Influences } from './influences';
 
 /** Worn cloth ripples less than cloth on a hanger. */
 const WORN_REACH = 0.009;
+const UNCOVERED: Under = { depth: 0 };
 
 interface DrapedProps {
   path: string;
@@ -27,13 +28,12 @@ export function Draped({ path, selection, influences, still, under, print }: Dra
     reach: WORN_REACH,
     ...(print && { print }),
   });
-  const { hem, narrow, depth = 0 } = under ?? {};
   const invalidate = useThree((s) => s.invalidate);
   const current = useRef<Record<string, number>>({});
   useEffect(() => {
-    garment.wearUnder({ ...(hem !== undefined && { hem }), ...(narrow !== undefined && { narrow }), depth });
+    garment.wearUnder(under ?? UNCOVERED);
     invalidate();
-  }, [garment, hem, narrow, depth, invalidate]);
+  }, [garment, under, invalidate]);
   useFrame((_, dt) => {
     if (easeInfluences(current.current, influences, still, Math.min(dt, 0.1))) invalidate();
     garment.setInfluences(current.current);

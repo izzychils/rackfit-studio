@@ -1,5 +1,4 @@
 import { IconButton } from '@/components/ui';
-import type { Pagination } from '../api';
 import styles from './parts.module.css';
 
 export function Pager({
@@ -7,7 +6,7 @@ export function Pager({
   what,
   onChange,
 }: {
-  at: Pagination;
+  at: { page: number; page_size: number; total: number; total_pages: number };
   /** e.g. "products" */ what: string;
   onChange: (page: number) => void;
 }) {

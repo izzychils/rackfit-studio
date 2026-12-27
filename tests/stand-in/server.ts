@@ -1,12 +1,13 @@
 /**
  * A stand-in for the RackFit API, for tests and for trying the dashboard on
- * this computer. It follows the two API guides, keeps everything in memory and
+ * this computer. It follows the two API guides, also stands in for Paystack, keeps everything in memory and
  * listens on this computer only. It is not part of the site and never ships.
  *
  *   npm run api:stand-in
  */
 import { createServer } from 'node:http';
 import { admin } from './admin.ts';
+import { paystack } from './paystack.ts';
 import { no } from './replies.ts';
 import { shop } from './shop.ts';
 import { freshState, type State } from './state.ts';
@@ -25,6 +26,8 @@ async function answer(request: Request): Promise<Response> {
     Object.assign(state, await request.json());
     return new Response(null, { status: 204 });
   }
+  if (pathname.startsWith('/paystack/'))
+    return (await paystack(request, pathname.slice(9), searchParams)) ?? no(404, 'Not found.');
   const path = pathname.replace(/^\/api\/v1/, '');
   const reply = path.startsWith('/admin')
     ? await admin(state, request, path.slice(6), searchParams)

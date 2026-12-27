@@ -3,6 +3,9 @@ import { Price } from '@/components/product/Price';
 import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isFitted } from '@/domain/catalog/kinds';
+import { AddToCart } from '@/features/cart/AddToCart';
+import { useStockLeft } from '@/features/cart/stock';
+import { StockNote } from '@/features/cart/StockNote';
 import { SaveButton } from '@/features/saved/SaveButton';
 import { useReportInset } from '@/features/studio/insets';
 import { panelEdge } from '@/features/studio/panel-edge';
@@ -25,6 +28,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
   const hangs = isFitted(product.asset.kind);
   const flat = display === 'list';
   const docked = useDocked();
+  const left = useStockLeft();
 
   return (
     <div className={styles.layout} data-flat={flat}>
@@ -48,7 +52,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
           </p>
           <h1 id="product-name">{product.name}</h1>
           <p className={styles.price}>
-            <Price price={product.price} />
+            <Price price={product.price} /> <StockNote left={left(selection)} />
           </p>
           {!flat && hangs && <TurnToggle />}
           <div className={styles.save}>
@@ -68,14 +72,13 @@ export function ProductPanel({ selection }: { selection: Selection }) {
                 enterRoom('avatar');
               }}
             >
-              {product.modes.includes('fit') ? 'Compare sizes on a body' : 'See it on the avatar'}
+              {product.modes.includes('fit') ? 'Try it on a body' : 'See it on the avatar'}
             </Button>
           )}
-          {product.modes.includes('photo') && colorway.photo && (
-            <Button tone="secondary" icon="camera" onClick={() => enterRoom('photo')}>
-              Try it on my photo
-            </Button>
-          )}
+          <Button tone="secondary" icon="camera" onClick={() => enterRoom('photo')}>
+            Try it on my photo
+          </Button>
+          <AddToCart selection={selection} tone="secondary" />
         </div>
 
         {product.asset.kind === 'shoe' && <FootLength product={product} />}

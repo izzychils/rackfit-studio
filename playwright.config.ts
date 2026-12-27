@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = 3210;
 
-/** Runs against a production build. Photo try-on uses the labelled stand-in. */
+/** Runs against a production build. Photo try-on uses the labelled stand-in, and payments the practice page. */
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
@@ -20,8 +20,24 @@ export default defineConfig({
     contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [
-    { name: 'phone', use: { ...devices['Pixel 7'], channel: 'chromium', viewport: { width: 390, height: 844 } } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 800 } } },
+    {
+      name: 'phone',
+      testIgnore: /dashboard/,
+      use: { ...devices['Pixel 7'], channel: 'chromium', viewport: { width: 390, height: 844 } },
+    },
+    {
+      name: 'desktop',
+      testIgnore: /dashboard/,
+      use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 800 } },
+    },
+    // It changes prices, products and delivery fees, so it waits for the shoppers to finish.
+    {
+      name: 'dashboard',
+      testMatch: /dashboard/,
+      dependencies: ['phone', 'desktop'],
+      fullyParallel: false,
+      use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 800 } },
+    },
   ],
   webServer: {
     command: `npm run build && npm run start -- -p ${port}`,
@@ -30,6 +46,8 @@ export default defineConfig({
     reuseExistingServer: !process.env['CI'],
     env: {
       PHOTO_PROVIDER: 'simulated',
+      // A shop of its own that is gone afterwards.
+      SHOP_DATA_DIR: 'memory',
       SESSION_SECRET: 'end-to-end-tests-only-not-a-real-secret',
       TRYON_SESSION_DAILY_LIMIT: '3',
       TRYON_CLIENT_DAILY_LIMIT: '500',

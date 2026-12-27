@@ -21,7 +21,7 @@ export async function servePictures(page: Page): Promise<void> {
 }
 
 export async function signIn(page: Page, who = OWNER): Promise<void> {
-  await page.goto('/admin');
+  await page.goto('/admin/service');
   await page.getByLabel('Work email').fill(who.email);
   await page.getByLabel('Password').fill(who.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -30,7 +30,7 @@ export async function signIn(page: Page, who = OWNER): Promise<void> {
 /** Fills the API with every piece the studio has a shape for, the way an admin would. */
 export async function addStudioPieces(page: Page): Promise<void> {
   await signIn(page);
-  await page.getByRole('link', { name: 'Products' }).click();
+  await page.getByRole('link', { name: 'Pieces', exact: true }).click();
   await page.getByRole('button', { name: 'Add the studio pieces' }).click();
-  await page.getByText(/^Added 37 products/).waitFor({ timeout: 60_000 });
+  await page.getByText(/^Added 39 products/).waitFor({ timeout: 60_000 });
 }

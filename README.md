@@ -1,14 +1,14 @@
 # RackFit Studio
 
-Browse a wardrobe, see a piece on your own photo, and compare how two sizes of it sit on a body like yours. Built for HackTheFashion Global '26.
+Put an outfit together on a body like yours, see how each size should fit, make it your own, and buy it in one go. Built for HackTheFashion Global '26.
 
-- **Shop, lookbook and product pages.** 37 pieces, with search and filters, and six outfits on a mannequin you can walk around.
-- **Rack and shelf.** Slide 3D garments along a rail, tap to turn one, tap again to open it. Everything also works as a 2D list and from the keyboard.
-- **Compare sizes.** The same piece in two sizes, side by side from one camera, with the measurements that explain the difference. Every size shows on every body, and one that is too small says it is shown stretched.
-- **Change anything.** Go from shoes to trousers to a jacket in two taps, without going back to the rack. The rest of the outfit stays on.
-- **Design a tee.** Draw with words, stamps or a picture, and see it printed on moving cloth. Pictures stay in the browser.
-- **On my photo.** One consented photo goes to [Clothsy AI](https://clothsyai.fabricvton.com/docs) and comes back as a labelled AI preview.
-- **Dashboard.** At `/admin`, for the people who run the shop: products, prices, pictures, try-ons and team.
+- **Studio.** Dress a mannequin set to your measurements, one place on the body at a time. Everything you put on stays on, also after a reload.
+- **Fit in plain words.** The body's measurements move with the slider, and each size says whether it should fit and why.
+- **Shop, lookbook and product pages.** 39 pieces, with search and filters, and six outfits you can walk around.
+- **On my photo.** Take a picture with the camera or upload one. The outfit is laid over it on your own device. If you agree, the photo goes to [Clothsy AI](https://clothsyai.fabricvton.com/docs) for a labelled AI preview.
+- **Design a tee.** Words, stamps and pictures on a grid with snapping, undo and exact positions, printed on moving cloth and sold with a printing fee.
+- **One cart, one checkout.** Pieces, whole outfits and designs together, delivery by state with dates, and [Paystack](https://paystack.com) to pay. Accounts are optional.
+- **Dashboard.** At `/admin`: products, stock, orders, delivery, staff with roles, and a record of every change.
 
 ## Run it
 
@@ -21,19 +21,34 @@ npm run dev
 
 Open http://localhost:3000. The studio is at `/studio`. The "Network" address it prints works too, so you can open it on a phone on the same Wi-Fi. Phones only allow the camera over https; run `npx next dev --experimental-https` to test that.
 
-Nothing needs configuring: everything except photo try-on works straight away, and photo try-on says it is not connected.
+Nothing needs configuring:
 
-Sign-in is a **demo**. Any email and password will do, “Continue as a guest” skips it, and no page requires it. See [docs/architecture.md](docs/architecture.md#sign-in) for how to connect a real service.
+- The shop keeps its records in `.data/shop`, in a Postgres that runs inside Node. Delete that folder to start over.
+- Payments open a practice page with "paid" and "declined" buttons. No money moves, and the order says so.
+- The dashboard lets you look around in any role until there is a real database. Buyers' details are hidden there.
+- AI photo try-on says it is not connected. Put `PHOTO_PROVIDER=simulated` in `.env.local` to try its flow. Those images are stamped "Simulated".
 
-To try the photo flow without a key, put `PHOTO_PROVIDER=simulated` in `.env.local`. Its images are stamped "Simulated" and are never presented as Clothsy results. For the real service, copy `.env.example` to `.env.local` and set `CLOTHSY_API_KEY`.
+## Open the shop for real
+
+Copy `.env.example` to `.env.local`, or set these on your host. Every setting is explained in that file.
+
+1. **`DATABASE_URL`**, any Postgres. On Vercel: Storage, then a Postgres provider. Tables are made on the first visit. Without it a serverless host **forgets accounts, carts and orders** when it restarts, and the site says so.
+2. **`SESSION_SECRET`**, a long random text.
+3. **`ADMIN_SETUP_CODE`**. Make an account at `/sign-up`, open `/admin` and enter the code. It works once and makes you the owner. Then add staff on the Staff page.
+4. **`PAYSTACK_SECRET_KEY`**, the _test_ key from Paystack, under Settings, API Keys. In the same place set the webhook URL to `https://your-site/api/shop/webhooks/paystack`.
+5. Check prices, stock, delivery fees and VAT in the dashboard. The ones it starts with are made up.
+
+A live Paystack key is refused unless `PAYSTACK_ALLOW_LIVE=1` is set too, so real money never starts by accident.
 
 ## Connect the API
 
-Products, prices, photo try-on and the dashboard come from the RackFit API once it is connected. Without it the site runs on its own, with sample prices.
+The RackFit API adds AI photo try-on and can be in charge of products and prices. It is optional. Cart, orders, stock and delivery always belong to this site.
 
 1. Set `RACKFIT_API_ORIGIN` to the API's address, such as `https://api.example.com`, **before building**. It is read while building.
 2. On the API, add this site's address to `PUBLIC_ORIGINS`.
-3. Sign in at `/admin`, open Products and press "Add the studio pieces" once. Then set your prices.
+3. Sign in at `/admin/service`, open Pieces and press "Add the studio pieces" once. Then set your prices.
+
+From then on the API's list decides what is for sale, and the shop's own records follow it.
 
 To try it without the real API, run `npm run api:stand-in` in one terminal and start the site with `RACKFIT_API_ORIGIN=http://127.0.0.1:8765` in another. The stand-in is for tests only: it follows the API guides, forgets everything when it stops and has made-up logins in `tests/stand-in/state.ts`.
 
@@ -43,7 +58,7 @@ To try it without the real API, run `npm run api:stand-in` in one terminal and s
 | ------------------------ | ------------------------------------------------------------------------- |
 | `npm run check`          | Lint, types and unit tests                                                |
 | `npm run test:e2e`       | Full journeys in Chromium against a production build                      |
-| `npm run test:connected` | The same with an API connected: the dashboard, live prices, try-ons       |
+| `npm run test:connected` | The same with stand-ins for the API and Paystack connected                |
 | `npm run assets:bake`    | Rebuilds the 3D garments from the catalogue's measurements. Takes a while |
 | `npm run assets:stills`  | Re-photographs each colour and look, for the pages and for Clothsy        |
 
@@ -57,10 +72,9 @@ No component changes. What a product offers comes from its `modes`, not from cod
 
 ## Deploy
 
-Any Node host works. With the API connected, `RACKFIT_API_ORIGIN` is all this site needs, and the rest belongs on the API. Without it, on Vercel or anywhere with more than one instance, set:
+Any Node host works. See "Open the shop for real" for the shop, and [docs/status.md](docs/status.md) for what to check first.
 
-- `CLOTHSY_API_KEY` and `SESSION_SECRET`
-- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, so every instance sees the same try-ons and limits
+For AI photo try-on without the RackFit API, on Vercel or anywhere with more than one instance, also set `CLOTHSY_API_KEY`, `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, so every instance sees the same try-ons and limits. With the API connected those belong on the API.
 
 `GET /api/v1/health` reports whether the environment is valid and whether photo try-on is live.
 

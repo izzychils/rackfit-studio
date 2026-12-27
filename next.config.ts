@@ -38,7 +38,12 @@ const config: NextConfig = {
   ...(development && { allowedDevOrigins: ownAddresses() }),
   reactStrictMode: true,
   // The try-on route reads garment stills from disk at run time.
-  outputFileTracingIncludes: { '/api/v1/try-ons': ['./public/assets/garments/*.png'] },
+  outputFileTracingIncludes: {
+    '/api/v1/try-ons': ['./public/assets/garments/*.png'],
+    // The built-in database is WebAssembly and data files, which are read from disk as well.
+    '/**': ['./node_modules/@electric-sql/pglite/dist/*.{wasm,data}'],
+  },
+  serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   // The shop's own garment pictures, once an API is connected.
   images: { remotePatterns: [new URL('https://res.cloudinary.com/**')] },
   // Starting a try-on uploads two pictures, which can outlast the usual 30 seconds.

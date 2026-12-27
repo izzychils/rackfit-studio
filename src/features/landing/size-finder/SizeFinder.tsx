@@ -6,13 +6,13 @@ import { useMemo, useState } from 'react';
 import { LiveStage } from '@/components/stage/LiveStage';
 import { ButtonLink, Segments, Slider } from '@/components/ui';
 import { glanceAt, nearest } from '@/domain/fit/glance';
-import { FIT_POINT_INFO } from '@/domain/measurements';
+import { FIT_POINT_INFO, formatLength as length, type Unit } from '@/domain/measurements';
 import { useStudio } from '@/features/studio/store';
 import { bodyFor, CHEST_MAX, CHEST_MIN, CHEST_START, JACKET } from './body';
 import { RoomBars } from './RoomBars';
 import styles from './SizeFinder.module.css';
 import { SizePicker } from './SizePicker';
-import { explain, headline, length, type Unit } from './words';
+import { explain, headline } from './words';
 
 const FinderScene = dynamic(() => import('./FinderScene'), { ssr: false });
 const UNITS = [
