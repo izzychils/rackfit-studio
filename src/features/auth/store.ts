@@ -1,62 +1,62 @@
 import { useEffect } from 'react';
+import { z } from 'zod';
 import { create } from 'zustand';
-import { useCartStore } from '@/features/cart/store';
-import { auth } from './client';
-import type { Account, AuthFailure, AuthResult } from './types';
+import type { Account } from '@/domain/shop/account';
+import { ApiFailure, newKey } from '@/lib/api';
+import { onSessionEnd } from '@/lib/shop-api';
+import { storedValue } from '@/lib/storage';
+import { authApi } from './client';
 
 interface AuthState {
-  /** `undefined` until the server has said who this is, then an account or null. */
+  /** `undefined` until the API has said who this is, then an account or null. */
   account: Account | null | undefined;
-  temporary: boolean;
   load: () => Promise<void>;
-  enter: (attempt: Promise<AuthResult>) => Promise<AuthResult>;
+  /** After signing in, or after changing a detail. */
+  enter: (account: Account) => void;
   signOut: () => Promise<void>;
-  leave: (password: string) => Promise<AuthFailure | null>;
 }
 
-const NO_ANSWER = {
-  ok: false,
-  failures: [{ field: null, text: 'Sign-in is not answering. Try again, or continue as a guest.' }],
-} as const;
+/**
+ * A made-up name for the last sign-in on this browser. It opens nothing. Without
+ * it, every visitor would have to wait for the API to say it does not know them.
+ */
+const visit = storedValue('rackfit.visit', z.string().nullable(), null);
+export const visitId = (): string | null => visit.read();
 
 let asking: Promise<void> | null = null;
 
 export const useAuth = create<AuthState>()((set, get) => {
   const forget = () => {
+    visit.clear();
     set({ account: null });
-    useCartStore.getState().show(null);
-    void useCartStore.getState().load();
   };
+  onSessionEnd(forget);
   return {
     account: undefined,
-    temporary: false,
     load: () => {
       if (get().account !== undefined) return Promise.resolve();
+      if (!visit.read()) {
+        set({ account: null });
+        return Promise.resolve();
+      }
       // Several parts of a page ask at once. One question is enough.
-      return (asking ??= auth
+      return (asking ??= authApi
         .current()
-        .then((visit) => set(visit))
-        // The shop works signed out, so not knowing is the same as nobody.
-        .catch(() => set({ account: null }))
+        .then((account) => set({ account }))
+        .catch((error: unknown) => {
+          // A shop that does not answer has not signed anybody out. The next page asks again.
+          if (error instanceof ApiFailure && error.status === 401) forget();
+          else set({ account: null });
+        })
         .finally(() => (asking = null)));
     },
-    enter: async (attempt) => {
-      const result = await attempt.catch((): AuthResult => NO_ANSWER);
-      if (result.ok) {
-        set({ account: result.account });
-        // The server has just joined the guest's cart to the account's.
-        if (!result.account.guest) void useCartStore.getState().load();
-      }
-      return result;
+    enter: (account) => {
+      if (!get().account) visit.write(newKey());
+      set({ account });
     },
     signOut: async () => {
-      await auth.signOut();
+      await authApi.signOut();
       forget();
-    },
-    leave: async (password) => {
-      const failure = await auth.leave(password).catch(() => NO_ANSWER.failures[0]);
-      if (!failure) forget();
-      return failure;
     },
   };
 });
@@ -66,4 +66,17 @@ export function useAccount(): Account | null | undefined {
   const { account, load } = useAuth();
   useEffect(() => void load(), [load]);
   return account;
+}
+
+/** Runs now if somebody is signed in, and again whenever that changes. */
+export function whenAccountChanges(run: (id: string | null) => void): () => void {
+  let before: string | null = null;
+  const look = (account: Account | null | undefined) => {
+    const id = account?.id ?? null;
+    if (account === undefined || id === before) return;
+    before = id;
+    run(id);
+  };
+  look(useAuth.getState().account);
+  return useAuth.subscribe((s) => look(s.account));
 }

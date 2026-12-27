@@ -29,3 +29,18 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
+
+/* The same box, for a picture that does not turn. */
+.flat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.08;
+  max-height: 78vh;
+  width: 100%;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  color: var(--border-strong);
+  background: linear-gradient(172deg, #fdfcfe, var(--paper-2) 78%, #e2dbe9);
+}

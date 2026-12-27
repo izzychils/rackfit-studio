@@ -38,8 +38,8 @@
     ".next/dev/types/**/*.ts",
     ".next/stills/types/**/*.ts",
     ".next/stills/dev/types/**/*.ts",
-    ".next/connected/types/**/*.ts",
-    ".next/connected/dev/types/**/*.ts"
+    ".next/e2e/types/**/*.ts",
+    ".next/e2e/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

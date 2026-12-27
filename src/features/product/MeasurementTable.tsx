@@ -13,23 +13,17 @@ const ROWS: readonly (readonly [keyof GarmentMeasurements, string])[] = [
   ['hem', 'Hem, around'],
 ];
 
-/** One of the shop's own pieces, whose spec sheet this site was made with. */
-export const MeasurementTable = ({ product, activeSizeId }: { product: Product; activeSizeId: string }) => (
-  <SizeChart
-    sizes={product.sizes.map((s) => ({ id: s.id, label: s.label, measurements: s.garment }))}
-    activeSizeId={activeSizeId}
-    note="Finished garment, in centimetres. These are the specifications the sample was cut to, not tape measurements of stock."
-  />
-);
-
-interface SizeChartProps {
-  sizes: readonly { id: string; label: string; measurements: GarmentMeasurements }[];
+interface MeasurementTableProps {
+  product: Product;
   activeSizeId: string;
-  note: string;
 }
 
-export function SizeChart({ sizes, activeSizeId, note }: SizeChartProps) {
-  const rows = ROWS.filter(([key]) => sizes.some((s) => s.measurements[key]));
+export function MeasurementTable({ product: { sizes }, activeSizeId }: MeasurementTableProps) {
+  const rows = ROWS.filter(([key]) => sizes.some((s) => s.garment[key]));
+  if (rows.length === 0) return null;
+  const note = sizes.every((s) => s.provenance === 'measured')
+    ? 'Finished garment, in centimetres, as the seller measured it.'
+    : 'Finished garment, in centimetres. These are the specifications the sample was cut to, not tape measurements of stock.';
   return (
     <details className={styles.details}>
       <summary>All measurements</summary>
@@ -52,7 +46,7 @@ export function SizeChart({ sizes, activeSizeId, note }: SizeChartProps) {
                 <th scope="row">{label}</th>
                 {sizes.map((s) => (
                   <td key={s.id} data-active={s.id === activeSizeId}>
-                    {s.measurements[key] ?? 'n/a'}
+                    {s.garment[key] ?? 'n/a'}
                   </td>
                 ))}
               </tr>

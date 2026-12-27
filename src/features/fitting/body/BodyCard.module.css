@@ -98,3 +98,14 @@
   color: var(--ink-2);
   font-size: 13px;
 }
+
+.keep {
+  display: grid;
+  gap: 8px;
+}
+
+.keep > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

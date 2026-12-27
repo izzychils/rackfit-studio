@@ -15,13 +15,15 @@ interface SizePickerProps {
   product: Product;
   value: string;
   onChange: (sizeId: string) => void;
+  /** Closes the sizes that have run out. Without it every size can be looked at. */
+  soldOut?: (sizeId: string) => boolean;
 }
 
-export function SizePicker({ product, value, onChange }: SizePickerProps) {
+export function SizePicker({ product, value, onChange, soldOut }: SizePickerProps) {
   const size = product.sizes.find((s) => s.id === value) ?? product.sizes[0]!;
   if (product.sizes.length === 1) return <p className={styles.single}>{size.label}</p>;
   const label = size.system === 'EU' ? 'EU size' : 'Size';
-  const options = product.sizes.map((s) => ({ value: s.id, label: s.label, disabled: !s.available }));
+  const options = product.sizes.map((s) => ({ value: s.id, label: s.label, disabled: !s.available || soldOut?.(s.id) }));
   return (
     <div className={styles.picker}>
       <div className={styles.head}>

@@ -16,7 +16,7 @@ const failureDataSchema = z
     retryable: z.boolean(),
     retry_after_seconds: z.number(),
     errors: z.array(z.object({ field: z.string(), message: z.string() })),
-    detail: z.record(z.string(), z.unknown()),
+    in_stock: z.number(),
   })
   .partial();
 
@@ -34,8 +34,8 @@ export class ApiFailure extends Error {
   readonly retryAfterSeconds: number | null;
   /** What was wrong with each field of a form. */
   readonly fields: readonly FieldError[];
-  /** What the server sent along to recover with, such as a fresh total. Not checked yet. */
-  readonly detail: Readonly<Record<string, unknown>>;
+  /** How many are left, when there were not enough. */
+  readonly inStock: number | null;
 
   constructor(status: number, message: string, details: z.infer<typeof failureDataSchema> = {}) {
     super(message);
@@ -45,15 +45,18 @@ export class ApiFailure extends Error {
     this.retryable = details.retryable ?? false;
     this.retryAfterSeconds = details.retry_after_seconds ?? null;
     this.fields = details.errors ?? [];
-    this.detail = details.detail ?? {};
+    this.inStock = details.in_stock ?? null;
   }
 }
 
 export const NO_ANSWER = 'The connection dropped. Check it and try again.';
 const NOT_OURS = 'Something went wrong on our side. Try again in a moment.';
+/** What the API's framework says about an address nobody has built. A missing order or product says more. */
+const NO_SUCH_ADDRESS = 'Not Found';
+export const NOT_OPEN = 'This part of the shop is not open yet. Everything else still works.';
 
 /** Doing one of these twice leaves things as doing it once would. */
-const REPEATABLE = ['GET', 'PATCH', 'DELETE'];
+const REPEATABLE = ['GET', 'PUT', 'PATCH', 'DELETE'];
 const REPEAT_AFTER_MS = 250;
 
 async function send(url: string, init: RequestInit) {
@@ -90,9 +93,18 @@ export async function callApi<T>(
   if (!envelope.success) throw new ApiFailure(response.status, NOT_OURS, { retryable: true });
   const { status, message, data } = envelope.data;
   if (status === 'failure') {
+    if (response.status === 404 && message === NO_SUCH_ADDRESS) throw new ApiFailure(404, NOT_OPEN, { code: 'NOT_OPEN' });
     throw new ApiFailure(response.status, message, failureDataSchema.safeParse(data).data ?? {});
   }
   const parsed = schema.safeParse(data);
   if (!parsed.success) throw new ApiFailure(response.status, NOT_OURS, { retryable: true });
   return parsed.data;
 }
+
+/** Something to say about any failure, whatever it was. */
+export const messageOf = (error: unknown): string => (error instanceof ApiFailure ? error.message : NOT_OURS);
+
+/** A new one for every press, and the same one for every retry of that press. */
+export const newKey = (): string =>
+  // randomUUID only exists on https, and phones are often tested over plain http.
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');

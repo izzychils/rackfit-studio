@@ -1,0 +1,22 @@
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0 0 8px;
+}
+
+.numbers dt {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.numbers dd {
+  margin: 0;
+  font-weight: 620;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

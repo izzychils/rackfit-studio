@@ -1,8 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 3210;
+const site = 3210;
+const api = 8766;
+const desktop = { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 800 } };
 
-/** Runs against a production build. Photo try-on uses the labelled stand-in, and payments the practice page. */
+/**
+ * Runs against a production build. The API is the stand-in in tests/stand-in,
+ * which follows the three API guides, plays the payment company and runs on
+ * this computer. Every test makes accounts of its own, so they can run side by side.
+ */
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
@@ -13,8 +19,7 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${port}`,
-    channel: 'chromium',
+    baseURL: `http://localhost:${site}`,
     trace: 'retain-on-failure',
     // Software rendering is slow. Less motion keeps 3D from timing itself out.
     contextOptions: { reducedMotion: 'reduce' },
@@ -25,34 +30,25 @@ export default defineConfig({
       testIgnore: /dashboard/,
       use: { ...devices['Pixel 7'], channel: 'chromium', viewport: { width: 390, height: 844 } },
     },
+    { name: 'desktop', testIgnore: /dashboard/, use: desktop },
+    // It changes prices, products and the delivery fee, so it waits for the shoppers to finish.
+    { name: 'dashboard', testMatch: /dashboard/, dependencies: ['phone', 'desktop'], fullyParallel: false, use: desktop },
+  ],
+  // Started in this order: the build asks the API what is for sale.
+  webServer: [
     {
-      name: 'desktop',
-      testIgnore: /dashboard/,
-      use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 800 } },
+      command: 'npm run api:stand-in',
+      url: `http://127.0.0.1:${api}/api/v1/health`,
+      env: { STAND_IN_PORT: String(api), STAND_IN_SITE: `http://localhost:${site}` },
+      reuseExistingServer: !process.env['CI'],
     },
-    // It changes prices, products and delivery fees, so it waits for the shoppers to finish.
     {
-      name: 'dashboard',
-      testMatch: /dashboard/,
-      dependencies: ['phone', 'desktop'],
-      fullyParallel: false,
-      use: { ...devices['Desktop Chrome'], channel: 'chromium', viewport: { width: 1280, height: 800 } },
+      // In a folder of its own, so it never replaces the ordinary build.
+      command: `npm run build && npm run start -- -p ${site}`,
+      url: `http://localhost:${site}/api/v1/health`,
+      timeout: 300_000,
+      env: { RACKFIT_API_ORIGIN: `http://127.0.0.1:${api}`, NEXT_DIST_DIR: '.next/e2e' },
+      reuseExistingServer: !process.env['CI'],
     },
   ],
-  webServer: {
-    command: `npm run build && npm run start -- -p ${port}`,
-    url: `http://localhost:${port}/api/v1/health`,
-    timeout: 300_000,
-    reuseExistingServer: !process.env['CI'],
-    env: {
-      PHOTO_PROVIDER: 'simulated',
-      // A shop of its own that is gone afterwards.
-      SHOP_DATA_DIR: 'memory',
-      SESSION_SECRET: 'end-to-end-tests-only-not-a-real-secret',
-      TRYON_SESSION_DAILY_LIMIT: '3',
-      TRYON_CLIENT_DAILY_LIMIT: '500',
-      TRYON_GLOBAL_DAILY_LIMIT: '500',
-      TRYON_GLOBAL_MINUTE_LIMIT: '500',
-    },
-  },
 });

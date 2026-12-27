@@ -1,6 +1,8 @@
 .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* Beside a box with a hint, this one keeps its own height. */
+  align-content: start;
   gap: 8px;
 }
 

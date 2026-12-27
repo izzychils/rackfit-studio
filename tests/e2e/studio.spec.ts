@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { portrait } from './helpers.ts';
+import { portrait, signedIn } from './helpers.ts';
 
 const openPiece = async (page: Page, name: RegExp) => {
   const rack = page.getByRole('region', { name: /Rack|Shelf/ });
@@ -11,6 +11,7 @@ const openPiece = async (page: Page, name: RegExp) => {
 };
 
 test('one piece carries from the rack to the avatar to a photo', async ({ page }) => {
+  await signedIn(page);
   await page.goto('/studio?rail=outerwear');
   await openPiece(page, /^Halo Bomber/);
   await expect(page.getByRole('heading', { name: 'Halo Bomber' })).toBeVisible();
@@ -31,11 +32,11 @@ test('one piece carries from the rack to the avatar to a photo', async ({ page }
   await send.click();
 
   await expect(page.getByRole('heading', { name: /Sending your photo|Making your preview/ })).toBeVisible();
-  await expect(page.getByText('This is a development stand-in. Clothsy was not called.')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('This is a practice picture. Clothsy was not called.')).toBeVisible({ timeout: 30_000 });
 
   // Another colour must not borrow this result.
   await page.getByRole('radio', { name: 'Lilac' }).check({ force: true });
-  await expect(page.getByText('development stand-in')).toBeHidden();
+  await expect(page.getByText('This is a practice picture')).toBeHidden();
 
   await page.getByRole('button', { name: 'Remove my photo and results' }).click();
   await expect(page.getByText('gone from RackFit')).toBeVisible();
@@ -75,6 +76,7 @@ test('a size that is too small is still shown, and says so', async ({ page }) =>
 });
 
 test('an outfit is built up piece by piece, and is still on after a reload and a visit elsewhere', async ({ page }) => {
+  await signedIn(page);
   await page.goto('/studio?item=anchor-tee&color=iris&room=avatar&vs=none');
   const outfit = page.getByRole('region', { name: 'Your outfit' });
   const kinds = page.getByRole('group', { name: 'Kind of piece' });
@@ -220,6 +222,52 @@ test('everything works as a list, without 3D', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Measurements' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Compare side by side with' }).selectOption('XXL');
   await expect(page.getByRole('status').filter({ hasText: /^M\..*XXL\./ })).toBeVisible();
+});
+
+test('a photo goes nowhere without an account, and trying ends when the day is used up', async ({ page }) => {
+  const photo = { name: 'me.jpg', mimeType: 'image/jpeg', buffer: await portrait() };
+  await page.goto('/studio?item=halo-bomber&room=photo');
+  await page.getByLabel('Choose a photo').setInputFiles(photo);
+  await expect(page.getByRole('heading', { name: 'Sign in to try it on your photo' })).toBeVisible();
+
+  await signedIn(page);
+  const says = (data: object) =>
+    page.route('**/api/v1/photo-status', (route) =>
+      route.fulfill({ json: { status: 'success', status_code: 200, message: 'Photo try-on status.', data } }),
+    );
+  await says({ mode: 'live', remaining: 0 });
+  await page.reload();
+  await page.getByLabel('Choose a photo').setInputFiles(photo);
+  await expect(page.getByText('You have used all the photo try-ons for today. The avatar still works.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Send it/ })).toHaveCount(0);
+
+  await page.unroute('**/api/v1/photo-status');
+  await says({ mode: 'off', remaining: 0 });
+  await page.reload();
+  // The picture made on the device still works without Clothsy.
+  await page.getByLabel('Choose a photo').setInputFiles(photo);
+  await expect(page.getByText('AI photo try-on is not connected on this site yet.')).toBeVisible();
+});
+
+test('a body is only kept in the account when somebody says so', async ({ page }) => {
+  await signedIn(page);
+  const kept = async () =>
+    ((await (await page.request.get('/api/v1/me/measurements')).json()) as { data: { measurements: unknown } }).data.measurements;
+  await page.goto('/studio?item=anchor-tee&size=m&room=avatar&vs=none');
+  await page.getByRole('textbox', { name: 'Chest or bust' }).fill('98');
+  await page.keyboard.press('Enter');
+  const save = page.getByRole('button', { name: 'Save to my account' });
+  await expect(save).toBeEnabled();
+  expect(await kept()).toBeNull();
+  await save.click();
+  await expect(page.getByRole('button', { name: 'Saved to your account' })).toBeVisible();
+  expect(await kept()).toMatchObject({ chest: 98, measured: ['chest'] });
+
+  await page.goto('/account');
+  await expect(page.getByText('98 cm').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Delete my measurements' }).click();
+  await expect(page.getByText(/^No measurements saved/)).toBeVisible();
+  expect(await kept()).toBeNull();
 });
 
 test('a blocked camera still leaves a way forward', async ({ page }) => {

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
+import { portrait, servePictures, signedIn, signIn } from './helpers.ts';
 
 const box = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 /** A point on the print area, given as shares of it. */
@@ -110,20 +111,78 @@ test('the guides are only a guide: they never end up in the artwork', async ({ p
   expect(await artwork()).toBe(0);
 });
 
-test('a design outside the print area is refused, and inside it is bought with its fee', async ({ page }) => {
+test('a tee is drawn, published, tried on by somebody else, and taken out again', async ({ page, browser }) => {
+  test.slow();
+  await signedIn(page);
+  await servePictures(page);
+  const title = `Slow sun ${crypto.randomUUID().slice(0, 6)}`;
   await page.goto('/design');
   await page.getByRole('button', { name: 'Blank' }).click();
   await page.getByRole('button', { name: 'Words', exact: true }).click();
   await box(page, 'Across').fill('97');
   await box(page, 'Across').press('Enter');
+
+  // Nothing is sent without a name, without the right to use it, or while it hangs over the edge.
+  const publish = page.getByRole('button', { name: 'Publish it in the lookbook' });
+  await expect(publish).toBeDisabled();
   await page.getByLabel(/I made this artwork/).check();
-  const buy = page.getByRole('button', { name: 'Add to cart' });
-  await buy.click();
+  await publish.click();
+  await expect(page.getByText('Give it a name first')).toBeVisible();
+  await box(page, 'Name of the design').fill(title);
+  await publish.click();
   await expect(page.getByText(/outside the dashed box\. Move/)).toBeVisible();
   await page.getByRole('button', { name: 'Bring it inside' }).click();
-  await buy.click();
-  await expect(page.getByText('Your printed tee is in the cart')).toBeVisible();
-  await page.goto('/cart');
-  await expect(page.getByText('Your design', { exact: true })).toBeVisible();
-  await expect(page.getByRole('term').filter({ hasText: 'Printing your designs' })).toBeVisible();
+  await publish.click();
+  await expect(page.getByText('It is in the lookbook for everybody to try on.')).toBeVisible();
+
+  const visitor = await (await browser.newContext()).newPage();
+  await signedIn(visitor, 'Bola Ade');
+  await servePictures(visitor);
+  await visitor.goto('/lookbook');
+  await expect(visitor.getByRole('heading', { name: 'Drawn by people here' })).toBeVisible();
+  await visitor.getByRole('link', { name: title }).first().click();
+  await expect(visitor.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await visitor.getByRole('button', { name: `Like ${title}, 0 likes` }).click();
+  await expect(visitor.getByRole('button', { name: `Like ${title}, 1 like` })).toHaveAttribute('aria-pressed', 'true');
+  await visitor.reload();
+  await expect(visitor.getByRole('button', { name: `Like ${title}, 1 like` })).toHaveAttribute('aria-pressed', 'true');
+
+  await visitor.getByLabel('Choose a photo').setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: await portrait() });
+  await visitor.getByRole('checkbox', { name: /18 or older/ }).check();
+  await visitor.getByRole('checkbox', { name: /right to use/ }).check();
+  await visitor.getByRole('button', { name: /^Send it/ }).click();
+  await expect(visitor.getByText('This is a practice picture. Clothsy was not called.')).toBeVisible({ timeout: 30_000 });
+
+  await visitor.getByRole('button', { name: 'Report this design' }).click();
+  await visitor.getByRole('dialog').getByRole('radio').first().check({ force: true });
+  await visitor.getByRole('button', { name: 'Send the report' }).click();
+  await expect(visitor.getByText('Thank you. The shop will look at it.')).toBeVisible();
+
+  // The person who drew it opens it again as it was, and takes it out.
+  await page.goto('/my-designs');
+  await page.getByRole('link', { name: title }).first().click();
+  await expect(box(page, 'Name of the design')).toHaveValue(title);
+  await page.getByRole('button', { name: 'Take it out of the lookbook' }).click();
+  await expect(page.getByRole('button', { name: 'Publish it in the lookbook' })).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByRole('heading', { name: 'This design is not here' })).toBeVisible();
+  await visitor.context().close();
+});
+
+test('without an account a drawing waits here while somebody signs in', async ({ page }) => {
+  const email = await signedIn(page);
+  await page.context().clearCookies();
+  await page.goto('/design');
+  await page.getByRole('button', { name: 'Blank' }).click();
+  await page.getByRole('button', { name: 'Words', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Words' }).fill('STILL HERE');
+  await box(page, 'Name of the design').fill('Still here');
+  await page.getByRole('button', { name: 'Save it for me only' }).click();
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/design/);
+  await expect(page.getByText('Add some words, a stamp or a picture')).toBeHidden();
+  await box(page, 'Name of the design').fill('Still here');
+  await page.getByRole('button', { name: 'Save it for me only' }).click();
+  await expect(page.getByText('Saved. Only you can see it.')).toBeVisible();
 });

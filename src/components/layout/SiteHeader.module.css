@@ -192,11 +192,16 @@
 }
 
 @media (max-width: 520px) {
+  /* Only the first letter is left to see. The name is still read aloud. */
   .name {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
 
   .account {
+    position: relative;
     padding: 0 5px;
   }
 

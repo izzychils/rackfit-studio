@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { AdminShell } from '@/features/admin/shell/AdminShell';
 
 export const metadata: Metadata = {
   title: { default: 'Dashboard', template: '%s | RackFit dashboard' },
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <AdminShell>{children}</AdminShell>;
 }

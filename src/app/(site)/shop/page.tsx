@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { PageHero } from '@/components/layout/PageHero';
 import { Section } from '@/components/layout/Section';
 import { Shop } from '@/features/shop/Shop';
-import { loadCatalog } from '@/server/live-catalogue';
+import { loadCatalog } from '@/content/live';
 
 export const metadata: Metadata = { title: 'Shop', description: 'Every top, bottom, shoe and accessory on the rail.' };
 

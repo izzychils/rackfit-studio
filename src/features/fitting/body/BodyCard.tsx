@@ -6,6 +6,7 @@ import { formatLength, UNITS, type FitPoint } from '@/domain/measurements';
 import { useStudio, volumeOf } from '@/features/studio/store';
 import styles from './BodyCard.module.css';
 import { BodyChart } from './BodyChart';
+import { KeepBody } from './KeepBody';
 
 interface BodyCardProps {
   profile: AvatarProfile;
@@ -89,10 +90,8 @@ export function BodyCard({ profile, results, active, onPick }: BodyCardProps) {
           Reset the body
         </Button>
       </div>
-      <p className={styles.note}>
-        Slim, Regular and Plus are only places to start. Your numbers are kept on this device, and in your account if you sign in.
-        They are never put in a link.
-      </p>
+      <p className={styles.note}>Slim, Regular and Plus are only places to start.</p>
+      <KeepBody profile={profile} unit={unit} />
     </section>
   );
 }

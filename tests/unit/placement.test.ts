@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { alignedX, boundsOf, dpiOf, isInside, snapTo, type Mark } from '@/domain/shop/placement';
-import { deliveryWindow } from '@/domain/shop/delivery';
+import { alignedX, boundsOf, dpiOf, isInside, snapTo, type Mark } from '@/domain/design/placement';
 import { begin, canRedo, canUndo, now, record, redo, undo } from '@/features/designer/history';
-import { readFields, toSlug, blank } from '@/features/admin/shop/products/product-fields';
-import { readNaira } from '@/features/admin/parts/money';
 
 const AREA = { widthCm: 29, heightCm: 34.8 };
 const mark = (change: Partial<Mark> = {}): Mark => ({
@@ -67,62 +64,5 @@ describe('undo and redo', () => {
     // Coming back to it later starts a new step.
     h = record(redo(undo(h)), 'hey!', 'typing');
     expect(now(undo(h))).toBe('hey');
-  });
-});
-
-describe('the product form', () => {
-  const good = () => ({
-    ...blank(),
-    name: 'Dune Shirt',
-    categoryId: 'tops',
-    price: '₦12,500',
-    colors: [{ ...blank().colors[0]!, label: 'Ocean Blue' }],
-  });
-
-  it('reads money, names and measurements the way people write them', () => {
-    expect([readNaira('12,500.50'), readNaira('₦ 900'), readNaira('-1'), readNaira('cheap')]).toEqual([
-      1_250_050,
-      90_000,
-      null,
-      null,
-    ]);
-    expect(toSlug('Crème Brûlée 2!')).toBe('creme-brulee-2');
-    const fields = good();
-    fields.sizes[0]!.measurements.chest = '98.5';
-    const read = readFields(fields, 'dune-shirt');
-    expect(read).toMatchObject({
-      ok: true,
-      value: {
-        id: 'dune-shirt',
-        priceKobo: 1_250_000,
-        colors: [{ id: 'ocean-blue' }],
-        sizes: [{ id: 's', measurements: { chest: 98.5 } }, {}, {}],
-      },
-    });
-  });
-
-  it('names every mistake at once, where it is', () => {
-    const fields = good();
-    fields.price = '';
-    fields.sizes[1]!.label = 'S';
-    fields.sizes[2]!.measurements.chest = 'wide';
-    const read = readFields(fields);
-    expect(read.ok ? [] : read.errors.map((e) => e.field)).toEqual(['priceKobo', 'sizes.2.measurements.chest', 'sizes']);
-  });
-});
-
-describe('delivery dates', () => {
-  const policy = { id: 'a', name: 'A', states: ['Lagos'], feeKobo: 0, minDays: 1, maxDays: 2, cutoffHour: 14, blackout: [] };
-
-  it('skip weekends, days off and late orders', () => {
-    // Friday 8 January 2027, ten in the morning and then four in the afternoon, in Lagos.
-    expect(deliveryWindow(policy, new Date('2027-01-08T09:00:00Z'))).toEqual({ from: '2027-01-11', to: '2027-01-12' });
-    expect(deliveryWindow(policy, new Date('2027-01-08T15:00:00Z'))).toEqual({ from: '2027-01-12', to: '2027-01-13' });
-    const closed = { ...policy, blackout: ['2027-01-11'] };
-    expect(deliveryWindow(closed, new Date('2027-01-08T09:00:00Z'))).toEqual({ from: '2027-01-12', to: '2027-01-13' });
-  });
-
-  it('add the time a design takes', () => {
-    expect(deliveryWindow(policy, new Date('2027-01-05T09:00:00Z'), 2)).toEqual({ from: '2027-01-08', to: '2027-01-11' });
   });
 });

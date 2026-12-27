@@ -1,4 +1,3 @@
-import type { PicturePiece } from './feed.ts';
 import { productSchema, type Category, type Colorway, type Product, type ProductInput, type SizeSpec } from './schema.ts';
 
 /** A product, colour and size resolved against the catalogue. */
@@ -22,11 +21,11 @@ export const toVariantId = (productId: string, colorId: string): VariantId => `$
 export class Catalog {
   /** Pieces with a 3D shape. The studio only ever uses these. */
   readonly products: readonly Product[];
-  /** Pieces the seller added that only have pictures. */
-  readonly extras: readonly PicturePiece[];
+  /** Pieces the seller added that this site has no 3D files for. They are shown with pictures. */
+  readonly extras: readonly Product[];
   readonly #byId: ReadonlyMap<string, Product>;
 
-  constructor(products: readonly Product[], extras: readonly PicturePiece[] = []) {
+  constructor(products: readonly Product[], extras: readonly Product[] = []) {
     this.products = products;
     this.extras = extras;
     this.#byId = new Map(this.products.map((p) => [p.id, p]));
@@ -61,10 +60,24 @@ export class Catalog {
    */
   resolve(ids: { productId: string } & Partial<SelectionIds>): Selection | undefined {
     const product = this.find(ids.productId);
-    if (!product) return undefined;
-    const colorway =
-      product.colorways.find((c) => c.id === ids.colorId) ?? product.colorways.find((c) => c.available) ?? product.colorways[0];
-    const size = product.sizes.find((s) => s.id === ids.sizeId) ?? product.sizes.find((s) => s.id === product.defaultSizeId);
-    return colorway && size ? { product, colorway, size } : undefined;
+    return product && choose(product, ids);
   }
+
+  /** Any piece in the shop, with a 3D shape or without. */
+  listed(productId: string): Product | undefined {
+    return this.find(productId) ?? this.extras.find((p) => p.id === productId);
+  }
+
+  /** The same as resolve, for any piece in the shop. */
+  pick(ids: { productId: string } & Partial<SelectionIds>): Selection | undefined {
+    const product = this.listed(ids.productId);
+    return product && choose(product, ids);
+  }
+}
+
+function choose(product: Product, ids: Partial<SelectionIds>): Selection | undefined {
+  const colorway =
+    product.colorways.find((c) => c.id === ids.colorId) ?? product.colorways.find((c) => c.available) ?? product.colorways[0];
+  const size = product.sizes.find((s) => s.id === ids.sizeId) ?? product.sizes.find((s) => s.id === product.defaultSizeId);
+  return colorway && size ? { product, colorway, size } : undefined;
 }

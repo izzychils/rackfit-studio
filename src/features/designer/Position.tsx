@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui';
-import { GOOD_DPI } from '@/domain/shop/placement';
+import { GOOD_DPI } from '@/domain/design/placement';
 import { PRINT_CM } from './artboard';
 import styles from './Position.module.css';
 import type { Artboard } from './use-artboard';

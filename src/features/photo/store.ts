@@ -1,6 +1,7 @@
 import { createStore, useStore } from 'zustand';
 import type { PhotoStatus, TryOnView } from '@/domain/try-on/contract';
 import { FAILURES } from '@/domain/try-on/failures';
+import { newKey as randomKey } from '@/lib/api';
 import { photoApi, PhotoFailure, type PhotoApi } from './client';
 import type { PreparedPhoto } from './prepare';
 
@@ -43,17 +44,13 @@ export interface PhotoActions {
   clear: () => Promise<void>;
 }
 
-/**
- * A fresh idempotency key. crypto.randomUUID would be shorter, but browsers only
- * offer it on https and localhost, not to a phone testing over the local network.
- */
-const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
-
 const POLL_MS = 2500;
 /** Roughly half a minute of dropped connections. */
 const MAX_MISSES = 12;
 /** Failures that trying again today cannot fix, whatever the photo. */
 const CLOSES = new Set<PhotoFailure['code']>(['PROVIDER_NOT_CONFIGURED', 'PROVIDER_OUT_OF_CREDITS']);
+/** The API has lost sight of the photo it was sent before. We still have it, so it can go again. */
+const FORGOTTEN = new Set<PhotoFailure['code']>(['INVALID_REQUEST', 'NOT_FOUND', 'EXPIRED', 'UNSUPPORTED_IMAGE']);
 
 interface Options {
   api?: PhotoApi;
@@ -70,6 +67,8 @@ export function createPhotoStore({
 }: Options = {}) {
   const running = new Map<string, AbortController>();
   const secondTry = new Set<string>();
+  /** The last try-on that worked with the photo in use. The next piece goes on the same photo without sending it again. */
+  let previousId: string | null = null;
 
   return createStore<PhotoState & PhotoActions>()((set, get) => {
     const write = (variantId: string, attempt: Attempt | null) =>
@@ -90,7 +89,10 @@ export function createPhotoStore({
     };
     /** Files a finished job. The reply is a 200 even when the try-on failed. */
     const settle = (variantId: string, key: string, view: TryOnView) => {
-      if (view.status === 'ready') return write(variantId, { phase: 'ready', key, view });
+      if (view.status === 'ready') {
+        previousId = view.id;
+        return write(variantId, { phase: 'ready', key, view });
+      }
       const code = view.failure?.code ?? (view.status === 'expired' ? 'EXPIRED' : 'GENERATION_FAILED');
       const { message, retryable } = view.failure ?? FAILURES[code];
       fail(variantId, key, new PhotoFailure(code, message, retryable), true);
@@ -133,6 +135,7 @@ export function createPhotoStore({
         for (const id of [...running.keys()]) stop(id);
         get().photo?.release();
         secondTry.clear();
+        previousId = null;
         // Earlier results belong to the earlier photo.
         set({ photo, attempts: {} });
       },
@@ -143,14 +146,23 @@ export function createPhotoStore({
         if (!photo || before?.phase === 'sending' || before?.phase === 'waiting') return;
         // Retrying a request that never finished reuses its key, so a job the
         // server did start is found again instead of being paid for twice.
-        const key = before?.phase === 'failed' && !before.spent ? before.key : newKey();
+        let key = before?.phase === 'failed' && !before.spent ? before.key : newKey();
         const controller = new AbortController();
         stop(variantId);
         running.set(variantId, controller);
         const startedAt = now();
         write(variantId, { phase: 'sending', key, startedAt });
         try {
-          const view = await api.start({ variantId, key, photo: photo.blob, signal: controller.signal });
+          const { signal } = controller;
+          const view = await (previousId
+            ? api.start({ variantId, key, photo: { previousId }, signal }).catch((error: unknown) => {
+                if (!(error instanceof PhotoFailure) || !FORGOTTEN.has(error.code)) throw error;
+                previousId = null;
+                key = newKey();
+                write(variantId, { phase: 'sending', key, startedAt });
+                return api.start({ variantId, key, photo: photo.blob, signal });
+              })
+            : api.start({ variantId, key, photo: photo.blob, signal }));
           if (controller.signal.aborted) return;
           await follow(variantId, key, startedAt, view, controller.signal);
           const after = get().attempts[variantId];
@@ -188,6 +200,7 @@ export function createPhotoStore({
       clear: async () => {
         for (const id of [...running.keys()]) stop(id);
         get().photo?.release();
+        previousId = null;
         set({ photo: null, attempts: {} });
         await api.clear();
         void get().loadStatus();

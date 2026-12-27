@@ -1,56 +1,75 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { z } from 'zod';
-import { Badge, ButtonLink, EmptyState, Skeleton } from '@/components/ui';
-import { orderSummarySchema, type OrderSummary } from '@/domain/shop/contract';
-import { formatDay, formatWindow } from '@/domain/shop/delivery';
-import { formatKobo } from '@/domain/shop/money';
-import { ORDER_LABEL, PAYMENT_LABEL } from '@/domain/shop/order-status';
-import { callShop } from '@/features/cart/api';
+import { useCallback, useEffect, useState } from 'react';
+import { Badge, Button, ButtonLink, EmptyState, Skeleton } from '@/components/ui';
+import { formatPrice } from '@/domain/catalog/price';
+import { STATUS_LABEL, type Order } from '@/domain/shop/order';
+import { SignInFirst } from '@/features/auth/SignInFirst';
+import { useAccount } from '@/features/auth/store';
 import { LinePicture } from '@/features/cart/CartRow';
+import { messageOf } from '@/lib/api';
+import { orderApi } from './api';
 import styles from './OrderList.module.css';
+import { dayOf, isWaiting, timeOf } from './words';
 
 /** Everything this account has ordered, newest first. */
 export function OrderList() {
-  const [orders, setOrders] = useState<OrderSummary[] | null>(null);
+  const account = useAccount();
+  const [orders, setOrders] = useState<Order[] | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const load = useCallback(() => orderApi.list().then(setOrders, (error: unknown) => setFailure(messageOf(error))), []);
+  const retry = () => {
+    setFailure(null);
+    void load();
+  };
+  const member = account?.id;
   useEffect(() => {
-    callShop('/orders', z.array(orderSummarySchema)).then(setOrders, (e: Error) => setFailure(e.message));
-  }, []);
-  if (failure) return <p role="alert">{failure}</p>;
+    if (member) void load();
+  }, [member, load]);
+
+  if (account === null)
+    return (
+      <SignInFirst icon="truck" title="Sign in to see your orders">
+        Every order you make is kept in your account.
+      </SignInFirst>
+    );
+  if (failure)
+    return (
+      <EmptyState icon="alert" title="Your orders did not load" action={<Button onClick={retry}>Try again</Button>}>
+        {failure}
+      </EmptyState>
+    );
   if (!orders) return <Skeleton height={120} />;
   if (orders.length === 0)
     return (
-      <EmptyState icon="cart" title="No orders yet" action={<ButtonLink href="/shop">Browse the shop</ButtonLink>}>
-        Orders you make while signed in are kept here.
+      <EmptyState icon="truck" title="No orders yet" action={<ButtonLink href="/shop">Browse the shop</ButtonLink>}>
+        What you buy shows up here, with where it has got to.
       </EmptyState>
     );
   return (
     <ul className={styles.orders}>
-      {orders.map((o) => (
-        <li key={o.id}>
-          <Link href={`/orders/${o.token}`}>
-            <span className={styles.pictures} aria-hidden>
-              {o.pictures.slice(0, 3).map((p, i) => (
-                <LinePicture key={i} src={p} />
-              ))}
-            </span>
-            <span className={styles.what}>
-              <strong className="numeric">{o.number}</strong>
-              {formatDay(o.createdAt)}, {o.pieces} {o.pieces === 1 ? 'piece' : 'pieces'}
-              {o.paymentStatus === 'paid' && <small>Arrives {formatWindow({ from: o.etaFrom, to: o.etaTo })}</small>}
-            </span>
-            <span className={styles.state}>
-              <b className="numeric">{formatKobo(o.totalKobo)}</b>
-              <Badge tone={o.paymentStatus === 'paid' ? 'lime' : 'plain'}>
-                {o.paymentStatus === 'paid' ? ORDER_LABEL[o.status] : PAYMENT_LABEL[o.paymentStatus]}
-              </Badge>
-            </span>
-          </Link>
-        </li>
-      ))}
+      {orders.map((o) => {
+        const pieces = o.lines.reduce((n, l) => n + l.quantity, 0);
+        return (
+          <li key={o.id}>
+            <Link href={`/orders/${o.id}`}>
+              <span className={styles.pictures} aria-hidden>
+                {o.lines.slice(0, 3).map((l, i) => (
+                  <LinePicture key={i} {...l} />
+                ))}
+              </span>
+              <span className={styles.what}>
+                <strong className="numeric">{o.number}</strong>
+                {dayOf(o.createdAt)}, {pieces} {pieces === 1 ? 'piece' : 'pieces'}
+                {isWaiting(o) && o.payBefore && <small>Held for you until {timeOf(o.payBefore)}</small>}
+              </span>
+              <Badge tone={isWaiting(o) ? 'lime' : 'accent'}>{STATUS_LABEL[o.status]}</Badge>
+              <b className="numeric">{formatPrice({ amount: o.total, currency: o.currency })}</b>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

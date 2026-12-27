@@ -1,4 +1,4 @@
-import { GRID } from '@/domain/shop/placement';
+import { GRID } from '@/domain/design/placement';
 import { PRINT_CM } from '../artboard';
 import styles from './Guides.module.css';
 import { useGuides } from './settings';

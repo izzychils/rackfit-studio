@@ -70,6 +70,20 @@
   color: var(--ink-2);
 }
 
+.photo {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 2vw, 28px);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.photo h2 {
+  font-size: var(--title-s);
+  font-weight: 620;
+}
+
 @media (max-width: 899px) {
   .page {
     grid-template-columns: minmax(0, 1fr);

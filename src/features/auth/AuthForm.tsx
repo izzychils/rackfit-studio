@@ -2,55 +2,65 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import { Button, TextField } from '@/components/ui';
+import type { FormEvent } from 'react';
+import { TextField } from '@/components/ui';
+import { loginSchema, registerSchema } from '@/domain/shop/account';
+import { useMounted } from '@/hooks/use-mounted';
+import { isClean, mistakesIn } from '@/lib/form';
 import styles from './AuthForm.module.css';
-import { auth } from './client';
-import { useAccount, useAuth } from './store';
-import { TemporaryNote } from './TemporaryNote';
-import type { AuthFailure, AuthResult } from './types';
+import { authApi } from './client';
+import { AuthPanel, Finish } from './parts';
+import { useAuth } from './store';
+import { useSend } from './use-send';
+import { waitingEmail } from './waiting-email';
+import { keepingNext, nextPath } from './way-back';
 
-/** Only ever a page of this site, whatever the address says. */
-const safePath = (path: string | null) => (path && /^\/[a-z][\w/?=&%.-]*$/i.test(path) ? path : null);
-
+/** Signing in and signing up. A new account has to enter the code from its email next. */
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter();
   const enter = useAuth((s) => s.enter);
-  useAccount();
-  const [failures, setFailures] = useState<readonly AuthFailure[]>([]);
-  const [busy, setBusy] = useState(false);
+  const { mistakes, setMistakes, busy, slow, send } = useSend();
   const joining = mode === 'sign-up';
+  const other = joining ? '/sign-in' : '/sign-up';
+  // Where they were going is in the address, which only the browser knows.
+  const mounted = useMounted();
 
-  const attempt = async (request: Promise<AuthResult>, next: string) => {
-    setBusy(true);
-    const result = await enter(request);
-    setBusy(false);
-    if (result.ok) router.push(safePath(new URLSearchParams(window.location.search).get('next')) ?? next);
-    else setFailures(result.failures);
-  };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const value = (name: string) => String(form.get(name) ?? '');
-    const credentials = { email: value('email'), password: value('password') };
-    void attempt(joining ? auth.signUp({ ...credentials, name: value('name') }) : auth.signIn(credentials), '/account');
+    const form = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    const found = mistakesIn(joining ? registerSchema : loginSchema, form);
+    if (!isClean(found)) return setMistakes(found);
+    await send(async () => {
+      const toCode = () => {
+        waitingEmail.write(form['email']!.trim().toLowerCase());
+        router.push(keepingNext('/confirm-email'));
+      };
+      if (joining) {
+        await authApi.register(registerSchema.parse(form));
+        return toCode();
+      }
+      const account = await authApi.signIn(loginSchema.parse(form));
+      if (account) {
+        enter(account);
+        return router.push(nextPath('/account'));
+      }
+      // The code page can send another one, so a refusal here does not matter.
+      await authApi.sendCode(loginSchema.parse(form).email).catch(() => undefined);
+      toCode();
+    });
   };
-  const errorFor = (field: 'name' | 'email' | 'password') => failures.find((f) => f.field === field)?.text;
-  const general = failures.find((f) => f.field === null);
 
   return (
-    <div className={styles.panel}>
-      <div className={styles.intro}>
-        <h1 className="display">{joining ? 'Make yourself a rail' : 'Good to see you'}</h1>
-        <p>
-          {joining
-            ? 'An account keeps your outfit, your cart and your orders in one place.'
-            : 'Sign in to pick up where you left off.'}
-        </p>
-      </div>
-      <TemporaryNote />
-      <form className={styles.form} onSubmit={submit} noValidate>
-        {joining && <TextField label="Name" name="name" icon="user" autoComplete="name" error={errorFor('name')} />}
+    <AuthPanel
+      title={joining ? 'Make yourself a rail' : 'Good to see you'}
+      lead={
+        joining
+          ? 'An account keeps your cart, your orders, your saved pieces and your designs in one place.'
+          : 'Sign in to pick up where you left off.'
+      }
+    >
+      <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
+        {joining && <TextField label="Name" name="name" icon="user" autoComplete="name" error={mistakes['name']} />}
         <TextField
           label="Email"
           name="email"
@@ -58,7 +68,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           icon="mail"
           autoComplete="email"
           placeholder="ada@example.com"
-          error={errorFor('email')}
+          error={mistakes['email']}
         />
         <TextField
           label="Password"
@@ -67,34 +77,24 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           icon="lock"
           autoComplete={joining ? 'new-password' : 'current-password'}
           hint={joining ? 'At least 8 characters' : undefined}
-          error={errorFor('password')}
+          error={mistakes['password']}
         />
-        {general && (
-          <p role="alert" className={styles.alert}>
-            {general.text}
-          </p>
-        )}
-        <Button type="submit" size="large" block disabled={busy}>
-          {busy ? 'One moment…' : joining ? 'Create account' : 'Sign in'}
-        </Button>
+        <Finish busy={busy} slow={slow} problem={mistakes['form']}>
+          {joining ? 'Create account' : 'Sign in'}
+        </Finish>
       </form>
-      <div className={styles.or}>
-        <span>or</span>
-      </div>
-      <Button
-        tone="secondary"
-        size="large"
-        block
-        trailing="arrow"
-        disabled={busy}
-        onClick={() => void attempt(auth.continueAsGuest(), '/studio')}
-      >
-        Continue as a guest
-      </Button>
       <p className={styles.other}>
         {joining ? 'Already have an account? ' : 'New here? '}
-        <Link href={joining ? '/sign-in' : '/sign-up'}>{joining ? 'Sign in' : 'Create an account'}</Link>
+        <Link href={mounted ? keepingNext(other) : other}>{joining ? 'Sign in' : 'Create an account'}</Link>
       </p>
-    </div>
+      {!joining && (
+        <p className={styles.other}>
+          <Link href="/forgot-password">Forgotten your password?</Link>
+        </p>
+      )}
+      <p className={styles.other}>
+        Just looking? <Link href="/studio">The studio works without an account</Link>
+      </p>
+    </AuthPanel>
   );
 }

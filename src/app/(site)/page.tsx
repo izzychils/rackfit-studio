@@ -11,7 +11,7 @@ import { ShopWindow } from '@/features/landing/shop-window/ShopWindow';
 import { SizeFinder } from '@/features/landing/size-finder/SizeFinder';
 import { Steps } from '@/features/landing/steps/Steps';
 import { LookCard } from '@/features/looks/LookCard';
-import { loadCatalog } from '@/server/live-catalogue';
+import { loadCatalog } from '@/content/live';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {

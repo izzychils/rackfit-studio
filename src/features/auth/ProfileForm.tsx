@@ -1,41 +1,39 @@
 import { useState, type FormEvent } from 'react';
 import { Button, TextField } from '@/components/ui';
-import type { ProfileInput } from '@/domain/shop/contract';
-import { NIGERIAN_STATES } from '@/domain/shop/states';
+import { profileSchema, type Account } from '@/domain/shop/account';
+import { isClean, mistakesIn } from '@/lib/form';
 import styles from './AccountPanel.module.css';
-import { auth } from './client';
+import { AddressFields, addressIn } from './AddressFields';
+import { authApi } from './client';
 import { useAuth } from './store';
-import type { Account, AuthFailure } from './types';
+import { useSend } from './use-send';
 
-/** The name, phone and address that fill in the checkout. */
+/** The names and phone, saved on their own. */
 export function ProfileForm({ account }: { account: Account }) {
   const enter = useAuth((s) => s.enter);
-  const [failures, setFailures] = useState<readonly AuthFailure[]>([]);
-  const [state, setState] = useState<'still' | 'busy' | 'saved'>('still');
-  const { address } = account;
-  const errorFor = (field: string) => failures.find((f) => f.field === field)?.text;
-  const general = failures.find((f) => f.field === null || f.field === 'address');
+  const { mistakes, setMistakes, busy, send } = useSend();
+  const [saved, setSaved] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const value = (name: string) => String(form.get(name) ?? '').trim();
-    // An address is all or nothing. Half of one cannot be delivered to.
-    const given = ['street', 'city', 'state'].some((f) => value(f) !== '');
-    const profile = {
-      name: value('name'),
-      phone: value('phone'),
-      address: given ? { street: value('street'), city: value('city'), state: value('state') } : null,
-    } as ProfileInput;
-    setState('busy');
-    const result = await enter(auth.saveProfile(profile));
-    setFailures(result.ok ? [] : result.failures);
-    setState(result.ok ? 'saved' : 'still');
+    const schema = profileSchema.pick({ name: true, display_name: true, phone: true });
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const found = mistakesIn(schema, form);
+    if (!isClean(found)) return setMistakes(found);
+    setSaved(await send(async () => enter(await authApi.saveProfile(schema.parse(form)))));
   };
 
   return (
-    <form className={styles.profile} onSubmit={(e) => void submit(e)} onChange={() => setState('still')} noValidate>
-      <TextField label="Name" name="name" autoComplete="name" defaultValue={account.name} error={errorFor('name')} />
+    <form className={styles.profile} onSubmit={(e) => void submit(e)} onChange={() => setSaved(false)} noValidate>
+      <TextField label="Name" name="name" autoComplete="name" defaultValue={account.name} error={mistakes['name']} />
+      <TextField
+        label="Name on your designs"
+        name="display_name"
+        autoComplete="nickname"
+        defaultValue={account.displayName}
+        hint="Shown beside designs you publish. Your first name if you leave it empty"
+        error={mistakes['display_name']}
+      />
       <TextField
         label="Phone"
         name="phone"
@@ -43,38 +41,55 @@ export function ProfileForm({ account }: { account: Account }) {
         autoComplete="tel"
         defaultValue={account.phone}
         placeholder="0803 123 4567"
-        error={errorFor('phone')}
+        error={mistakes['phone']}
       />
-      <TextField
-        label="Street address"
-        name="street"
-        autoComplete="street-address"
-        defaultValue={address?.street}
-        error={errorFor('address.street')}
-      />
-      <TextField
-        label="Town or city"
-        name="city"
-        autoComplete="address-level2"
-        defaultValue={address?.city}
-        error={errorFor('address.city')}
-      />
-      <div className={styles.state}>
-        <label htmlFor="profile-state">State</label>
-        <select id="profile-state" name="state" autoComplete="address-level1" defaultValue={address?.state ?? ''}>
-          <option value="">Choose a state</option>
-          {NIGERIAN_STATES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-        {errorFor('address.state') && <p role="alert">{errorFor('address.state')}</p>}
-      </div>
-      <div className={styles.save}>
-        <Button type="submit" disabled={state === 'busy'}>
-          {state === 'busy' ? 'Saving…' : 'Save'}
-        </Button>
-        <p role="status">{state === 'saved' ? 'Saved.' : general?.text}</p>
-      </div>
+      <Save busy={busy} saved={saved} problem={mistakes['form']} />
     </form>
+  );
+}
+
+/** The address the checkout starts with. */
+export function AddressForm({ account }: { account: Account }) {
+  const enter = useAuth((s) => s.enter);
+  const { mistakes, setMistakes, busy, send } = useSend();
+  const [saved, setSaved] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = addressIn(event.currentTarget);
+    // All boxes empty means "forget my address". Half of one cannot be delivered to.
+    const address = form.street || form.city || form.state ? form : null;
+    const schema = profileSchema.shape.default_address;
+    const found = mistakesIn(schema, address);
+    if (!isClean(found)) return setMistakes(found);
+    setSaved(await send(async () => enter(await authApi.saveProfile({ default_address: schema.parse(address) }))));
+  };
+
+  return (
+    <form className={styles.address} onSubmit={(e) => void submit(e)} onChange={() => setSaved(false)} noValidate>
+      <AddressFields start={account.address ?? { name: account.name, phone: account.phone }} mistakes={mistakes} />
+      <Save busy={busy} saved={saved} problem={mistakes['form']} />
+    </form>
+  );
+}
+
+export function Save({
+  busy,
+  saved,
+  problem,
+  children = 'Save',
+}: {
+  busy: boolean;
+  saved: boolean;
+  problem: string | undefined;
+  children?: string;
+}) {
+  return (
+    <div className={styles.save}>
+      <Button type="submit" disabled={busy}>
+        {busy ? 'Saving…' : children}
+      </Button>
+      <p role="status">{problem ?? (saved ? 'Saved.' : '')}</p>
+    </div>
   );
 }

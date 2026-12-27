@@ -1,4 +1,4 @@
-/** The 36 states and the capital territory. */
+/** The 36 states and the capital territory, as the API writes them. */
 export const NIGERIAN_STATES = [
   'Abia',
   'Adamawa',
@@ -14,7 +14,7 @@ export const NIGERIAN_STATES = [
   'Edo',
   'Ekiti',
   'Enugu',
-  'FCT Abuja',
+  'FCT',
   'Gombe',
   'Imo',
   'Jigawa',
@@ -39,3 +39,5 @@ export const NIGERIAN_STATES = [
   'Zamfara',
 ] as const;
 export type NigerianState = (typeof NIGERIAN_STATES)[number];
+
+export const stateLabel = (state: string): string => (state === 'FCT' ? 'FCT (Abuja)' : state);

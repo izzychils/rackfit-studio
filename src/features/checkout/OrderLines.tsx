@@ -1,35 +1,33 @@
-import { formatKobo } from '@/domain/shop/money';
+import { formatPrice } from '@/domain/catalog/price';
 import { LinePicture } from '@/features/cart/CartRow';
 import styles from './OrderLines.module.css';
 
 interface Line {
-  id: string;
+  productId: string;
+  colorId: string;
   name: string;
   color: string;
   size: string;
   picture: string | null;
   quantity: number;
-  /** For one, with any printing. */
-  eachKobo: number;
-  designed: boolean;
+  unitPrice: number | null;
 }
 
-/** The pieces in an order, small. Used beside the form and on the receipt. */
-export function OrderLines({ lines }: { lines: readonly Line[] }) {
+/** The pieces in an order, small. Used beside the form, on the receipt and in the dashboard. */
+export function OrderLines({ lines, currency }: { lines: readonly Line[]; currency: string }) {
   return (
     <ul className={styles.lines}>
       {lines.map((l) => (
-        <li key={l.id}>
+        <li key={`${l.productId}.${l.colorId}.${l.size}`}>
           <span className={styles.picture}>
-            <LinePicture src={l.picture} />
+            <LinePicture {...l} />
           </span>
           <span className={styles.what}>
             <strong>{l.name}</strong>
             {l.color}, {l.size}
-            {l.designed && <em>With your design</em>}
           </span>
           <span className={`${styles.price} numeric`}>
-            {formatKobo(l.eachKobo * l.quantity)}
+            {l.unitPrice !== null && formatPrice({ amount: l.unitPrice * l.quantity, currency })}
             {l.quantity > 1 && <small>{l.quantity} pieces</small>}
           </span>
         </li>

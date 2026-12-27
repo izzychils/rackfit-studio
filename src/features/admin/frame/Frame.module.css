@@ -68,11 +68,6 @@
   background: var(--accent-wash);
 }
 
-/* Somewhere else, so it stands a little apart. */
-.side nav .extra {
-  margin-top: 14px;
-}
-
 .side :is(a, button):focus-visible {
   border-color: var(--accent);
   border-radius: 14px;
@@ -154,10 +149,6 @@
     padding: 0 var(--gutter);
     overflow-x: auto;
     scrollbar-width: none;
-  }
-
-  .side nav .extra {
-    margin-top: 0;
   }
 
   .side nav a {

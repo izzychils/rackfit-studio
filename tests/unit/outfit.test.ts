@@ -31,14 +31,13 @@ describe('an outfit that comes back', () => {
     const worn = toWorn({ upper: { productId: 'anchor-tee' } });
     const saved = {
       ...toSaved(state, worn, { productId: 'anchor-tee', colorId: 'ink', sizeId: 'm' }),
-      revision: 3,
-      dirty: false,
+      bodyFrom: 'visit-1',
     };
     expect(savedSchema.parse(JSON.parse(JSON.stringify(saved)))).toMatchObject({
       slots: worn,
       unit: 'in',
       follow: true,
-      revision: 3,
+      bodyFrom: 'visit-1',
     });
   });
 });

@@ -121,8 +121,7 @@ export function Toolbar({ artboard, onDownload }: { artboard: Artboard; onDownlo
         </div>
       ) : (
         <p className={styles.tip}>
-          Pick anything on the shirt to move, resize or recolour it. Pictures stay in this browser until you add the tee to your
-          cart.
+          Pick anything on the shirt to move, resize or recolour it. Pictures stay in this browser until you save the tee.
         </p>
       )}
     </div>

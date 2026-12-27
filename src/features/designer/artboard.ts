@@ -8,11 +8,16 @@ export const ARTBOARD = { width: 420, height: 504 } as const;
 /** Pixels of texture per canvas unit. */
 export const PRINT_SCALE = 2;
 
-/** The same area as staff and the server know it. */
+/** The same area on the cloth. */
 export const PRINT_CM = { widthCm: 29, heightCm: 34.8 } as const;
 
 /** Left edge, bottom edge, width and height in metres. y = 0 is the shoulder point. */
 export const PRINT_AREA = { x: -0.145, y: -0.478, width: 0.29, height: 0.348 } as const;
+
+/** The piece that is printed on. */
+export const TEE = 'anchor-tee';
+/** Height of the shoulder point when the tee is on the mannequin, in metres. */
+export const WORN_SHOULDER = 1.533;
 
 export const SIDES = ['front', 'back'] as const;
 export type Side = (typeof SIDES)[number];

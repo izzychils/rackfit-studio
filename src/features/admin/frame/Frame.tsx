@@ -17,18 +17,16 @@ interface FrameProps {
   /** Said under the name, e.g. "Dashboard". */
   title: string;
   items: readonly FrameItem[];
-  /** Links to somewhere else, under the pages. */
-  extra?: readonly FrameItem[];
   /** The path of the first page. It is only current on its own address. */
   home: string;
-  who: { name: string; role?: string; onSignOut: () => void } | null;
+  who: { name: string; onSignOut: () => void } | null;
   /** False while it is not known yet who is here. */
   ready: boolean;
   children: ReactNode;
 }
 
 /** The menu around every dashboard page. */
-export function Frame({ title, items, extra = [], home, who, ready, children }: FrameProps) {
+export function Frame({ title, items, home, who, ready, children }: FrameProps) {
   const path = usePathname();
   const nav = useRef<HTMLElement>(null);
   // On a phone the links scroll sideways, and the one you are on must not hide past the edge.
@@ -50,12 +48,6 @@ export function Frame({ title, items, extra = [], home, who, ready, children }: 
               {item.label}
             </Link>
           ))}
-          {extra.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.extra}>
-              <Icon name={item.icon} size={19} />
-              {item.label}
-            </Link>
-          ))}
         </nav>
         <div className={styles.who}>
           {/* A new tab, so the shop is always loaded fresh and the work here stays put. */}
@@ -67,11 +59,7 @@ export function Frame({ title, items, extra = [], home, who, ready, children }: 
             <button type="button" onClick={who.onSignOut}>
               <Icon name="exit" size={19} />
               <span>
-                Sign out{' '}
-                <small>
-                  {who.name}
-                  {who.role && `, ${who.role}`}
-                </small>
+                Sign out <small>{who.name}</small>
               </span>
             </button>
           )}

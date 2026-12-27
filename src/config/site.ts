@@ -25,6 +25,7 @@ export const FOOTER_NAV: readonly { title: string; items: readonly NavItem[] }[]
       { label: 'Open the studio', href: '/studio' },
       { label: 'Design a tee', href: '/design' },
       { label: 'Lookbook', href: '/lookbook' },
+      { label: 'Your designs', href: '/my-designs' },
     ],
   },
   {
@@ -34,6 +35,7 @@ export const FOOTER_NAV: readonly { title: string; items: readonly NavItem[] }[]
       { label: 'Bottoms', href: '/shop?category=bottoms' },
       { label: 'Shoes', href: '/shop?category=shoes' },
       { label: 'Accessories', href: '/shop?category=accessories' },
+      { label: 'Your orders', href: '/orders' },
     ],
   },
   {

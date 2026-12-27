@@ -69,8 +69,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         title: 'Where do pictures go when I design a tee?',
         body: (
           <p>
-            They stay in this browser tab while you draw. When you add the tee to your cart, the artwork is sent to us so it can
-            be printed. Only you and the shop can open it.
+            They stay in this browser tab while you draw. Only when you save the tee does it go to RackFit, with your account. A
+            draft is yours alone. A tee you publish can be seen by everybody, with the name you chose beside it.
           </p>
         ),
       },
@@ -82,19 +82,14 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
       {
         title: 'How do I pay?',
         front: true,
-        body: (
-          <p>
-            On Paystack’s own page, by card or any other way they offer. RackFit never sees your card. If the checkout says
-            “practice payment”, the shop is not taking money yet and nothing is charged.
-          </p>
-        ),
+        body: <p>In naira, on Paystack’s own page, by card or any other way they offer. RackFit never sees your card.</p>,
       },
       {
         title: 'When will it arrive?',
         body: (
           <p>
-            Choose your state at the <Link href="/checkout">checkout</Link> and you will see the fee and the dates before you pay.
-            A piece with your own design takes a few days longer, because it is printed first.
+            We send you an email when your payment has arrived and another when the order is delivered. In between you can follow
+            it on your <Link href="/orders">orders page</Link>. Delivery is one flat fee, and you see it before you pay.
           </p>
         ),
       },
@@ -102,7 +97,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         title: 'My payment did not go through',
         body: (
           <p>
-            Your order keeps its pieces for 30 minutes. Open it again and press “Try paying again”. You will not be charged twice.
+            Your order keeps its pieces for one hour. Open it on your <Link href="/orders">orders page</Link> and press “Pay now”
+            to try again. After the hour it is cancelled by itself, and nothing is owed.
           </p>
         ),
       },
@@ -110,8 +106,16 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         title: 'How do I find my order again?',
         body: (
           <p>
-            With an account, it is on your <Link href="/account">account page</Link>. As a guest, keep the address of the order
-            page. We do not send emails yet.
+            Every order is on your <Link href="/orders">orders page</Link> once you are signed in. The emails lead there too.
+          </p>
+        ),
+      },
+      {
+        title: 'Can I buy a tee with a design on it?',
+        body: (
+          <p>
+            Not yet. You can draw one, publish it and see it on the mannequin. The plain tee it is drawn on is{' '}
+            <Link href="/shop/anchor-tee">in the shop</Link>.
           </p>
         ),
       },
@@ -125,8 +129,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         front: true,
         body: (
           <p>
-            No. You can try things on, design and buy as a guest. An account keeps your outfit, cart and orders together on every
-            device.
+            Not to look around, use the mannequin or draw a tee. You need one to buy, to save things for later, to publish a
+            design, and for the AI picture on your own photo.
           </p>
         ),
       },

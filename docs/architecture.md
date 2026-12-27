@@ -4,10 +4,9 @@ One catalogue feeds three engines that do not know about each other: Clothsy for
 
 ```
 src/
-  app/          Pages and API routes. Thin: they parse, call, and respond
+  app/          Pages. Thin: they pick a feature and give it its place
                 (site) has the header and footer, (auth) does not, studio is full screen,
-                admin is the dashboard, admin/service the try-on API's own dashboard,
-                api/shop is the shop, api/v1 answers when no API is connected
+                admin is the dashboard
   components/
     ui/         Buttons, inputs, search bar, chips, cards. One folder each, no app code
     layout/     Header, footer, page sections
@@ -15,22 +14,22 @@ src/
     stage/      A 3D stage that shows a picture until it is ready
     product/    The product card, grid and price
   features/     One folder per thing people do: studio, rack, fitting, wardrobe, photo,
-                shop, looks, designer, cart, checkout, orders, saved, auth, landing, admin
+                shop, looks, designer, designs, cart, checkout, orders, saved, auth,
+                landing, admin
   three/        Everything 3D: fabrics, shaders, materials, garments, figures, stages
   domain/       Rules with no framework: catalogue, search, outfits, body, fit, try-on,
-                shop (money, delivery, roles, order steps, print area, the API's shapes)
+                print area, and how each reply of the API is read
   content/      The products and looks, and the manifest of baked 3D files
-  server/       shop/ carts, quotes, orders, stock, staff. db/ Postgres and its tables.
-                payments/ Paystack and the practice page. The rest is photo try-on
-  hooks/ lib/   Small shared tools: storage, maths, class names, media queries
-  config/       Site name and navigation
+  hooks/ lib/   Small shared tools: the API client, storage, maths, media queries
+  config/       Site name, navigation, and where the API runs
   styles/       Design tokens and base styles
 tools/assets/   Offline generator: body, cloth, garments, footwear, accessories
-tests/          unit/ for rules and the server, e2e/ for journeys, connected/ for journeys
-                with an API and Paystack, stand-in/ for the two of them
+tests/          unit/ for rules, e2e/ for journeys, stand-in/ for the API they run against
 ```
 
-ESLint enforces the directions: `domain` imports nothing from the app or a framework, `features` cannot import `server`, `server` cannot import `features`, and `components/ui`, `lib` and `hooks` cannot import any app code. It also fails any file over 500 lines.
+There is no server code here. Next.js draws the pages and passes `/api/v1` on to the RackFit API.
+
+ESLint enforces the directions: `domain` imports nothing from the app or a framework, and `components/ui`, `lib` and `hooks` cannot import any app code. It also fails any file over 500 lines.
 
 ## Style
 
@@ -41,84 +40,66 @@ Colours, sizes and radii live in `styles/tokens.css`. The interface is drawn wit
 `features/studio/store.ts` holds the piece being tried, everything else that is worn, and the body. The rack, photo room and avatar read it, so nothing is chosen twice. The address bar mirrors the piece, which makes a look shareable and the back button work. Body measurements are never put in the URL.
 
 - **Clothes go by place on the body**, not by category: head, eyes, top, jacket, whole body, legs, feet, hand (`domain/catalog/kinds.ts`). A new piece takes only its own place. A dress would push out a top and trousers, so it asks first.
-- **It is kept.** `features/studio/persist.ts` writes the outfit and body to this browser, and to the account once somebody signs in. Each save names the version it started from, so an older tab cannot undo a newer one.
+- **It is kept.** `features/studio/persist.ts` writes the outfit and body to this browser. Four measurements can also be kept in the account, but only when somebody presses "Save to my account" (`kept-body.ts`).
 - **The whole outfit goes in the cart at once**, and pressing twice does not buy it twice.
-
-## The shop
-
-Everything under `/api/shop` is answered here, by `server/shop`. The browser never does sums that count.
-
-```
-cart ──▶ quote ──────────▶ order ─────────▶ Paystack's page ──▶ /payments/return ─┐
-         price, fee, tax,  copies every     card details are     webhook ─────────┤
-         delivery dates.   number, sets     typed there only                      ▼
-         Good for 15 min   stock aside                             settle(): asks Paystack,
-                           for 30 min                              compares, sells the stock
-```
-
-- **Money is whole kobo**, never a fraction. `domain/shop/pricing.ts` is the only place that adds up.
-- **An order is a copy.** Names, prices, fees, tax, address and dates are written into it, and a database trigger refuses to change the amounts. Editing a product or a delivery fee later cannot touch it.
-- **Only `settle()` makes an order paid**, whoever calls it. It asks Paystack itself and compares reference, amount and currency. The return address and the webhook are only hints that something happened. A row lock makes ten hints count once.
-- **Stock is set aside while somebody pays**, and comes back after 30 minutes. Money that arrives after that, or for another amount, puts the order under "Payments to check", and a person decides.
-- **Repeats are safe.** Adding to the cart and placing an order carry a key per press, so a lost answer can be asked for again.
-- **Every design is a revision that never changes.** The cart and the order point at one, so editing a design afterwards does not alter what somebody bought. The server checks the print area itself, with the same code as the page (`domain/shop/placement.ts`).
-- **One shop now, more later.** Every table that belongs to a seller has a `vendor_id`, and every query filters by it. Nothing on the site mentions more than one.
-
-**Storage.** `server/shop/open.ts` picks it: Postgres through `DATABASE_URL`, or the same Postgres compiled to WebAssembly in `.data/shop`, or in memory on a host with no lasting folder. All three run the same SQL. Tables come from `server/db/migrations`. Never edit one that has been released: add the next.
-
-**Payments.** `server/payments/types.ts` is the interface. Without a key `practice.ts` answers, with a page that says so. A live key needs a second switch, and Paystack stays off while orders could be forgotten.
-
-**Privacy.** Passwords go through scrypt. Session, cart and order links are long random tokens, and the first two are stored only as a hash. Pictures people send are decoded and drawn again, so nothing hidden in the file survives, and artwork needs a signed link that runs out. Logs carry codes and never names, addresses or keys. `retention.ts` runs once a day, brought on by the first visitor: it removes guest carts and designs nobody ordered after 90 days, and the name and address on orders that were never paid. People can delete their own account, and the orders they paid for stay.
-
-## The dashboard
-
-`/admin` uses the shop's own accounts. `domain/shop/roles.ts` says what each role may do, once: the server refuses with it and the menu hides with it. Every change is written to `audit` in the same transaction, with who and why. While there is no lasting database anybody can look around as made-up staff, and then buyers are masked on the server.
-
-`/admin/service` is the separate dashboard of the RackFit API, with that API's own sign-in. The menu shows it once the API is connected.
 
 ## The RackFit API
 
-`RACKFIT_API_ORIGIN` connects this site to the Python API. It is read while building.
+```
+browser ── /api/v1/… ──▶ this site ── rewrite ──▶ RackFit API ──▶ Paystack, Clothsy, Cloudinary
+```
 
-- **The browser only talks to this site.** `next.config.ts` passes everything under `/api/v1` on to the API, so its session cookie belongs to this site and there is no CORS to set up. Without an API, the routes in `app/api/v1` answer the same addresses in the same shape.
-- **`domain/try-on/wire.ts` is the only place that knows the API's spelling.** Everything past it uses the app's own types.
-- **The API decides what is for sale, at what price and in which colours.** `domain/catalog/feed.ts` lays its product list over the pieces this site can draw. A piece the API does not list, or hides, leaves the shop. A product this site has no 3D shape for is sold with pictures only.
-- **A slow or broken API does not take the shop down.** The list is kept for a minute. After a failure the built-in pieces are shown, and the API is left alone for 30 seconds.
-- **The shop follows it.** Its list is copied into the shop's records, so a cart is priced from what the page showed. Stock counts, orders and delivery stay here.
-- **Its dashboard at `/admin/service`** talks to `/api/v1/admin`. Its tokens stay in the browser tab, or on the computer if the admin asks for that. After a change it calls `/api/catalogue/refresh`, so the shop is up to date on the next visit.
+- **The browser only talks to this site.** `next.config.ts` passes everything under `/api/v1` on, so the session cookies belong to this site and there is no CORS to set up. `config/api.ts` says where the API is.
+- **`lib/api.ts` makes every call.** It checks each reply against a schema, turns every refusal into one `ApiFailure` with a sentence people can read, and tries again only when that cannot do something twice.
+- **`lib/shop-api.ts` is for shoppers.** The session is two cookies that no script can read. When the short one runs out, the first call to notice renews it and carries on, and calls beside it share that renewal.
+- **`domain/` knows the API's spelling, and nothing else does.** `colour_id` becomes `colorId` in `domain/shop`, `domain/design` and `domain/try-on`. Where the guides do not say whether a list comes bare or under a name, `domain/wire.ts` reads both.
+- **The API decides what is for sale, at what price and in which colours.** `domain/catalog/feed.ts` lays its product list over the pieces this site can draw. A piece the API does not list, or hides, leaves the shop. A product without a 3D shape is sold with pictures only.
+- **A slow or broken API does not take the shop down.** Pages are drawn again at most once a minute. If the API does not answer, they show the built-in pieces. An address the API does not have yet is shown as "not open yet", never as an empty cart or list.
 
-`npm run api:stand-in` runs a small API that follows the two API guides and keeps everything in memory. It is for tests and for trying the dashboard. It listens on this computer only.
+## Buying
 
-## Sign-in
+- **What somebody pays is never worked out here.** Every total in the cart, the checkout and an order came from the API, and so did the fee and the stock. The one sum on this side is what an outfit or a look costs, shown before it is in the cart (`domain/catalog/price.ts`).
+- **A cart belongs to an account.** Pressing "Add to cart" without one leads to sign-in, and the piece goes in by itself afterwards (`features/cart/waiting.ts`). Adding an outfit twice does not buy it twice.
+- **The checkout sends the total it showed**, and one key per total. If a price changed the API refuses, and the new total is shown before anybody pays. If an answer is lost, pressing again is still the same order.
+- **Coming back from Paystack proves nothing.** `/payment/verify` asks the API, and keeps asking while a payment is on its way.
+- **Sold out sizes cannot be bought, but can still be tried on.** The studio shows every size of everything.
 
-`features/auth/types.ts` defines `AuthClient`, which is everything the pages ask of sign-in. `client.ts` answers it with the shop's own accounts: an httpOnly cookie, and a session that signing out really ends. An account is optional everywhere. A guest's cart and outfit come along when they sign in.
+## Accounts
 
-No email is sent yet, so there is no password reset and no receipt by email. An order keeps its own private address instead.
+`features/auth` covers signing up with a code from an email, signing in, and a forgotten password. No token or password is ever kept where a script could read it. Whatever an account owns (cart, saved pieces, body, designs) lives in a small store of its own that empties when somebody signs out: see `whenAccountChanges` in `features/auth/store.ts`. Pieces saved before signing in move to the account.
+
+## Designs
+
+The designer saves a sheet per side, the artwork as pictures, and a picture of the finished tee. `domain/design/placement.ts` holds the print area: a design that hangs over the edge is not sent. Published tees are at `/lookbook/community/…`, where anybody can see them on the mannequin, and like, report or try them on a photo with an account.
+
+## The dashboard
+
+`/admin` has a sign-in of its own, apart from shoppers' accounts. Its tokens stay in the browser tab, or on the computer if somebody asks for that. `features/admin/api` has one file per part of the guide.
+
+- Buttons on an order come from `next_statuses`, so the API decides what may happen next. Nobody here can mark an order as paid.
+- "Add the studio pieces" sends only what is missing, because the API would replace what it already has. Running it again after a dropped connection carries on where it stopped.
+- Stock is added to or taken away by default, which is safe while people are buying. Setting an exact number is a choice of its own.
 
 ## Photo try-on
 
 ```
-browser                    RackFit server                         Clothsy
-photo resized, ─ POST ──▶  origin, consent, session, quota
-metadata removed           decode, rotate, strip, re-encode ───▶  POST /images
-                           garment image from the catalogue ───▶  POST /tryons (Idempotency-Key)
-poll every 2.5 s ─ GET ─▶  owner check, at most one check  ────▶  GET /tryons/{id}
-                           every 2 s per job
-image ─────────── GET ──▶  owner check, stream unchanged  ─────▶  result URL
+browser                          RackFit API                Clothsy
+photo resized, ─── POST ──────▶  checks, daily limit  ───▶  starts a job
+metadata removed
+asks every 2.5 s ─ GET ───────▶  owner check          ───▶  is it done?
+picture ────────── GET ───────▶  owner check, passed on
 ```
 
-Before any of that, `features/photo/overlay` lays the whole outfit over the photo in the browser, from the garment pictures and the body's height. It is labelled an approximate preview, works without a try-on service, and sends nothing.
+Before any of that, `features/photo/overlay` lays the whole outfit over the photo in the browser, from the garment pictures and the body's height. It is labelled an approximate preview, works without an account, and sends nothing.
 
 Decisions worth knowing:
 
-- **One click, one credit.** The browser makes a key per attempt and the server claims it atomically, so repeats return the same job. A retry after a dropped request reuses the key. A retry after a failed generation uses a new one, because the old key is spent.
+- **It needs an account**, because every person has a number of tries a day. The page says how many are left before a photo is sent.
+- **One click, one try.** The browser makes a key per attempt, so a retry after a dropped request is the same job. A retry after a failed one uses a new key, because the old one is spent.
 - **Results are filed by colour.** Each attempt is stored under the exact variant it was started for. A slow lilac result cannot appear under ink.
-- **The photo is not stored.** It is held in memory for the length of one request. Only a small job record is kept, for 23 hours.
-- **The browser never sees Clothsy.** No key, job id or result URL is sent to it. Results are streamed through an owner-checked route, which is also what lets "Remove my photo and results" cut access off.
+- **The browser never sees Clothsy.** Results come through an address that checks who is asking, which is also what lets "Remove my photo and results" cut access off.
+- **A practice picture says so.** While the API runs without Clothsy, its results are labelled as practice, on the page and in the dashboard.
 - **Nobody is stuck waiting.** Try-ons live outside the photo room, so the rack and avatar stay usable while one runs.
-- **Limits count starts, and failures are refunded.** There is a limit per session, per network address, per day for the site, and per minute to stay under Clothsy's 12.
-
-Providers implement `server/providers/types.ts`. Storage implements `server/store/types.ts`. `server/container.ts` is the only file that picks between them.
 
 ## Fit
 
@@ -166,9 +147,7 @@ If a device stays below 25 frames a second, the stage gives up resolution, then 
 | A kind of garment       | `assetKind` in `domain/catalog/schema.ts`, a builder in `tools/assets/garments/` |
 | A look                  | `content/outfits.ts`, then `npm run assets:stills -- its-id`                     |
 | A shared control        | A folder in `components/ui`, and a line in its `index.ts`                        |
-| Another payment company | A `PaymentProvider`, and one line in `server/shop/open.ts`                       |
-| A thing staff may do    | `domain/shop/roles.ts`, then `write(..., { needs })` on its route                |
-| A table or column       | A new file in `server/db/migrations`, listed in `migrate.ts`                     |
-| Another try-on service  | A `TryOnProvider`, and one line in `container.ts`                                |
+| A call to the API       | A schema in `domain/`, a line in the feature's `api.ts` or `client.ts`           |
+| A page in the dashboard | A folder in `features/admin`, a page in `app/admin`, a line in `AdminShell.tsx`  |
 | A live overlay          | A new `mode`, so products opt in one at a time                                   |
 | A product to sell       | The dashboard, under Products                                                    |

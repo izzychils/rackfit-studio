@@ -1,23 +1,21 @@
 import { Badge } from '@/components/ui';
-import type { AdminProduct, OrderSummary } from '@/domain/shop/contract';
-import { ORDER_LABEL, PAYMENT_LABEL } from '@/domain/shop/order-status';
+import { STATUS_LABEL, type Order, type OrderStatus } from '@/domain/shop/order';
 
-const PRODUCT = { draft: ['Draft', 'plain'], published: ['In the shop', 'good'], archived: ['Archived', 'plain'] } as const;
+const TONE: Record<OrderStatus, 'plain' | 'accent' | 'good'> = {
+  processing: 'plain',
+  paid: 'accent',
+  shipped: 'accent',
+  delivered: 'good',
+  cancelled: 'plain',
+};
+/** The dashboard says what to do, where the shopper is told what happened. */
+export const TO_DO: Record<OrderStatus, string> = { ...STATUS_LABEL, paid: 'To pack' };
 
-export function ProductBadge({ status }: { status: AdminProduct['status'] }) {
-  const [label, tone] = PRODUCT[status];
-  return <Badge tone={tone}>{label}</Badge>;
-}
-
-/** One badge for the two states an order has: whether it is paid, and then where it is. */
-export function OrderBadge({ order }: { order: Pick<OrderSummary, 'paymentStatus' | 'status'> }) {
-  const { paymentStatus, status } = order;
-  if (status === 'cancelled') return <Badge>{ORDER_LABEL.cancelled}</Badge>;
-  if (paymentStatus !== 'paid')
-    return (
-      <Badge tone={paymentStatus === 'review' || paymentStatus === 'failed' ? 'alert' : 'plain'}>
-        {PAYMENT_LABEL[paymentStatus]}
-      </Badge>
-    );
-  return <Badge tone={status === 'delivered' ? 'good' : 'accent'}>{ORDER_LABEL[status]}</Badge>;
+export function OrderBadge({ order: { status, refund } }: { order: Pick<Order, 'status' | 'refund'> }) {
+  return (
+    <>
+      <Badge tone={TONE[status]}>{TO_DO[status]}</Badge>
+      {refund !== null && <Badge>Refunded</Badge>}
+    </>
+  );
 }

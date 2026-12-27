@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
+import { useAccount } from '@/features/auth/store';
 import { Capture } from './Capture';
 import { OverlayPreview } from './overlay/OverlayPreview';
 import styles from './PhotoFlow.module.css';
@@ -10,7 +11,7 @@ import type { TryOnPiece } from './piece';
 import { PrivacyNote } from './PrivacyNote';
 import { Progress } from './Progress';
 import { ResultView } from './ResultView';
-import { SendPanel } from './SendPanel';
+import { SendPanel, SignInPanel } from './SendPanel';
 import { usePhotos } from './store';
 
 interface PhotoFlowProps {
@@ -28,7 +29,13 @@ interface PhotoFlowProps {
 export function PhotoFlow({ piece, outfit, onAvatar }: PhotoFlowProps) {
   const { photo, status, closed, loadStatus } = usePhotos((s) => s);
   const attempt = usePhotos((s) => s.attempts[piece.variantId]);
-  useEffect(() => void loadStatus(), [loadStatus]);
+  const account = useAccount();
+  const known = account !== undefined;
+  const member = account?.id;
+  // Signing in changes the answer, so it is asked again then.
+  useEffect(() => {
+    if (known) void loadStatus();
+  }, [known, member, loadStatus]);
 
   const off = closed ?? (status?.mode === 'off' ? 'AI photo try-on is not connected on this site yet.' : null);
   const refused = off ?? (piece.offered ? null : `There is no AI photo try-on for ${piece.name} in ${piece.colorLabel}.`);
@@ -50,7 +57,10 @@ export function PhotoFlow({ piece, outfit, onAvatar }: PhotoFlowProps) {
           )}
           <Capture />
           {photo && refused && <p className={styles.quiet}>{refused}</p>}
-          {photo && !refused && status && <SendPanel key={photo.url} piece={piece} status={status} />}
+          {photo &&
+            !refused &&
+            status &&
+            (status.signInFirst ? <SignInPanel /> : <SendPanel key={photo.url} piece={piece} status={status} />)}
         </>
       )}
       <PrivacyNote sends={!refused} />

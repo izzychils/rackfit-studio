@@ -31,6 +31,10 @@ test('the size finder picks a size for a chest, and carries it to the studio', a
 test('search finds a piece by fabric, and says so when nothing matches', async ({ page }) => {
   await page.goto('/shop');
   const search = page.getByRole('searchbox', { name: 'Search the shop' });
+  const all = (await page
+    .getByRole('status')
+    .filter({ hasText: /^\d+ pieces$/ })
+    .textContent())!;
   await search.fill('corduroy');
   await expect(page.getByText(/^1 piece for/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Canyon Cord' })).toBeVisible();
@@ -41,7 +45,7 @@ test('search finds a piece by fabric, and says so when nothing matches', async (
   await search.fill('submarine');
   await expect(page.getByRole('heading', { name: 'Nothing matches that' })).toBeVisible();
   await page.getByRole('button', { name: 'Show everything' }).click();
-  await expect(page.getByText('39 pieces', { exact: true })).toBeVisible();
+  await expect(page.getByText(all, { exact: true })).toBeVisible();
 });
 
 test('categories filter the shop', async ({ page }) => {
@@ -81,7 +85,7 @@ test('sign-in says what is wrong, and can be skipped', async ({ page }) => {
   await page.goto('/sign-in');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Enter a full email address.')).toBeVisible();
-  await page.getByRole('button', { name: 'Continue as a guest' }).click();
+  await page.getByRole('link', { name: 'The studio works without an account' }).click();
   await expect(page).toHaveURL('/studio');
 });
 

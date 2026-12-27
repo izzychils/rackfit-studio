@@ -1,14 +1,23 @@
 'use client';
 
 import { Button, ButtonLink, Card, EmptyState, Skeleton } from '@/components/ui';
-import { TemporaryNote } from '@/features/auth/TemporaryNote';
+import { SignInFirst } from '@/features/auth/SignInFirst';
+import { useAccount } from '@/features/auth/store';
 import styles from './CartPage.module.css';
 import { CartRow } from './CartRow';
 import { useCart } from './store';
 import { Totals } from './Totals';
 
 export function CartPage() {
+  const account = useAccount();
   const { cart, busy, failure, load, setQuantity } = useCart();
+
+  if (account === null)
+    return (
+      <SignInFirst icon="cart" title="Sign in to see your cart">
+        Your cart lives in your account, so it is the same on every device.
+      </SignInFirst>
+    );
 
   if (!cart && failure)
     return (
@@ -37,7 +46,7 @@ export function CartPage() {
           </div>
         }
       >
-        Anything you add from the shop, the studio or the design page lands here.
+        Anything you add from the shop, the studio or the lookbook lands here.
       </EmptyState>
     );
 
@@ -51,7 +60,13 @@ export function CartPage() {
         )}
         <ul className={styles.lines}>
           {cart.lines.map((line) => (
-            <CartRow key={line.id} line={line} busy={busy === line.id} onQuantity={(n) => void setQuantity(line.id, n)} />
+            <CartRow
+              key={line.id}
+              line={line}
+              currency={cart.currency}
+              busy={busy === line.id}
+              onQuantity={(n) => void setQuantity(line, n)}
+            />
           ))}
         </ul>
         <div className={styles.ways}>
@@ -64,8 +79,8 @@ export function CartPage() {
         </div>
       </div>
       <Card className={styles.summary!}>
-        <h2>So far</h2>
-        <Totals totals={cart} label="Before delivery" />
+        <h2>Your order</h2>
+        <Totals sums={cart} />
         {cart.ready ? (
           <ButtonLink href="/checkout" size="large" block trailing="arrow">
             Check out
@@ -73,15 +88,16 @@ export function CartPage() {
         ) : (
           <>
             <p className={styles.failure} role="status">
-              One of these cannot be bought right now. Change or remove it to go on.
+              {cart.lines.some((l) => l.problem)
+                ? 'One of these cannot be bought right now. Change or remove it to go on.'
+                : 'The shop is not taking orders yet, because it has not set a delivery fee. Your cart is safe.'}
             </p>
             <Button size="large" block disabled>
               Check out
             </Button>
           </>
         )}
-        <p className={styles.quiet}>Delivery is worked out at the next step, before you pay.</p>
-        <TemporaryNote />
+        <p className={styles.quiet}>You pay on Paystack’s own page. RackFit never sees your card.</p>
       </Card>
     </div>
   );

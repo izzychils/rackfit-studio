@@ -1,36 +1,29 @@
-import { useEffect } from 'react';
-import { create } from 'zustand';
+import { catalog } from '@/content';
 import type { Selection } from '@/domain/catalog/catalog';
-import { variantId } from '@/domain/shop/variant';
-import { cartApi } from './api';
+import { leftOf } from '@/domain/catalog/stock';
+import type { Wanted } from './waiting';
 
-interface StockState {
-  /** Only what is nearly or fully gone. Null until the shop has answered. */
-  left: Readonly<Record<string, number>> | null;
-  asked: number;
-  refresh: () => Promise<void>;
+/**
+ * How many are left, as far as this page knows. An outfit may hold a piece from
+ * the built-in wardrobe, so the shop's own copy is always the one that is asked.
+ */
+export function stockOf({ product, colorway, size }: Selection): number | undefined {
+  const listed = catalog.listed(product.id);
+  return listed && leftOf(listed, colorway.id, size.id);
 }
 
-const FRESH_MS = 60_000;
-
-export const useStock = create<StockState>()((set) => ({
-  left: null,
-  asked: 0,
-  refresh: async () => {
-    set({ asked: Date.now() });
-    try {
-      set({ left: (await cartApi.stock()).left });
-    } catch {
-      // Shopping goes on without counts. The cart checks again before anyone pays.
-    }
-  },
-}));
-
-/** How many are left, by variant. An absent number means plenty. */
-export function useStockLeft(): (selection: Selection) => number | undefined {
-  const { left, refresh } = useStock();
-  useEffect(() => {
-    if (Date.now() - useStock.getState().asked > FRESH_MS) void refresh();
-  }, [refresh]);
-  return ({ product, colorway, size }) => left?.[variantId({ productId: product.id, colorId: colorway.id, sizeId: size.id })];
+/** Whether the shop would sell this right now. The cart checks again. */
+export function isForSale(selection: Selection): boolean {
+  const { product, colorway, size } = selection;
+  const listed = catalog.listed(product.id);
+  const open = (list: readonly { id: string; available: boolean }[] | undefined, id: string) =>
+    list?.find((x) => x.id === id)?.available ?? false;
+  return open(listed?.colorways, colorway.id) && open(listed?.sizes, size.id) && stockOf(selection) !== 0;
 }
+
+export const wanted = ({ product, colorway, size }: Selection): Wanted => ({
+  productId: product.id,
+  colorId: colorway.id,
+  sizeId: size.id,
+  name: product.name,
+});

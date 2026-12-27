@@ -1,7 +1,7 @@
 import type * as Fabric from 'fabric';
 import type { Canvas, FabricObject } from 'fabric';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { alignedX, boundsOf, snapTo, type Align } from '@/domain/shop/placement';
+import { alignedX, boundsOf, snapTo, type Align } from '@/domain/design/placement';
 import { ARTBOARD, familyOf, FONTS, INKS, PRINT_CM, PRINT_SCALE, STAMPS, type FontId, type Side } from './artboard';
 import { isEmpty, type Sheet, type Sheets } from './draft';
 import { useGuides } from './guides/settings';

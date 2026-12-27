@@ -1,9 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Badge, Swatches } from '@/components/ui';
+import { Badge, Icon, Swatches } from '@/components/ui';
 import type { Colorway, Product } from '@/domain/catalog/schema';
+import { canBuy } from '@/domain/catalog/stock';
 import { SaveButton } from '@/features/saved/SaveButton';
-import { stillPath } from '@/features/studio/pieces';
+import { pictureOf } from '@/features/studio/pieces';
 import { Price } from './Price';
 import styles from './ProductCard.module.css';
 
@@ -26,15 +27,20 @@ export function ProductCard({
 }: ProductCardProps) {
   const second = product.colorways.find((c) => c.id !== colorway.id);
   const href = `/shop/${product.id}?color=${colorway.id}`;
+  const front = pictureOf(product.id, colorway.id);
+  const other = second && pictureOf(product.id, second.id);
+  const gone = !product.colorways.some((c) => product.sizes.some((s) => canBuy(product, c.id, s.id)));
   return (
     <article className={styles.card}>
       <div className={styles.picture}>
-        <Image src={stillPath(product, colorway)} alt="" width={450} height={450} className={styles.first} priority={priority} />
-        {second && <Image src={stillPath(product, second)} alt="" width={450} height={450} className={styles.second} />}
-        {product.fresh && (
-          <span className={styles.badge}>
-            <Badge tone="lime">New</Badge>
-          </span>
+        {front ? (
+          <Image src={front} alt="" width={450} height={450} className={styles.first} priority={priority} />
+        ) : (
+          <Icon name="rack" size={54} />
+        )}
+        {front && other && <Image src={other} alt="" width={450} height={450} className={styles.second} />}
+        {(gone || product.fresh) && (
+          <span className={styles.badge}>{gone ? <Badge>Sold out</Badge> : <Badge tone="lime">New</Badge>}</span>
         )}
       </div>
       <div className={styles.text}>

@@ -8,7 +8,7 @@
   text-align: center;
 }
 
-.empty h2 {
+.empty :is(h1, h2) {
   font-size: var(--title-s);
   font-weight: 600;
 }

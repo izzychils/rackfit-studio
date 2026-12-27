@@ -11,22 +11,19 @@ import { useMounted } from '@/hooks/use-mounted';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { stillPath } from '@/features/studio/pieces';
 import { hasWebGl } from '@/lib/webgl';
-import { ARTBOARD, EXAMPLES, type Side } from './artboard';
-import { BuyTee } from './BuyTee';
+import { ARTBOARD, EXAMPLES, TEE, WORN_SHOULDER, type Side } from './artboard';
 import styles from './Designer.module.css';
-import { draft, type Sheets } from './draft';
+import { draft, unsaved, type Sheets, type Work } from './draft';
 import { Guides } from './guides/Guides';
 import { useGuides } from './guides/settings';
 import { StageBar } from './guides/StageBar';
+import { SaveTee, type SavedTee } from './SaveTee';
 import { Shirt } from './Shirt';
 import { Toolbar } from './Toolbar';
 import { useArtboard } from './use-artboard';
 import { usePrint } from './use-print';
 
 const DesignScene = dynamic(() => import('./DesignScene'), { ssr: false });
-const TEE = 'anchor-tee';
-/** Height of the shoulder point when the tee is on the mannequin, in metres. */
-const WORN_SHOULDER = 1.533;
 
 const OPTIONS = [
   { value: 'front', label: 'Front' },
@@ -42,19 +39,32 @@ const ARROWS: Record<string, readonly [number, number]> = {
 };
 const SAVE_AFTER_MS = 500;
 
-/** Waits for the browser, because an unfinished design is kept in its storage. */
-export function Designer() {
-  return useMounted() ? <Board /> : <div className={styles.waiting} aria-hidden />;
+interface DesignerProps {
+  /** A design from the account. Without one it is the unfinished design in this browser. */
+  saved?: SavedTee;
+}
+
+/** Waits for the browser, because unfinished work is kept in its storage. */
+export function Designer({ saved }: DesignerProps) {
+  return useMounted() ? <Board from={saved ?? null} /> : <div className={styles.waiting} aria-hidden />;
+}
+
+/** What is on the board when the page opens. Changes that were never saved win. */
+function opening(from: SavedTee | null): Work {
+  if (!from) return draft.read();
+  const edit = unsaved.read();
+  return edit?.id === from.id ? edit.work : from;
 }
 
 /** Draw on the left, see it printed on the cloth on the right. */
-function Board() {
+function Board({ from }: { from: SavedTee | null }) {
   const product = wardrobe.find(TEE)!;
-  const [opening] = useState(() => draft.read());
+  const [start] = useState(() => opening(from));
+  const [saved, setSaved] = useState(from);
+  const [words, setWords] = useState({ title: start.title, description: start.description });
   const [colorId, setColorId] = useState(
-    () => product.colorways.find((c) => c.id === opening.colorId)?.id ?? product.colorways[0]!.id,
+    () => product.colorways.find((c) => c.id === start.colorId)?.id ?? product.colorways[0]!.id,
   );
-  const [sizeId, setSizeId] = useState('m');
   const [side, setSide] = useState<Side>('front');
   const [worn, setWorn] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -65,27 +75,46 @@ function Board() {
   const still = useReducedMotion();
   const { print, draw, version } = usePrint(worn ? WORN_SHOULDER : 0);
   const zoom = useGuides((s) => s.zoom);
-  const [sheets, setSheets] = useState<Sheets>(opening.sheets);
+  const [sheets, setSheets] = useState<Sheets>(start.sheets);
   const onChange = useCallback((next: Sheets) => setSheets(next), []);
-  const artboard = useArtboard(board, side, { sheets: opening.sheets, example: EXAMPLES[0]!.id, onPrint: draw, onChange });
-  const selection = wardrobe.resolve({ productId: TEE, colorId, sizeId })!;
-  // The 3D tee is always shown in one size, because the print sits the same on all of them.
-  const shown = wardrobe.resolve({ productId: TEE, colorId, sizeId: 'm' })!;
+  const artboard = useArtboard(board, side, { sheets: start.sheets, example: EXAMPLES[0]!.id, onPrint: draw, onChange });
+  const selection = wardrobe.resolve({ productId: TEE, colorId })!;
+  const keep = useCallback(() => {
+    const work: Work = { colorId, sheets, ...words };
+    if (!saved) return draft.write(work);
+    const same =
+      saved.colorId === colorId &&
+      saved.title === words.title.trim() &&
+      saved.description === words.description.trim() &&
+      JSON.stringify(saved.sheets) === JSON.stringify(sheets);
+    if (same) unsaved.clear();
+    else unsaved.write({ id: saved.id, work });
+  }, [colorId, sheets, words, saved]);
   useEffect(() => {
-    const save = () => draft.write({ colorId, sheets });
-    const timer = setTimeout(save, SAVE_AFTER_MS);
+    const timer = setTimeout(keep, SAVE_AFTER_MS);
     // Leaving straight after a change must not lose it.
-    addEventListener('pagehide', save);
+    addEventListener('pagehide', keep);
     return () => {
       clearTimeout(timer);
-      removeEventListener('pagehide', save);
+      removeEventListener('pagehide', keep);
     };
-  }, [colorId, sheets]);
-  const newest = useRef({ colorId, sheets });
+  }, [keep]);
+  const newest = useRef(keep);
   useEffect(() => {
-    newest.current = { colorId, sheets };
+    newest.current = keep;
   });
-  useEffect(() => () => draft.write(newest.current), []);
+  useEffect(() => () => newest.current(), []);
+
+  const onSaved = (tee: SavedTee) => {
+    if (!saved) {
+      // The unfinished design has a home now, so the next visit starts something new.
+      draft.clear();
+      window.history.replaceState(null, '', `/design?id=${encodeURIComponent(tee.id)}`);
+    }
+    // The example that a new board starts with counts as drawn once it is saved.
+    setSheets((now) => (now.front || now.back ? now : tee.sheets));
+    setSaved(tee);
+  };
 
   const paper = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -163,7 +192,7 @@ function Board() {
             )}
             {print && !failed && hasWebGl() ? (
               <DesignScene
-                selection={shown}
+                selection={selection}
                 print={print}
                 version={version}
                 worn={worn}
@@ -188,7 +217,15 @@ function Board() {
             <p>Drag the tee to turn it</p>
           </div>
         </div>
-        <BuyTee artboard={artboard} selection={selection} onSize={setSizeId} />
+        <SaveTee
+          artboard={artboard}
+          colorId={colorId}
+          still={stillPath(product, selection.colorway)}
+          {...words}
+          onWords={(next) => setWords((now) => ({ ...now, ...next }))}
+          saved={saved}
+          onSaved={onSaved}
+        />
       </div>
     </div>
   );

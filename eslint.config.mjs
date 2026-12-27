@@ -36,7 +36,7 @@ const config = [
         {
           patterns: [
             {
-              group: ['@/features/*', '@/content', '@/content/*', '@/domain/*', '@/server/*', '@/three/*'],
+              group: ['@/features/*', '@/content', '@/content/*', '@/domain/*', '@/three/*'],
               message: 'The shared kit stays free of app code. Pass what it needs as props.',
             },
           ],
@@ -45,7 +45,7 @@ const config = [
     },
   },
   {
-    // The rules of the business do not depend on how they are shown or hosted.
+    // What the pages know about clothes, orders and designs does not depend on how they are shown.
     files: ['src/domain/**'],
     rules: {
       'no-restricted-imports': [
@@ -63,40 +63,10 @@ const config = [
                 '@react-three/*',
                 'zustand',
                 '@/*',
-                '**/server/**',
                 '**/features/**',
                 '**/content/**',
               ],
               message: 'src/domain must stay free of frameworks and app code.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ['src/features/**', 'src/components/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: ['@/server/*', '**/server/**'], message: 'Server code holds secrets. Call it through an API route.' },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ['src/server/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@/features/*', '**/features/**', 'three', '@react-three/*'],
-              message: 'The server does not depend on the interface.',
             },
           ],
         },
@@ -110,7 +80,7 @@ const config = [
     rules: { 'react-hooks/immutability': 'off' },
   },
   {
-    files: ['tools/**', 'src/server/log.ts'],
+    files: ['tools/**'],
     rules: { 'no-console': 'off' },
   },
 ];

@@ -28,5 +28,5 @@ ref/
 # scratch
 .tmp/
 
-# The shop's records on this computer
+# Left over from when the shop kept its records on this computer
 .data/

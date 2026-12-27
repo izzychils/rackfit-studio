@@ -9,7 +9,7 @@ import type { StudioState } from './store';
 
 /**
  * What survives a reload: the clothes, the body, and how to show them. All of
- * it comes back from storage or a server, so none of it is trusted.
+ * it comes back from storage, so none of it is trusted.
  */
 
 const cm = z.number().min(10).max(260);
@@ -32,12 +32,10 @@ export const savedSchema = z.object({
   styled: z.boolean(),
   follow: z.boolean(),
   unit: z.enum(UNITS),
-  /** The copy on the server this was made from. 0 when there is none. */
-  revision: z.number(),
-  /** True while the server has not heard about the latest change. */
-  dirty: z.boolean(),
+  /** The sign-in whose measurements were put on, so they are only put on once. */
+  bodyFrom: z.string().nullable().default(null),
 });
-export type Saved = z.infer<typeof savedSchema>;
+export type Saved = z.output<typeof savedSchema>;
 
 export const NOTHING_SAVED: Saved = {
   slots: {},
@@ -46,8 +44,7 @@ export const NOTHING_SAVED: Saved = {
   styled: true,
   follow: false,
   unit: 'cm',
-  revision: 0,
-  dirty: false,
+  bodyFrom: null,
 };
 
 /** Leaves out anything the shop does not sell any more, or that would sit in the wrong place. */
@@ -78,7 +75,7 @@ export function toSaved(
   s: Pick<StudioState, 'profile' | 'bodyChosen' | 'styled' | 'follow' | 'unit'>,
   worn: Worn,
   last: SelectionIds | null,
-): Omit<Saved, 'revision' | 'dirty'> {
+): Omit<Saved, 'bodyFrom'> {
   const slots: Saved['slots'] = {};
   for (const place of PLACES) if (worn[place] !== undefined) slots[place] = worn[place] ?? null;
   return { slots, body: s.bodyChosen ? s.profile : null, last, styled: s.styled, follow: s.follow, unit: s.unit };

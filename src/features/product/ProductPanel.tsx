@@ -4,7 +4,7 @@ import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isFitted } from '@/domain/catalog/kinds';
 import { AddToCart } from '@/features/cart/AddToCart';
-import { useStockLeft } from '@/features/cart/stock';
+import { stockOf } from '@/features/cart/stock';
 import { StockNote } from '@/features/cart/StockNote';
 import { SaveButton } from '@/features/saved/SaveButton';
 import { useReportInset } from '@/features/studio/insets';
@@ -28,7 +28,6 @@ export function ProductPanel({ selection }: { selection: Selection }) {
   const hangs = isFitted(product.asset.kind);
   const flat = display === 'list';
   const docked = useDocked();
-  const left = useStockLeft();
 
   return (
     <div className={styles.layout} data-flat={flat}>
@@ -52,7 +51,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
           </p>
           <h1 id="product-name">{product.name}</h1>
           <p className={styles.price}>
-            <Price price={product.price} /> <StockNote left={left(selection)} />
+            <Price price={product.price} /> <StockNote left={stockOf(selection)} />
           </p>
           {!flat && hangs && <TurnToggle />}
           <div className={styles.save}>

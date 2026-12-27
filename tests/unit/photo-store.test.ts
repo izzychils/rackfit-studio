@@ -20,7 +20,7 @@ function setup(api: Partial<PhotoApi>) {
   const full: PhotoApi = {
     start: async () => view('job'),
     check: async (id) => ready(id),
-    status: async () => ({ mode: 'live', remaining: 3 }),
+    status: async () => ({ mode: 'live', remaining: 3, signInFirst: false }),
     clear: async () => {},
     ...api,
   };
@@ -95,7 +95,7 @@ describe('photo try-ons', () => {
         return ready('job');
       },
       check: async (id) => ready(id),
-      status: async () => ({ mode: 'live', remaining: 3 }),
+      status: async () => ({ mode: 'live', remaining: 3, signInFirst: false }),
       clear: async () => {},
     };
     // What a phone sees at http://192.168.x.x: no randomUUID.

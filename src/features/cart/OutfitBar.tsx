@@ -1,46 +1,39 @@
 import { useState } from 'react';
 import { Button, ButtonLink, Dialog } from '@/components/ui';
-import { catalog } from '@/content';
 import type { Selection } from '@/domain/catalog/catalog';
-import { formatKobo, toKobo } from '@/domain/shop/money';
-import { variantId } from '@/domain/shop/variant';
+import { formatPrice, totalPrice } from '@/domain/catalog/price';
+import { variantKey } from '@/domain/shop/cart';
 import styles from './OutfitBar.module.css';
-import { useCartStore } from './store';
-import { useStockLeft } from './stock';
+import { isForSale, wanted } from './stock';
+import { useAdd, useCartStore } from './store';
 
-const idOf = ({ product, colorway, size }: Selection) =>
-  variantId({ productId: product.id, colorId: colorway.id, sizeId: size.id });
 const named = ({ product, size }: Selection) => (product.sizes.length > 1 ? `${product.name} in ${size.label}` : product.name);
 
 /** The outfit as one thing to buy. Pressing twice never puts a piece in twice. */
 export function OutfitBar({ pieces: outfit, plain = false }: { pieces: readonly Selection[]; plain?: boolean }) {
-  const left = useStockLeft();
-  const { busy, failure, add } = useCartStore();
+  const { busy, failure, landed } = useCartStore();
+  const add = useAdd();
   const [asking, setAsking] = useState(false);
   const [added, setAdded] = useState<{ pieces: string; note: string } | null>(null);
+  const ready = outfit.filter(isForSale);
+  const missing = outfit.filter((s) => !isForSale(s));
   // By what is in it. The list itself is made again every time the room is drawn.
-  const pieces = outfit.map(idOf).join(' ');
-
-  const canBuy = (s: Selection) => s.product.price !== null && s.size.available && catalog.find(s.product.id) && left(s) !== 0;
-  const ready = outfit.filter(canBuy);
-  const missing = outfit.filter((s) => !canBuy(s));
-  const total = ready.reduce((sum, s) => sum + toKobo(s.product.price?.amount ?? 0), 0);
-  const done = added?.pieces === pieces;
+  const keys = ready.map((s) => variantKey(wanted(s)));
+  const pieces = keys.join(' ');
+  const total = totalPrice(ready.map((s) => s.product.price));
+  const price = total ? formatPrice(total) : '';
+  const arrived = keys.length > 0 && keys.every((k) => landed.includes(k));
+  const note = added?.pieces === pieces ? added.note : arrived ? 'Everything is in your cart.' : null;
+  const done = note !== null;
   if (outfit.length === 0) return null;
 
   const buy = async () => {
     setAsking(false);
-    try {
-      const { refused } = await add(
-        ready.map((s) => ({ variantId: idOf(s) })),
-        'ensure',
-      );
-      const note =
-        refused.length > 0 ? refused.map((r) => `${r.name} was left out. ${r.reason}`).join(' ') : 'Everything is in your cart.';
-      setAdded({ pieces, note });
-    } catch {
-      // The store keeps the message, and it is shown below.
-    }
+    const refused = await add(ready.map(wanted), 'ensure');
+    // Without an answer the store keeps the message, and it is shown below.
+    if (!refused) return;
+    const left = refused.map((r) => `${r.name} was left out. ${r.reason}`).join(' ');
+    setAdded({ pieces, note: left || 'Everything is in your cart.' });
   };
 
   return (
@@ -50,7 +43,7 @@ export function OutfitBar({ pieces: outfit, plain = false }: { pieces: readonly 
           {ready.length} {ready.length === 1 ? 'piece' : 'pieces'}
           {missing.length > 0 && `, ${missing.length} sold out`}
         </p>
-        <b className="numeric">{formatKobo(total)}</b>
+        <b className="numeric">{price}</b>
       </div>
       {done ? (
         <ButtonLink href="/cart" tone="accent" icon="check">
@@ -66,7 +59,7 @@ export function OutfitBar({ pieces: outfit, plain = false }: { pieces: readonly 
         </Button>
       )}
       <p role="status" className={failure && !done ? styles.failure : styles.note}>
-        {done ? added.note : failure}
+        {note ?? failure}
       </p>
       {asking && (
         <Dialog
@@ -85,7 +78,7 @@ export function OutfitBar({ pieces: outfit, plain = false }: { pieces: readonly 
         >
           <p>
             {missing.map(named).join(' and ')} {missing.length > 1 ? 'are' : 'is'} sold out. The other {ready.length} can go in
-            your cart for {formatKobo(total)}.
+            your cart{price && ` for ${price}`}.
           </p>
         </Dialog>
       )}

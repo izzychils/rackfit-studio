@@ -24,7 +24,7 @@ interface Shirt {
 /** Carries artwork from the flat canvas to the cloth, one texture per side. */
 export function usePrint(shoulderHeight: number): {
   print: Print | null;
-  draw: (side: Side, art: HTMLCanvasElement) => void;
+  draw: (side: Side, art: CanvasImageSource) => void;
   version: number;
 } {
   const [shirt] = useState<Shirt | null>(() => {
@@ -43,7 +43,7 @@ export function usePrint(shoulderHeight: number): {
   useEffect(() => () => SIDES.forEach((s) => shirt?.sides[s].dispose()), [shirt]);
 
   const draw = useCallback(
-    (side: Side, art: HTMLCanvasElement) => {
+    (side: Side, art: CanvasImageSource) => {
       if (!shirt) return;
       stamp(shirt.sides[side], art);
       setVersion((v) => v + 1);
@@ -54,7 +54,7 @@ export function usePrint(shoulderHeight: number): {
   return { print: shirt?.print ?? null, draw, version: version + shoulderHeight };
 }
 
-function stamp(texture: CanvasTexture, art: HTMLCanvasElement): void {
+function stamp(texture: CanvasTexture, art: CanvasImageSource): void {
   const target = texture.image as HTMLCanvasElement;
   const context = target.getContext('2d');
   if (!context) return;

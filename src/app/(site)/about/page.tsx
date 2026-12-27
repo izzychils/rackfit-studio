@@ -6,7 +6,7 @@ import { ButtonLink } from '@/components/ui';
 import { LOOKS } from '@/content/outfits';
 import { anySamplePrice } from '@/domain/catalog/price';
 import { lookStill } from '@/features/looks/wear';
-import { loadCatalog } from '@/server/live-catalogue';
+import { loadCatalog } from '@/content/live';
 import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'About', description: 'Why RackFit exists and what it is made of.' };

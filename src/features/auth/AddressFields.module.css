@@ -1,0 +1,52 @@
+.fields {
+  display: grid;
+  gap: 16px;
+}
+
+.state {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.state label {
+  font-size: var(--text-s);
+  font-weight: 560;
+}
+
+.state select {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  font: inherit;
+}
+
+.state select:hover {
+  border-color: var(--border-strong);
+}
+
+.state select:focus-visible {
+  border-color: var(--accent);
+}
+
+.state select[aria-invalid='true'] {
+  border-color: var(--alert);
+}
+
+.state p {
+  color: var(--alert);
+  font-size: var(--text-s);
+}
+
+@media (min-width: 640px) {
+  .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,6 +1,7 @@
 .select {
   position: relative;
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   border: var(--border-width) solid var(--border);
   border-radius: var(--pill);
@@ -23,6 +24,7 @@
 }
 
 .select select {
+  min-width: 0;
   min-height: 44px;
   padding: 0 40px 0 8px;
   border: 0;

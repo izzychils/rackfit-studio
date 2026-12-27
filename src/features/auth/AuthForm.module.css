@@ -32,19 +32,28 @@
   font-size: var(--text-s);
 }
 
-.or {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--ink-3);
+.slow:empty {
+  display: none;
+}
+
+.slow,
+.again p {
+  color: var(--ink-2);
   font-size: var(--text-s);
 }
 
-.or::before,
-.or::after {
-  content: '';
-  flex: 1;
-  border-top: var(--border-width) solid var(--border);
+.again {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.form .again button {
+  margin: 0;
+}
+
+.again p:empty {
+  display: none;
 }
 
 .other {

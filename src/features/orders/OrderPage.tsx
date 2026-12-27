@@ -2,127 +2,140 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Button, ButtonLink, Card, EmptyState, Skeleton } from '@/components/ui';
-import type { Order } from '@/domain/shop/contract';
-import { formatWindow } from '@/domain/shop/delivery';
-import { canRetry } from '@/domain/shop/order-status';
-import { checkoutApi } from '@/features/cart/api';
+import { Button, ButtonLink, Card, Dialog, EmptyState, Skeleton } from '@/components/ui';
+import { formatPrice } from '@/domain/catalog/price';
+import type { Order } from '@/domain/shop/order';
+import { stateLabel } from '@/domain/shop/states';
+import { SignInFirst } from '@/features/auth/SignInFirst';
+import { useAccount } from '@/features/auth/store';
 import { useCartStore } from '@/features/cart/store';
 import { Totals } from '@/features/cart/Totals';
 import { OrderLines } from '@/features/checkout/OrderLines';
-import { ApiFailure } from '@/lib/api';
+import { ApiFailure, messageOf } from '@/lib/api';
+import { orderApi } from './api';
 import styles from './OrderPage.module.css';
 import { OrderSteps } from './OrderSteps';
-import { headlineFor } from './words';
+import { headlineFor, isWaiting } from './words';
 
-/** While the payment company is still deciding, ask again, for about two minutes. */
-const ASK_MS = 4000;
-const ASK_TIMES = 30;
-
-/** The receipt, and afterwards the place to see where the parcel is. */
-export function OrderPage({ token }: { token: string }) {
+/** The receipt, and afterwards the place to see where the parcel is. Emails link here. */
+export function OrderPage({ id }: { id: string }) {
+  const account = useAccount();
   const [order, setOrder] = useState<Order | null>(null);
-  const [failure, setFailure] = useState<ApiFailure | null>(null);
-  const [paying, setPaying] = useState(false);
-  const [asked, setAsked] = useState(0);
+  const [failure, setFailure] = useState<{ text: string; missing: boolean } | null>(null);
+  const [busy, setBusy] = useState<'pay' | 'cancel' | null>(null);
+  const [asking, setAsking] = useState(false);
 
   const load = useCallback(
     () =>
-      checkoutApi.order(token).then(
+      orderApi.read(id).then(
         (next) => {
           setOrder(next);
           setFailure(null);
         },
-        (error: unknown) => setFailure(error instanceof ApiFailure ? error : new ApiFailure(0, 'Something went wrong.')),
+        (error: unknown) =>
+          setFailure({
+            text: messageOf(error),
+            missing: error instanceof ApiFailure && error.code !== 'NOT_OPEN' && error.status === 404,
+          }),
       ),
-    [token],
+    [id],
   );
-  useEffect(() => void load(), [load]);
-  const paid = order?.paymentStatus === 'paid';
+  const member = account?.id;
   useEffect(() => {
-    // What was paid for has left the cart.
-    if (paid) void useCartStore.getState().load();
-  }, [paid]);
-  const waiting = order?.paymentStatus === 'pending';
-  useEffect(() => {
-    if (!waiting || asked >= ASK_TIMES) return;
-    const timer = setTimeout(() => void load().then(() => setAsked((n) => n + 1)), ASK_MS);
-    return () => clearTimeout(timer);
-  }, [waiting, asked, load]);
+    if (member) void load();
+  }, [member, load]);
 
+  if (account === null)
+    return (
+      <SignInFirst whole icon="lock" title="Sign in to see this order">
+        Orders can only be opened by the account that made them.
+      </SignInFirst>
+    );
   if (!order)
     return failure ? (
       <EmptyState
+        whole
         icon="alert"
-        title={failure.status === 404 ? 'We could not find that order' : 'The order did not load'}
+        title={failure.missing ? 'We could not find that order' : 'The order did not load'}
         action={
-          failure.status === 404 ? (
-            <ButtonLink href="/shop">Back to the shop</ButtonLink>
+          failure.missing ? (
+            <ButtonLink href="/orders">See all your orders</ButtonLink>
           ) : (
             <Button onClick={() => void load()}>Try again</Button>
           )
         }
       >
-        {failure.status === 404 ? 'Check the link. It has to be the whole address.' : failure.message}
+        {failure.missing ? 'Check the link, and that you are signed in with the right account.' : failure.text}
       </EmptyState>
     ) : (
       <Skeleton height={360} />
     );
 
-  const payAgain = async () => {
-    setPaying(true);
+  const act = async (what: 'pay' | 'cancel', work: () => Promise<void>) => {
+    setBusy(what);
+    setFailure(null);
     try {
-      window.location.assign((await checkoutApi.retry(token)).url);
+      await work();
     } catch (error) {
-      setFailure(error instanceof ApiFailure ? error : new ApiFailure(0, 'Something went wrong. Nothing was charged.'));
-      setPaying(false);
-      void load();
+      await load();
+      setFailure({ text: messageOf(error), missing: false });
     }
+    setBusy(null);
+  };
+  const pay = () => act('pay', async () => window.location.assign(await orderApi.pay(id)));
+  const cancel = () => {
+    setAsking(false);
+    return act('cancel', async () => {
+      await orderApi.cancel(id);
+      await load();
+      void useCartStore.getState().load();
+    });
   };
   const { title, text } = headlineFor(order);
-  const { address, support } = order;
+  const { address } = order;
 
   return (
     <div className={styles.page}>
       <div className={styles.main}>
-        {order.practice && <p className={styles.practice}>Practice order. No money moved, and nothing will be sent.</p>}
         <div className={styles.head} role="status">
           <h1 className="display">{title}</h1>
           <p>{text}</p>
           <p className={styles.number}>
             Order <strong className="numeric">{order.number}</strong>
           </p>
+          {order.refund !== null && (
+            <p>
+              We sent back <strong className="numeric">{formatPrice({ amount: order.refund, currency: order.currency })}</strong>.
+            </p>
+          )}
         </div>
         {failure && (
           <p className={styles.failure} role="alert">
-            {failure.message}
+            {failure.text}
           </p>
         )}
-        {canRetry(order.paymentStatus) && order.status !== 'cancelled' && (
-          <Button size="large" disabled={paying} onClick={() => void payAgain()}>
-            {paying ? 'Opening the payment page…' : order.paymentStatus === 'pending' ? 'Finish paying' : 'Try paying again'}
-          </Button>
+        {isWaiting(order) && (
+          <div className={styles.actions}>
+            <Button size="large" icon="lock" disabled={busy !== null} onClick={() => void pay()}>
+              {busy === 'pay' ? 'Opening the payment page…' : 'Pay now'}
+            </Button>
+            <Button size="large" tone="secondary" disabled={busy !== null} onClick={() => setAsking(true)}>
+              {busy === 'cancel' ? 'Cancelling…' : 'Cancel the order'}
+            </Button>
+          </div>
         )}
         <OrderSteps order={order} />
         <section className={styles.where}>
           <div>
-            <h2>Arrives</h2>
-            <p>
-              {formatWindow({ from: order.etaFrom, to: order.etaTo })}
-              <br />
-              {order.delivery.name}
-            </p>
-          </div>
-          <div>
             <h2>Going to</h2>
             <p>
-              {order.name}, {order.phone}
+              {address.name}, {address.phone}
               <br />
-              {address.street}, {address.city}, {address.state}
-              {address.note && (
+              {address.street}, {address.city}, {stateLabel(address.state)}
+              {order.note && (
                 <>
                   <br />
-                  {address.note}
+                  {order.note}
                 </>
               )}
             </p>
@@ -130,34 +143,35 @@ export function OrderPage({ token }: { token: string }) {
           <div>
             <h2>Need help?</h2>
             <p>
-              {support.email ? (
-                <a href={`mailto:${support.email}?subject=Order%20${order.number}`}>{support.email}</a>
-              ) : (
-                <Link href="/help">Read the help page</Link>
-              )}
-              {support.phone && (
-                <>
-                  <br />
-                  <a href={`tel:${support.phone}`}>{support.phone}</a>
-                </>
-              )}
+              <Link href="/help">Read the help page</Link>
             </p>
           </div>
         </section>
       </div>
       <Card className={styles.summary!}>
-        <h2>{paid ? 'Receipt' : 'Order'}</h2>
-        <OrderLines
-          lines={order.lines.map((l) => ({ ...l, eachKobo: l.unitKobo + l.designFeeKobo, designed: l.designId !== null }))}
-        />
-        <Totals totals={order.totals} tax={order.tax} code={order.code} label={paid ? 'Paid' : 'To pay'} />
-        <p className={styles.quiet}>
-          Keep this page’s address: it is the only way back to the order without an account. We do not send emails yet.
-        </p>
+        <h2>{order.paid ? 'Receipt' : 'Order'}</h2>
+        <OrderLines lines={order.lines} currency={order.currency} />
+        <Totals sums={order} label={order.paid ? 'Paid' : 'To pay'} />
         <Button tone="secondary" icon="download" block onClick={() => window.print()}>
           Print or save as PDF
         </Button>
       </Card>
+      {asking && (
+        <Dialog
+          title="Cancel this order?"
+          onClose={() => setAsking(false)}
+          actions={
+            <>
+              <Button onClick={() => void cancel()}>Yes, cancel it</Button>
+              <Button tone="secondary" onClick={() => setAsking(false)}>
+                Keep it
+              </Button>
+            </>
+          }
+        >
+          <p>The pieces go back on the rail, and somebody else can buy them. Nothing has been charged.</p>
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -8,8 +8,11 @@ import {
   type TryOnView,
 } from '@/domain/try-on/contract';
 import { FAILURES } from '@/domain/try-on/failures';
-import { API, tryOnWireSchema } from '@/domain/try-on/wire';
-import { ApiFailure, callApi } from '@/lib/api';
+import { tryOnWireSchema } from '@/domain/try-on/wire';
+import { authApi } from '@/features/auth/client';
+import { useAuth } from '@/features/auth/store';
+import { ApiFailure } from '@/lib/api';
+import { shop } from '@/lib/shop-api';
 
 /** A failure the shopper can read, whichever side it came from. */
 export class PhotoFailure extends Error {
@@ -37,40 +40,54 @@ function explain(error: unknown): unknown {
   return new PhotoFailure(code, FAILURES[code].message, FAILURES[code].retryable);
 }
 
-async function request<T>(path: string, init: RequestInit, schema: ZodType<T>): Promise<T> {
+async function request<T>(path: string, schema: ZodType<T>, call: Parameters<typeof shop>[2] = {}): Promise<T> {
   try {
-    // A try-on carries a key of its own, so sending it twice still spends one credit.
-    return await callApi(`${API}${path}`, init, schema, { repeatable: true });
+    return await shop(path, schema, call);
   } catch (error) {
     throw explain(error);
   }
 }
 
+/** A photo, or an earlier try-on of the same photo, which saves sending it again. */
+export type PhotoSource = Blob | { previousId: string };
+
 export interface PhotoApi {
-  start(input: { variantId: string; key: string; photo: Blob; signal: AbortSignal }): Promise<TryOnView>;
+  start(input: { variantId: string; key: string; photo: PhotoSource; signal: AbortSignal }): Promise<TryOnView>;
   check(id: string, signal?: AbortSignal): Promise<TryOnView>;
   status(): Promise<PhotoStatus>;
   clear(): Promise<void>;
 }
 
+const readStatus = () => request('/photo-status', photoStatusSchema);
+
 export const photoApi: PhotoApi = {
   start({ variantId, key, photo, signal }) {
     const body = new FormData();
-    body.set('photo', photo, 'photo.jpg');
+    if (photo instanceof Blob) body.set('photo', photo, 'photo.jpg');
+    else body.set('previous_try_on_id', photo.previousId);
     body.set('variant_id', variantId);
     body.set('idempotency_key', key);
     body.set('adult', 'true');
     body.set('photo_rights', 'true');
     body.set('consent_version', CONSENT_VERSION);
-    return request('/try-ons', { method: 'POST', body, signal }, tryOnWireSchema);
+    // It carries a key of its own, so sending it twice still spends one credit.
+    return request('/try-ons', tryOnWireSchema, { method: 'POST', body, signal, repeatable: true });
   },
-  check: (id, signal) => request(`/try-ons/${encodeURIComponent(id)}`, signal ? { signal } : {}, tryOnWireSchema),
-  status: () => request('/photo-status', {}, photoStatusSchema),
+  check: (id, signal) => request(`/try-ons/${encodeURIComponent(id)}`, tryOnWireSchema, { signal }),
+  async status() {
+    const status = await readStatus();
+    if (!status.signInFirst || !useAuth.getState().account) return status;
+    // This address answers everybody, so it does not say that a session only needs renewing.
+    await authApi.current().catch(() => undefined);
+    return readStatus();
+  },
   async clear() {
     try {
-      await request('/session-media', { method: 'DELETE' }, z.object({ cleared: z.number() }));
-    } catch {
-      throw new PhotoFailure('INTERNAL', 'Your session could not be cleared. Try again in a moment.', true);
+      await request('/session-media', z.object({ cleared: z.number() }), { method: 'DELETE' });
+    } catch (error) {
+      // Nobody is signed in, so there is nothing of theirs to clear.
+      if (error instanceof PhotoFailure && error.code === 'SESSION_REQUIRED') return;
+      throw new PhotoFailure('INTERNAL', 'Your results could not be cleared. Try again in a moment.', true);
     }
   },
 };

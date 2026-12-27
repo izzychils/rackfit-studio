@@ -1,31 +1,36 @@
-import type { Order } from '@/domain/shop/contract';
-import { ORDER_LABEL, type OrderStatus } from '@/domain/shop/order-status';
+import type { Order, OrderStatus } from '@/domain/shop/order';
 import styles from './OrderSteps.module.css';
+import { historyOf } from './words';
 
-const STEPS: readonly OrderStatus[] = ['new', 'processing', 'dispatched', 'delivered'];
+const STEPS: readonly { id: OrderStatus; label: string }[] = [
+  { id: 'processing', label: 'Placed' },
+  { id: 'paid', label: 'Paid' },
+  { id: 'shipped', label: 'On its way' },
+  { id: 'delivered', label: 'Delivered' },
+];
 
 const when = (at: string) =>
   new Date(at).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** How far along it is, then everything that happened, newest first. */
-export function OrderSteps({ order }: { order: Pick<Order, 'status' | 'events'> }) {
-  const at = STEPS.indexOf(order.status);
+export function OrderSteps({ order }: { order: Order }) {
+  const at = STEPS.findIndex((s) => s.id === order.status);
   return (
     <section className={styles.steps} aria-label="Progress">
       {at >= 0 && (
         <ol className={styles.line}>
           {STEPS.map((step, i) => (
-            <li key={step} data-done={i <= at} aria-current={i === at ? 'step' : undefined}>
-              {ORDER_LABEL[step]}
+            <li key={step.id} data-done={i <= at} aria-current={i === at ? 'step' : undefined}>
+              {step.label}
             </li>
           ))}
         </ol>
       )}
       <ul className={styles.events}>
-        {order.events.map((e) => (
-          <li key={e.id}>
+        {historyOf(order).map((e) => (
+          <li key={e.text}>
             <time dateTime={e.at}>{when(e.at)}</time>
-            <span>{e.message}</span>
+            <span>{e.text}</span>
           </li>
         ))}
       </ul>

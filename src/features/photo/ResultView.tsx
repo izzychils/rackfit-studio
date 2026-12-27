@@ -74,7 +74,7 @@ export function ResultView({
         </div>
         <figcaption>
           {view.simulated ? (
-            <strong>This is a development stand-in. Clothsy was not called.</strong>
+            <strong>This is a practice picture. Clothsy was not called.</strong>
           ) : (
             <>
               <strong>

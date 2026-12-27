@@ -1,0 +1,39 @@
+.address {
+  display: grid;
+  gap: 4px;
+  font-style: normal;
+}
+
+.address em {
+  color: var(--ink-2);
+  font-style: normal;
+}
+
+.address span {
+  overflow-wrap: anywhere;
+}
+
+.events {
+  display: grid;
+  gap: 14px;
+}
+
+.events li {
+  display: grid;
+  gap: 2px;
+  padding-left: 16px;
+  border-left: 3px solid var(--border);
+}
+
+.events li:first-child {
+  border-color: var(--accent);
+}
+
+.events strong {
+  font-weight: 560;
+}
+
+.events span {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}

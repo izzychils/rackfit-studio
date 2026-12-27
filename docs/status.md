@@ -1,47 +1,38 @@
 # Status
 
-Last updated 26 December 2026.
+Last updated 27 December 2026.
 
-## Phase 2: one fitting room, one checkout
+## The website and the API are two repositories
 
-Every release gate from the brief, and the tests that hold it. `npm test` runs the unit tests, `npm run test:e2e` and `npm run test:connected` the journeys.
+This one is only the website. The shop that used to run inside it (its database, payments, staff roles and photo server) is gone, and the three API guides are applied instead: Photo Try-on & Products, Shop, and Admin Dashboard.
 
-| Gate   | What has to be true                                                                      | Held by                                                          |
-| ------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| ST-01  | A top, bottoms, shoes and a hat survive a reload and a visit to the designer             | `e2e/studio`, `unit/outfit`                                      |
-| FIT-01 | Moving the body updates the measurements and the fit. A missing chart is admitted        | `e2e/studio`, `e2e/dashboard`, `unit/fit-engine`                 |
-| DS-01  | Snapping, undo, positions that survive resizing, no grid in the artwork, a checked area  | `e2e/design`, `unit/placement`, `unit/shop/cart`                 |
-| CO-01  | Shop, studio and design pieces share a cart. The total is the server's. Sold out blocks  | `e2e/shop`, `unit/shop/cart`, `unit/shop/checkout`               |
-| CO-02  | New fees reach new quotes and never an order that was placed                             | `e2e/dashboard`, `unit/shop/checkout`                            |
-| PAY-01 | Reference, amount and currency are verified. A repeated webhook changes nothing          | `connected/paystack`, `unit/shop/checkout`, `unit/shop/paystack` |
-| PAY-02 | Cancelled and failed payments can be retried. Expiry returns the stock. Late money waits | `connected/paystack`, `unit/shop/checkout`                       |
-| AD-01  | Staff publish, count stock and move orders. A wrong role is refused. All of it is logged | `e2e/dashboard`, `unit/shop/admin`                               |
-| QA-01  | Checkout works on a phone and by keyboard. Failures keep what was entered                | `e2e/shop` and `e2e/access` on a phone-sized screen              |
+| Part                     | What works                                                                                          | Held by                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Accounts                 | Sign-up with a code, sign-in, forgotten password, details, address, sessions that renew themselves  | `e2e/shop`, `e2e/access`, `unit/auth` |
+| Cart and checkout        | Pieces and outfits, sold-out and changed prices, Paystack, declined and unfinished payments, orders | `e2e/shop`, `unit/guide-examples`     |
+| Saved pieces and body    | They move to the account. The body only when somebody asks for it                                   | `e2e/shop`, `e2e/studio`              |
+| Designs and the lookbook | Drafts, publishing, likes, reports, on the mannequin and on a photo                                 | `e2e/design`                          |
+| Photo try-on             | Consent, tries left, progress, results by colour, removal                                           | `e2e/studio`, `unit/photo-store`      |
+| Dashboard                | Products, pictures, prices, stock, orders, refunds, customers, designs, try-ons, team, settings     | `e2e/dashboard`, `unit/product-form`  |
+| Everybody can use it     | Every page checked by axe and at 360 pixels wide, the checkout by keyboard alone                    | `e2e/access`, `e2e/dashboard`         |
 
-### Speed with the shop added
+### What the old shop had and the API does not
 
-On the same laptop as the Phase 1 numbers below, production build, 1440 × 900, second visit to a running server:
+These went away with the server, because the guides have no address for them: a cart without an account, buying a tee with a design on it, delivery fees and dates by state, discount codes, staff roles other than admin and super admin, a record of every change, closed days, editing categories, and deleting your own account.
 
-| Page               | Transferred | Main content | Page held up | Frames a second |
-| ------------------ | ----------- | ------------ | ------------ | --------------- |
-| Landing            | 2.2 MB      | 0.8 s        | 0.5 s        | 61              |
-| Shop               | 1.5 MB      | 0.8 s        | 0.4 s        | 62              |
-| Rack               | 1.7 MB      | 0.4 s        | 0.5 s        | 47              |
-| Avatar with outfit | 1.6 MB      | 1.0 s        | 0.7 s        | 61              |
-| Designer           | 1.2 MB      | 1.0 s        | 0.4 s        | 61              |
-| Cart and checkout  | 0.9 MB      | 0.3 s        | 0.1 s        | 61              |
+### Not said in the guides
 
-### Not verified in Phase 2
+A few replies are described in words only: whether a list comes bare or under a name, and the fields of low stock, customers, payments on an order and reports on a design. The site accepts the likely spellings (`domain/wire.ts`, `features/admin/api`). Check these four screens first once the real API answers.
 
-- [ ] **Real Paystack.** No key was available. The adapter follows Paystack's documentation and was tested against a stand-in (`tests/stand-in/paystack.ts`), including the page, the signature and the webhook. Do one paid, one declined and one closed payment with a test key before showing it to anyone.
-- [ ] **A hosted Postgres.** The same SQL runs on the Postgres inside Node. No hosted database was available.
-- [ ] **Prices, stock, delivery fees, days and VAT** are placeholders. Set the real ones in the dashboard.
+## The live API
 
-### Not in Phase 2
+Checked on 27 December. `https://api-rackfit-studio.onrender.com` runs an older version than the guides describe:
 
-- **No email.** No receipts, no password reset. The order page is the receipt.
-- **No virus scanner.** Pictures are decoded and drawn again, which drops anything hidden in the file.
-- **From the brief's later list:** live payments, more sellers, commissions, split payouts, couriers, returns, cloth simulation in the browser.
+- `GET /products` answers 500, so the shop shows its built-in pieces.
+- `/auth`, `/me`, `/cart`, `/orders`, `/lookbook`, `/admin/orders` and `/admin/settings` answer 404, so those pages say they are not open yet.
+- Health, photo status and the dashboard's sign-in answer.
+
+Nothing has to change here when the new version is deployed. Then follow "Connect it to the API" in the [README](../README.md).
 
 # Phase 1, against the PRD
 
@@ -58,9 +49,8 @@ On the same laptop as the Phase 1 numbers below, production build, 1440 × 900, 
 | Size finder on the landing page                         | `/`, "Which size is yours?"                              |
 | Body presets, volume, four measurements, finishes       | "Body" in the avatar room                                |
 | Guided camera still, countdown, retake, upload          | "Try it on my photo"                                     |
-| Clothsy integration: upload, start, poll, errors, quota | The Python API, or `src/server` without it               |
-| The API's dashboard: products, pictures, try-ons, team  | `/admin/service`, once an API is connected               |
-| Products and prices from the API                        | Everywhere, once an API is connected                     |
+| Clothsy integration: upload, start, poll, errors, quota | The RackFit API. This site shows each step               |
+| Products, prices and stock from the API                 | Everywhere                                               |
 | Shoe shelf, hero sneaker, shoes on the avatar           | "Shoes"                                                  |
 | Foot length lookup in the brand's own chart (P1)        | Any shoe                                                 |
 | Trousers and skirts on the avatar (P1)                  | "Bottoms"                                                |
@@ -68,12 +58,12 @@ On the same laptop as the Phase 1 numbers below, production build, 1440 × 900, 
 | Landing, shop, product, lookbook, about and help pages  | The header and footer                                    |
 | Whole outfits on the avatar                             | "Dress the whole outfit", `/lookbook`                    |
 | Tee designer                                            | `/design`                                                |
-| Accounts, and carrying on as a guest                    | `/sign-in`, `/sign-up`, `/account`                       |
+| Accounts. The studio works without one                  | `/sign-in`, `/sign-up`, `/account`                       |
 | Consent, session-only access, delete                    | Photo room, and `/privacy`                               |
 
 ## Measured
 
-On a laptop with integrated Intel graphics, production build, 1440 × 900 screen:
+On a laptop with integrated Intel graphics, production build, 1440 × 900 screen. This was before the shop moved to the API, and it has not been measured again since:
 
 |                                                           | Budget | Result       |
 | --------------------------------------------------------- | ------ | ------------ |
@@ -94,11 +84,12 @@ This is encouraging, but it is not a phone. See below.
 
 These need something this machine did not have. Do them before relying on them.
 
-- [ ] **The real Python API.** Its public address answered "Domain not connected". The shop and the dashboard were tested against a stand-in written from the API guides (`tests/stand-in`), not the API itself.
-- [ ] **A real Clothsy call.** No team key was available. The client follows the published API and is tested against recorded shapes, but it has never spoken to the live service.
+- [ ] **The new API itself.** Everything was tested against a stand-in written from the three guides (`tests/stand-in`), and against the samples printed in them (`unit/guide-examples`).
+- [ ] **Real Paystack.** Do one paid, one declined and one closed payment with a test key before showing it to anyone.
+- [ ] **Real emails** with the six-digit codes.
+- [ ] **A real Clothsy call** from this site, on an account.
 - [ ] **A real phone.** It was checked in Chromium at phone sizes. Frame rate on a mid-range Android, and anything on iOS Safari, is unmeasured.
 - [ ] **A real camera.** Denial, start and stop are tested with a stand-in stream.
-- [ ] **Shared storage.** The Redis adapter is tested against its protocol, not a running database.
 - [ ] **Clothsy on rendered stills.** Garment pictures are 3D renders, not photographs. Check early that Clothsy accepts them and keeps the colour.
 
 ## Left out on purpose

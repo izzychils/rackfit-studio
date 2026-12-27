@@ -14,7 +14,7 @@ interface SaveButtonProps {
 
 export function SaveButton({ ids, name, className }: SaveButtonProps) {
   const { pieces, load, toggle } = useSavedStore();
-  useEffect(load, [load]);
+  useEffect(() => void load(), [load]);
   const saved = isSaved(pieces, ids);
   return (
     <IconButton

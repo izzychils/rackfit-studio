@@ -72,6 +72,12 @@
   text-align: right;
 }
 
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .picture {
   display: grid;
   place-items: center;

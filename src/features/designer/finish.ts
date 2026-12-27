@@ -1,18 +1,17 @@
-import type { DesignDocument, SavedDesign } from '@/domain/shop/contract';
-import { savedDesignSchema } from '@/domain/shop/contract';
-import { isInside } from '@/domain/shop/placement';
-import { callShop } from '@/features/cart/api';
+import { isInside } from '@/domain/design/placement';
 import { ARTBOARD, PRINT_CM, SIDES, type Side } from './artboard';
-import { isEmpty, type Sheet, type Sheets } from './draft';
+import { isEmpty, type Sheets } from './draft';
 import { markOf } from './objects';
-import { shirtShape } from './shirt-shape';
 
-/** Hosts refuse requests over about 4.5 MB, so all the pictures together stay under this. */
+/** Hosts on the way can refuse more than about 4.5 MB, so everything together stays under this. */
 const MOST_BYTES = 4_000_000;
-const SHARPNESS = [4.5, 3.5, 2.5];
+/** Pixels per canvas unit, sharpest first. The first that fits is used. */
+const SHARPNESS = [4, 3, 2, 1.4];
+
+type Draw = (sharpness: number) => HTMLCanvasElement;
 
 export interface Finished {
-  sides: Partial<Record<Side, { marks: ReturnType<typeof markOf>[]; art: (sharpness: number) => HTMLCanvasElement }>>;
+  sides: Partial<Record<Side, Draw>>;
   /** Sides with something hanging over the edge. */
   outside: Side[];
 }
@@ -22,67 +21,79 @@ export async function finish(sheets: Sheets): Promise<Finished> {
   const { StaticCanvas } = await import('fabric');
   const made: Finished = { sides: {}, outside: [] };
   for (const side of SIDES) {
-    const sheet: Sheet | undefined = sheets[side];
-    if (isEmpty(sheet)) continue;
+    const sheet = sheets[side];
+    if (!sheet || isEmpty(sheet)) continue;
     const canvas = new StaticCanvas(undefined, { ...ARTBOARD });
-    await canvas.loadFromJSON(sheet!);
+    await canvas.loadFromJSON(sheet);
     canvas.renderAll();
-    const marks = canvas.getObjects().map(markOf);
-    if (!marks.every((m) => isInside(m, PRINT_CM))) made.outside.push(side);
-    made.sides[side] = { marks, art: (sharpness) => canvas.toCanvasElement(sharpness) };
+    if (!canvas.getObjects().every((o, i) => isInside(markOf(o, i), PRINT_CM))) made.outside.push(side);
+    made.sides[side] = (sharpness) => canvas.toCanvasElement(sharpness);
   }
   return made;
 }
 
-// Browsers that cannot write WebP hand back a PNG, which is accepted as well.
-const toBlob = (canvas: HTMLCanvasElement) =>
-  new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('empty'))), 'image/webp', 0.95));
+const toPng = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('empty'))), 'image/png'));
 
-/** The shirt with the design on it, for the cart. */
-function previewOf(side: Side, color: string, art: HTMLCanvasElement): HTMLCanvasElement {
+const PREVIEW_PX = 760;
+/** Where the print sits on our picture of the tee, as shares of the picture. */
+const ON_PICTURE = { x: 0.314, y: 0.222, width: 0.352, height: 0.4224 } as const;
+
+/** The whole tee from the front on a plain background: the card in the lookbook, and what photo try-on is shown. */
+async function previewOf(still: string, art: Draw | undefined): Promise<Blob> {
+  const tee = new Image();
+  tee.src = still;
+  await tee.decode();
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 560;
+  canvas.width = canvas.height = PREVIEW_PX;
   const c = canvas.getContext('2d')!;
-  // 92 cm across, with the neck a little below the top.
-  c.scale(560 / 92, 560 / 92);
-  c.translate(46, 9);
-  const { body, seams, collar } = shirtShape(side);
-  c.fillStyle = color;
-  c.fill(new Path2D(body));
-  c.strokeStyle = 'rgb(24 20 31 / 0.28)';
-  c.lineWidth = 0.25;
-  for (const line of [body, seams, collar]) c.stroke(new Path2D(line));
-  c.drawImage(art, -PRINT_CM.widthCm / 2, 13, PRINT_CM.widthCm, PRINT_CM.heightCm);
-  return canvas;
+  c.fillStyle = '#eeebf2';
+  c.fillRect(0, 0, PREVIEW_PX, PREVIEW_PX);
+  c.drawImage(tee, 0, 0, PREVIEW_PX, PREVIEW_PX);
+  const { x, y, width, height } = ON_PICTURE;
+  if (art) c.drawImage(art(2), x * PREVIEW_PX, y * PREVIEW_PX, width * PREVIEW_PX, height * PREVIEW_PX);
+  return toPng(canvas);
 }
 
-interface Upload {
+interface Drawing {
+  sheets: Sheets;
   finished: Finished;
-  productId: string;
-  parentId: string | null;
-  color: string;
+  /** Our picture of the tee in the colour that was chosen. */
+  still: string;
+  /** Sides that were printed when this was saved last. An empty one has to be sent, or the old print stays. */
+  before: readonly Side[];
 }
 
-/** Saves this version of the design on the server, with where everything goes. */
-export async function uploadDesign({ finished, productId, parentId, color }: Upload): Promise<SavedDesign> {
-  const sides = Object.entries(finished.sides) as [Side, NonNullable<Finished['sides'][Side]>][];
-  const [first] = sides;
-  if (!first) throw new Error('Add something to print first.');
-  const document: DesignDocument = {
-    areaVersion: 1,
-    sides: Object.fromEntries(sides.map(([side, { marks }]) => [side, { marks }])),
+/** Everything the API keeps about a drawing: both sides to edit, both sides to print, and a picture. */
+export async function drawingFields({
+  sheets,
+  finished,
+  still,
+  before,
+}: Drawing): Promise<[name: string, file: Blob, as: string][]> {
+  const artwork = new Blob([JSON.stringify({ front: sheets.front ?? null, back: sheets.back ?? null })], {
+    type: 'application/json',
+  });
+  const preview = await previewOf(still, finished.sides.front);
+  const nothing: Draw = (sharpness) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = ARTBOARD.width * sharpness;
+    canvas.height = ARTBOARD.height * sharpness;
+    return canvas;
   };
-  const preview = await toBlob(previewOf(first[0], color, first[1].art(2)));
-  let art: [Side, Blob][] = [];
+  const printed = SIDES.flatMap((side) => {
+    const draw = finished.sides[side] ?? (before.includes(side) ? nothing : undefined);
+    return draw ? [{ side, draw }] : [];
+  });
   for (const sharpness of SHARPNESS) {
-    art = await Promise.all(
-      sides.map(async ([side, { art: draw }]): Promise<[Side, Blob]> => [side, await toBlob(draw(sharpness))]),
-    );
-    if (art.reduce((sum, [, b]) => sum + b.size, preview.size) < MOST_BYTES) break;
+    const prints = await Promise.all(printed.map(async ({ side, draw }) => ({ side, blob: await toPng(draw(sharpness)) })));
+    const size = prints.reduce((sum, p) => sum + p.blob.size, artwork.size + preview.size);
+    if (size < MOST_BYTES)
+      return [
+        ['artwork', artwork, 'artwork.json'],
+        ...prints.map(({ side, blob }): [string, Blob, string] => [side, blob, `${side}.png`]),
+        ['preview', preview, 'preview.png'],
+      ];
   }
-  const form = new FormData();
-  form.set('design', JSON.stringify({ productId, parentId, document, mayUse: true }));
-  for (const [side, blob] of art) form.set(side, blob, side);
-  form.set('preview', preview, 'preview');
-  return callShop('/designs', savedDesignSchema, { method: 'POST', body: form });
+  throw new Error('The pictures on this tee are too large together. Use fewer of them, or smaller ones.');
 }

@@ -1,5 +1,5 @@
 import { Catalog } from '../domain/catalog/catalog.ts';
-import { merge, type FeedProduct } from '../domain/catalog/feed.ts';
+import { assortment, unpack, type Packed } from '../domain/catalog/feed.ts';
 import type { Category } from '../domain/catalog/schema.ts';
 import { accessories } from './products/accessories.ts';
 import { dresses } from './products/dresses.ts';
@@ -29,8 +29,8 @@ let applied: string | null = null;
 let version = 0;
 
 /**
- * What the shop sells right now: the wardrobe, updated from the API when one is
- * connected. It is the same for every visitor, so one copy per process is
+ * What the shop sells right now: the API's list, or the wardrobe until it has
+ * one. It is the same for every visitor, so one copy per process is
  * enough. Always read through it, and never keep a product between renders.
  */
 export const catalog = {
@@ -40,22 +40,27 @@ export const catalog = {
   get extras() {
     return selling.extras;
   },
+  /** False while these are the built-in pieces, because the API has not listed any. */
+  get live() {
+    return selling !== wardrobe;
+  },
   /** Goes up when the contents change, for anything worked out from them. */
   get version() {
     return version;
   },
   find: (id: string) => selling.find(id),
-  findExtra: (id: string) => selling.extras.find((p) => p.id === id),
+  listed: (id: string) => selling.listed(id),
   inCategory: (category: Category) => selling.inCategory(category),
   findVariant: (id: string) => selling.findVariant(id),
   resolve: (ids: Parameters<Catalog['resolve']>[0]) => selling.resolve(ids),
+  pick: (ids: Parameters<Catalog['pick']>[0]) => selling.pick(ids),
 };
 
-/** Puts a fresh list from the API in place. Null means "no API": our own pieces. */
-export function applyFeed(feed: readonly FeedProduct[] | null): void {
+/** Puts a fresh list from the API in place. Null means it did not answer: our own pieces. */
+export function applyFeed(feed: readonly Packed[] | null): void {
   const key = JSON.stringify(feed);
   if (key === applied) return;
   applied = key;
-  selling = merge(wardrobe, feed);
+  selling = assortment(wardrobe, feed && unpack(wardrobe, feed));
   version += 1;
 }

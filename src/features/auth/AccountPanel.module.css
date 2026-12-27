@@ -61,12 +61,6 @@
   }
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .block {
   display: grid;
   grid-column: 1 / -1;
@@ -79,38 +73,9 @@
   gap: 16px;
 }
 
-.state {
+.address {
   display: grid;
-  gap: 7px;
-}
-
-.state label {
-  font-size: var(--text-s);
-  font-weight: 560;
-}
-
-.state select {
-  height: 52px;
-  padding: 0 14px;
-  border: var(--border-width) solid var(--border-strong);
-  border-radius: var(--radius-s);
-  background: var(--card);
-  font: inherit;
-}
-
-.state select:focus-visible {
-  border-color: var(--accent);
-}
-
-.state p {
-  color: var(--alert);
-  font-size: var(--text-s);
-}
-
-.leave {
-  display: grid;
-  gap: 12px;
-  width: 100%;
+  gap: 16px;
 }
 
 .save {

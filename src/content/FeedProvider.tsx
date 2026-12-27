@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { FeedProduct } from '@/domain/catalog/feed';
+import type { Packed } from '@/domain/catalog/feed';
 import { applyFeed } from './index';
 
 /**
@@ -9,7 +9,7 @@ import { applyFeed } from './index';
  * rendering, before anything below reads the catalogue, so the first paint in
  * the browser matches what the server sent.
  */
-export function FeedProvider({ feed, children }: { feed: FeedProduct[] | null; children: ReactNode }) {
+export function FeedProvider({ feed, children }: { feed: Packed[] | null; children: ReactNode }) {
   applyFeed(feed);
   return children;
 }

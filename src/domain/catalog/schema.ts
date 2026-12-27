@@ -55,7 +55,11 @@ export const colorwaySchema = z.object({
   /** False when the shop has no garment picture for photo try-on in this colour. */
   photo: z.boolean().default(true),
   /** Only for a colour added by the seller. Ours have rendered stills. */
-  picture: z.string().optional(),
+  picture: z
+    .string()
+    .nullish()
+    .transform((v) => v ?? undefined)
+    .optional(),
 });
 export type Colorway = z.infer<typeof colorwaySchema>;
 
@@ -110,54 +114,61 @@ export const easeBandSchema = z
   .refine((b) => b.min < b.max, 'ease band min must be below max');
 export type EaseBand = z.infer<typeof easeBandSchema>;
 
-export const productSchema = z
-  .object({
-    id: slug,
-    name: z.string().min(1),
-    category: categorySchema,
-    summary: z.string().min(1),
-    material: z.string().min(1),
-    /** Null when the seller has not said. The UI must not guess. */
-    stretch: z.enum(['none', 'low', 'high']).nullable(),
-    /** A placeholder is a sample price. The shop says so beside it. */
-    price: z.object({ amount: z.number().min(0), currency: z.string().length(3), placeholder: z.boolean() }),
-    hero: z.boolean().default(false),
-    /** Shown as new in the shop. */
-    fresh: z.boolean().default(false),
-    modes: z.array(modeSchema),
-    colorways: z.array(colorwaySchema).min(1),
-    sizes: z.array(sizeSpecSchema).min(1),
-    defaultSizeId: slug,
-    /** Opening A/B comparison. Both must be sizes of this product. */
-    compareSizeIds: z.tuple([slug, slug]).optional(),
-    easeBands: z.partialRecord(z.enum(FIT_POINTS), easeBandSchema).default({}),
-    asset: z.object({
-      kind: assetKindSchema,
-      finish: finishSchema,
-      /** Bumped when geometry changes, so a cached asset is never mismatched. */
-      version: z.number().int().positive(),
-      /** Footwear only: height of foot that cannot be seen inside it. 0 for a slide. */
-      coversFootCm: z.number().min(0).max(40).default(0),
-      /** Size IDs that have their own avatar geometry. */
-      fittedSizeIds: z.array(slug).default([]),
-    }),
-    rights: z.object({ owner: z.string().min(1), license: z.string().min(1) }),
-  })
-  .superRefine((p, ctx) => {
-    const sizeIds = new Set(p.sizes.map((s) => s.id));
-    const fail = (message: string, path: (string | number)[]) => ctx.addIssue({ code: 'custom', message, path });
+/** Every field of a product. The dashboard adds a few of its own to these. */
+export const productFields = {
+  id: slug,
+  name: z.string().min(1),
+  category: categorySchema,
+  summary: z.string().min(1),
+  material: z.string().min(1),
+  /** Null when the seller has not said. The UI must not guess. */
+  stretch: z.enum(['none', 'low', 'high']).nullable(),
+  /** A placeholder is a sample price. The shop says so beside it. */
+  price: z.object({ amount: z.number().min(0), currency: z.string().length(3), placeholder: z.boolean() }),
+  hero: z.boolean().default(false),
+  /** Shown as new in the shop. */
+  fresh: z.boolean().default(false),
+  modes: z.array(modeSchema),
+  colorways: z.array(colorwaySchema).min(1),
+  sizes: z.array(sizeSpecSchema).min(1),
+  defaultSizeId: slug,
+  /** Opening A/B comparison. Both must be sizes of this product. */
+  compareSizeIds: z
+    .tuple([slug, slug])
+    .nullish()
+    .transform((v) => v ?? undefined)
+    .optional(),
+  easeBands: z.partialRecord(z.enum(FIT_POINTS), easeBandSchema).default({}),
+  asset: z.object({
+    kind: assetKindSchema,
+    finish: finishSchema,
+    /** Bumped when geometry changes, so a cached asset is never mismatched. */
+    version: z.number().int().positive(),
+    /** Footwear only: height of foot that cannot be seen inside it. 0 for a slide. */
+    coversFootCm: z.number().min(0).max(40).default(0),
+    /** Size IDs that have their own avatar geometry. */
+    fittedSizeIds: z.array(slug).default([]),
+  }),
+  rights: z.object({ owner: z.string().min(1), license: z.string().min(1) }),
+  /** How many are left, by colour and then size. Empty until the shop has said. */
+  stock: z.record(z.string(), z.record(z.string(), z.number())).default({}),
+};
 
-    if (sizeIds.size !== p.sizes.length) fail('duplicate size id', ['sizes']);
-    if (new Set(p.colorways.map((c) => c.id)).size !== p.colorways.length) fail('duplicate colour id', ['colorways']);
-    if (!sizeIds.has(p.defaultSizeId)) fail('defaultSizeId is not one of the sizes', ['defaultSizeId']);
-    for (const id of p.compareSizeIds ?? []) if (!sizeIds.has(id)) fail(`unknown compare size ${id}`, ['compareSizeIds']);
-    for (const id of p.asset.fittedSizeIds) if (!sizeIds.has(id)) fail(`unknown fitted size ${id}`, ['asset', 'fittedSizeIds']);
-    if (p.modes.includes('fit') && !Object.values(p.easeBands).some((b) => b?.critical)) {
-      fail('a product that offers fit guidance needs at least one critical ease band', ['easeBands']);
-    }
-    if (p.modes.includes('photo') && (p.category === 'shoes' || p.category === 'accessories')) {
-      fail('the photo provider documents garments only', ['modes']);
-    }
-  });
+export const productSchema = z.object(productFields).superRefine((p, ctx) => {
+  const sizeIds = new Set(p.sizes.map((s) => s.id));
+  const fail = (message: string, path: (string | number)[]) => ctx.addIssue({ code: 'custom', message, path });
+
+  if (sizeIds.size !== p.sizes.length) fail('duplicate size id', ['sizes']);
+  if (new Set(p.colorways.map((c) => c.id)).size !== p.colorways.length) fail('duplicate colour id', ['colorways']);
+  if (!sizeIds.has(p.defaultSizeId)) fail('defaultSizeId is not one of the sizes', ['defaultSizeId']);
+  for (const id of p.compareSizeIds ?? []) if (!sizeIds.has(id)) fail(`unknown compare size ${id}`, ['compareSizeIds']);
+  for (const id of p.asset.fittedSizeIds) if (!sizeIds.has(id)) fail(`unknown fitted size ${id}`, ['asset', 'fittedSizeIds']);
+  if (p.modes.includes('fit') && !Object.values(p.easeBands).some((b) => b?.critical)) {
+    fail('a product that offers fit guidance needs at least one critical ease band', ['easeBands']);
+  }
+  if (p.modes.includes('photo') && (p.category === 'shoes' || p.category === 'accessories')) {
+    fail('the photo provider documents garments only', ['modes']);
+  }
+});
 export type Product = z.infer<typeof productSchema>;
 export type ProductInput = z.input<typeof productSchema>;

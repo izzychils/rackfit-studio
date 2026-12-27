@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui';
+import { Button, ButtonLink } from '@/components/ui';
 import styles from './PhotoFlow.module.css';
 import { usePhotos, type Attempt } from './store';
 
@@ -29,6 +29,7 @@ export function Progress({
           <h2>No result this time</h2>
           <p>{attempt.failure.message}</p>
           {attempt.failure.retryable && <RetryButton at={attempt.retryAt} onRetry={() => void run(variantId)} />}
+          {attempt.failure.code === 'SESSION_REQUIRED' && <ButtonLink href="/sign-in">Sign in</ButtonLink>}
           {!attempt.failure.retryable && onAvatar && (
             <Button icon="figure" onClick={onAvatar}>
               Use the avatar

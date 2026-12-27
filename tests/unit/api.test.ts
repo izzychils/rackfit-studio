@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { apiOrigin } from '@/config/api-origin';
-import { toWire, tryOnWireSchema } from '@/domain/try-on/wire';
+import { apiOrigin } from '@/config/api';
+import { photoStatusSchema } from '@/domain/try-on/contract';
+import { tryOnWireSchema } from '@/domain/try-on/wire';
 import type { ApiFailure } from '@/lib/api';
-import { callApi, NO_ANSWER } from '@/lib/api';
+import { callApi, NO_ANSWER, NOT_OPEN } from '@/lib/api';
 
 const answer = (body: unknown, status = 200) =>
   vi.stubGlobal(
@@ -87,42 +88,52 @@ describe('a request that never reached the API', () => {
   });
 });
 
-describe('try-ons on the wire', () => {
-  const view = {
-    id: 'a1',
-    status: 'ready' as const,
-    variantId: 'halo-bomber.ink',
-    imageUrl: '/api/v1/try-ons/a1/image',
-    simulated: false,
-    failure: null,
-    createdAt: '2026-12-15T10:00:00Z',
-    expiresAt: '2026-12-16T09:00:00Z',
-  };
-
-  it('survives the trip', () => {
-    expect(toWire(view)).toHaveProperty('variant_id', 'halo-bomber.ink');
-    expect(tryOnWireSchema.parse(toWire(view))).toEqual(view);
+describe('an API that is older than this site', () => {
+  it('has parts that are not open yet, which is not the same as something missing', async () => {
+    answer({ status: 'failure', status_code: 404, message: 'Not Found', data: {} }, 404);
+    expect(await failure()).toMatchObject({ code: 'NOT_OPEN', message: NOT_OPEN });
+    answer({ status: 'failure', status_code: 404, message: 'Order not found.', data: { code: 'NOT_FOUND' } }, 404);
+    expect(await failure()).toMatchObject({ code: 'NOT_FOUND', message: 'Order not found.' });
   });
 
-  it('refuses a picture on another site', () => {
-    expect(tryOnWireSchema.safeParse({ ...toWire(view), image_url: 'https://elsewhere.test/a.jpg' }).success).toBe(false);
+  it('does not ask for a sign-in it has never heard of', () => {
+    expect(photoStatusSchema.parse({ mode: 'live', remaining: 6 })).toEqual({ mode: 'live', remaining: 6, signInFirst: false });
+  });
+});
+
+describe('try-ons on the wire', () => {
+  const wire = {
+    id: 'a1',
+    status: 'ready',
+    variant_id: 'halo-bomber.ink',
+    image_url: '/api/v1/try-ons/a1/image',
+    simulated: false,
+    failure: null,
+    created_at: '2026-12-15T10:00:00Z',
+    expires_at: '2026-12-16T09:00:00Z',
+  };
+
+  it('are read under the names this site uses', () => {
+    expect(tryOnWireSchema.parse(wire)).toMatchObject({ variantId: 'halo-bomber.ink', imageUrl: wire.image_url });
+  });
+
+  it('never point at a picture on another site', () => {
+    expect(tryOnWireSchema.safeParse({ ...wire, image_url: 'https://elsewhere.test/a.jpg' }).success).toBe(false);
   });
 });
 
 describe('where the API is', () => {
-  it('is nowhere by default, and must be a full address', () => {
-    expect(apiOrigin({})).toBeNull();
-    expect(apiOrigin({ RACKFIT_API_ORIGIN: ' ' })).toBeNull();
-    expect(apiOrigin({ RACKFIT_API_ORIGIN: 'https://api.example.com/api/v1/' })).toBe('https://api.example.com');
+  it('is the live one unless told otherwise, and must be a full address', () => {
+    expect(apiOrigin({})).toBe('https://api-rackfit-studio.onrender.com');
+    expect(apiOrigin({ RACKFIT_API_ORIGIN: ' ' })).toBe(apiOrigin({}));
+    expect(apiOrigin({ RACKFIT_API_ORIGIN: 'http://127.0.0.1:8766/api/v1/' })).toBe('http://127.0.0.1:8766');
     expect(() => apiOrigin({ RACKFIT_API_ORIGIN: 'api.example.com' })).toThrow(/full address/);
   });
 
-  it('gets every /api/v1 request before the routes in this app do', async () => {
-    const rewrites = async () => (await (await import('../../next.config')).default.rewrites!()) as { beforeFiles: unknown[] };
-    expect((await rewrites()).beforeFiles).toEqual([]);
-    vi.resetModules();
+  it('gets every /api/v1 request this site is sent', async () => {
     vi.stubEnv('RACKFIT_API_ORIGIN', 'https://api.example.com');
-    expect((await rewrites()).beforeFiles).toEqual([
+    const { default: config } = await import('../../next.config');
+    expect(await config.rewrites!()).toEqual([
       { source: '/api/v1/:path*', destination: 'https://api.example.com/api/v1/:path*' },
     ]);
   });

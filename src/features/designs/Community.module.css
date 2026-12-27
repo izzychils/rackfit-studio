@@ -1,0 +1,219 @@
+.wall {
+  display: grid;
+  gap: clamp(20px, 2.4vw, 36px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.head h2 {
+  font-size: var(--title-m);
+}
+
+.head p {
+  color: var(--ink-2);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tools fieldset {
+  width: 220px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 22px);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: var(--card);
+  transition: border-color var(--quick);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #eeebf2;
+}
+
+.card > div {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 14px 16px 16px;
+}
+
+.card :is(h2, h3) {
+  font-size: 17px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.card a {
+  text-decoration: none;
+}
+
+.card a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.card p {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.mine {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.mine .actions {
+  align-items: center;
+  font-size: var(--text-s);
+}
+
+.more {
+  justify-self: center;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: start;
+}
+
+.stage {
+  position: sticky;
+  top: calc(var(--header) + 24px);
+  display: grid;
+  gap: 14px;
+}
+
+.info {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding-top: 10px;
+}
+
+.info h1 {
+  font-size: clamp(38px, 4vw + 8px, 66px);
+  overflow-wrap: anywhere;
+}
+
+.by,
+.note {
+  color: var(--ink-2);
+}
+
+.about {
+  max-width: 52ch;
+  font-size: var(--text-l);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: var(--text-s);
+}
+
+.note:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: clamp(18px, 2vw, 28px);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.photo h2 {
+  font-size: var(--title-s);
+  font-weight: 620;
+}
+
+.report {
+  display: grid;
+  gap: 16px;
+}
+
+.report fieldset {
+  display: grid;
+}
+
+.report label:has(input) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.report input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card > div {
+    padding: 10px 12px 12px;
+  }
+}

@@ -1,0 +1,46 @@
+.stage {
+  aspect-ratio: 1 / 1.08;
+  max-height: 78vh;
+  width: 100%;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: #eeebf2;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  padding: 7px 14px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--pill);
+  background: rgb(255 255 255 / 0.82);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* The same box, for a picture that does not turn. */
+.flat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.08;
+  max-height: 78vh;
+  width: 100%;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  color: var(--border-strong);
+  background: #eeebf2;
+}

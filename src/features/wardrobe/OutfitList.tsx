@@ -3,7 +3,7 @@ import { Price } from '@/components/product/Price';
 import { Icon, Switch } from '@/components/ui';
 import { catalog } from '@/content';
 import { conflictsWith, PLACE_LABEL, placeOf, PLACES } from '@/domain/catalog/kinds';
-import { useStockLeft } from '@/features/cart/stock';
+import { stockOf } from '@/features/cart/stock';
 import { StockNote } from '@/features/cart/StockNote';
 import { useOutfit } from '@/features/studio/companions';
 import { openCategories, stillPath } from '@/features/studio/pieces';
@@ -15,7 +15,6 @@ import { CATEGORY_OF, usePicker } from './picker';
 export function OutfitList() {
   const styled = useStudio((s) => s.styled);
   const outfit = useOutfit();
-  const left = useStockLeft();
   const { setStyled, swap, takeOff } = useStudio.getState();
   const current = outfit[0]?.product.id ?? '';
   const used = outfit.map((s) => placeOf(s.product));
@@ -50,7 +49,7 @@ export function OutfitList() {
                   {colorway.label}
                   {product.sizes.length > 1 && `, ${size.label}`}
                   <small>
-                    <Price price={product.price} brief /> <StockNote left={left(piece)} quiet />
+                    <Price price={product.price} brief /> <StockNote left={stockOf(piece)} />
                   </small>
                 </span>
               </button>

@@ -1,4 +1,4 @@
-import { catalog } from '@/content';
+import { catalog, wardrobe } from '@/content';
 import { toVariantId, type VariantId } from '@/domain/catalog/catalog';
 import { CATEGORIES, type Category, type Colorway, type Product } from '@/domain/catalog/schema';
 
@@ -61,3 +61,11 @@ export const isShelved = (category: Category): boolean => category === 'shoes' |
 /** The picture of one colour: our own render, or the seller's for a colour they added. */
 export const stillPath = (product: Product, colorway: Colorway): string =>
   colorway.picture ?? `/assets/garments/${product.id}.${colorway.id}.png`;
+
+/** The same for any piece in the shop. A piece the seller added may not have a picture yet. */
+export function pictureOf(productId: string, colorId: string, given?: string | null): string | null {
+  if (given) return given;
+  const added = catalog.listed(productId)?.colorways.find((c) => c.id === colorId)?.picture;
+  if (added) return added;
+  return wardrobe.findVariant(`${productId}.${colorId}`) ? `/assets/garments/${productId}.${colorId}.png` : null;
+}

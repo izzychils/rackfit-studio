@@ -10,7 +10,7 @@ import { isSmall } from '@/domain/catalog/kinds';
 import { compareSizes, evaluateFit, suggestSize } from '@/domain/fit/engine';
 import type { FitPoint } from '@/domain/measurements';
 import { OutfitBar } from '@/features/cart/OutfitBar';
-import { useStockLeft } from '@/features/cart/stock';
+import { stockOf } from '@/features/cart/stock';
 import { StockNote } from '@/features/cart/StockNote';
 import { ColorPicker } from '@/features/product/ColorPicker';
 import { FootLength } from '@/features/product/FootLength';
@@ -51,7 +51,6 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
   const changing = useDressed((s) => s.waiting > 0);
   const docked = useDocked();
   const outfit = useOutfit();
-  const left = useStockLeft();
   const [active, setActive] = useState<FitPoint | null>(null);
 
   const comparable = product.modes.includes('fit');
@@ -126,7 +125,7 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
           <div>
             <h1 id="room-title">{product.name}</h1>
             <p>
-              <Price price={product.price} brief /> <StockNote left={left(selection)} />
+              <Price price={product.price} brief /> <StockNote left={stockOf(selection)} />
             </p>
           </div>
           <ColorPicker product={product} value={colorway.id} onChange={useStudio.getState().selectColor} />
@@ -138,7 +137,7 @@ export function AvatarRoom({ selection }: { selection: Selection }) {
               value={size.id}
               results={all}
               suggested={suggested}
-              soldOut={(sizeId) => left({ ...selection, size: { ...size, id: sizeId } }) === 0}
+              soldOut={(sizeId) => stockOf({ ...selection, size: { ...size, id: sizeId } }) === 0}
               onChange={useStudio.getState().selectSize}
             />
             <Verdict product={product} result={result} comparison={comparison} suggestion={suggestion} unit={unit} />

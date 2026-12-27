@@ -1,164 +1,254 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { addFromShop, fillDetails, naira, signUp, total } from './helpers.ts';
+import { HELPER, OWNER } from '../stand-in/state.ts';
+import {
+  addFromShop,
+  asOwner,
+  buy,
+  expectAccessible,
+  HOME,
+  naira,
+  publishTee,
+  send,
+  servePictures,
+  signedIn,
+  total,
+} from './helpers.ts';
 
-/** Looks around as made-up staff, which the shop allows while it has no lasting database. */
-async function enterAs(page: Page, role: string): Promise<void> {
+/** The shop asks the API for its products once a minute. */
+const WITHIN_A_MINUTE = { timeout: 95_000, intervals: [2_000, 5_000] };
+
+async function enter(page: Page, who = OWNER): Promise<void> {
+  await servePictures(page);
   await page.goto('/admin');
-  await page.getByRole('button', { name: new RegExp(`^${role}`) }).click();
+  await page.getByLabel('Work email').fill(who.email);
+  await page.getByLabel('Password').fill(who.password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: /^Hello/ })).toBeVisible();
 }
 
-async function buyOne(page: Page, state: string): Promise<string> {
-  await addFromShop(page, 'market-tote', 'Market Tote');
-  await page.goto('/checkout');
-  await fillDetails(page, state);
-  await page.getByRole('button', { name: 'Go to practice payment' }).click();
-  await page.getByRole('button', { name: 'Pretend it was paid' }).click();
-  await expect(page.getByRole('heading', { name: 'Thank you, it is paid for' })).toBeVisible();
-  return (await page.getByText(/^Order RF-/).textContent())!.replace('Order ', '');
-}
+const shopper = async (page: Page, name?: string): Promise<{ page: Page; email: string }> => {
+  const other = await (await page.context().browser()!.newContext()).newPage();
+  return { page: other, email: await signedIn(other, name) };
+};
 
-test('a product goes from a draft to the shop, and its changes are on record', async ({ page }) => {
-  await enterAs(page, 'Owner');
+test('a product is made, gets a picture and stock, and is in the shop within a minute', async ({ page }) => {
+  test.setTimeout(180_000);
+  const name = `Dune Shirt ${crypto.randomUUID().slice(0, 4)}`;
+  const id = name.toLowerCase().replaceAll(' ', '-');
+  await enter(page);
   await page.goto('/admin/products/new');
   // The form names every mistake at once.
-  await page.getByRole('button', { name: 'Save as a draft' }).click();
+  await page.getByRole('button', { name: 'Save and add pictures' }).click();
   await expect(page.getByRole('alert').first()).toBeVisible();
 
-  await page.getByLabel('Name', { exact: true }).fill('Dune Shirt');
+  await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Description').fill('A light shirt for hot afternoons.');
   await page.getByLabel('Material').fill('Linen');
   await page.getByLabel('Price in naira').fill('12,500');
-  await page.getByLabel('Category').selectOption({ label: 'Tops' });
-  await page.getByLabel('Colour name').fill('Sand');
+  await page.getByLabel('Name of colour 1').fill('Sand');
   for (const [size, chest] of [
     ['S', '100'],
     ['M', '106'],
     ['L', '112'],
   ] as const)
-    await page.getByLabel(`Chest of ${size}`).fill(chest);
-  await page.getByRole('button', { name: 'Save as a draft' }).click();
-  await expect(page).toHaveURL('/admin/products/dune-shirt');
-  await expect(page.getByText(/it still needs a picture for every colour and some stock/)).toBeVisible();
-  const publish = page.getByRole('button', { name: 'Publish it' });
-  await expect(publish).toBeDisabled();
-  expect((await page.request.get('/shop/dune-shirt')).status()).toBe(404);
+    await page.getByLabel(`Chest of ${size}`, { exact: true }).fill(chest);
+  await page.getByRole('button', { name: 'Save and add pictures' }).click();
+  await expect(page).toHaveURL(`/admin/products/${id}`);
 
-  const picture = await sharp({ create: { width: 600, height: 700, channels: 4, background: '#c9a77a' } })
+  const picture = await sharp({ create: { width: 700, height: 900, channels: 4, background: '#c9a77a' } })
     .png()
     .toBuffer();
-  await page.getByLabel('Picture of Sand').setInputFiles({ name: 'sand.png', mimeType: 'image/png', buffer: picture });
-  await expect(
-    page
-      .getByRole('listitem')
-      .filter({ has: page.getByLabel('Colour name') })
-      .locator('img'),
-  ).toBeVisible();
-  await page.getByRole('button', { name: /^Save/ }).first().click();
-  await expect(page.getByText(/it still needs some stock/)).toBeVisible();
+  await page.getByLabel('Garment picture for Sand').setInputFiles({ name: 'sand.png', mimeType: 'image/png', buffer: picture });
+  await expect(page.getByText('Photo try-on', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Change stock of Sand, M' }).click();
-  await page.getByLabel(/^How many to add/).fill('5');
-  await page.getByRole('button', { name: 'Save the count' }).click();
-  await expect(page.getByRole('row', { name: /Sand, M/ })).toContainText('5');
-  await publish.click();
-  await expect(page.getByText('In the shop')).toBeVisible();
+  await page.getByLabel('Sand, M: 0 now. Add').fill('+5');
+  await page.getByRole('button', { name: 'Save the stock' }).click();
+  await expect(page.getByLabel('Sand, M: 5 now. Add')).toBeVisible();
 
-  await page.goto('/shop?q=dune');
-  await page.getByRole('link', { name: 'Dune Shirt' }).click();
+  await expect(async () => {
+    expect((await page.goto(`/shop/${id}`))?.status()).toBe(200);
+    await expect(page.getByText('Only 5 left')).toBeVisible({ timeout: 1_000 });
+  }).toPass(WITHIN_A_MINUTE);
   await expect(page.getByText('₦12,500').first()).toBeVisible();
-  // Only M was counted in, so it is the one that can be bought.
-  await expect(page.getByRole('radio', { name: 'S', exact: true })).toBeDisabled();
-  await expect(page.getByRole('radio', { name: 'M', exact: true })).toBeChecked();
-  await expect(page.getByText('Only 5 left')).toBeVisible();
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page.getByText('Dune Shirt is in your cart.')).toBeVisible();
-
-  await page.goto('/admin/audit');
-  const record = page.getByRole('table');
-  for (const what of ['Product created', 'Stock adjusted', 'Product published'])
-    await expect(record.getByText(what).first()).toBeVisible();
+  const buyer = await shopper(page);
+  await addFromShop(buyer.page, id, name);
+  await buyer.page.context().close();
 });
 
-test('a new delivery fee counts for new checkouts, and never for a placed order', async ({ page, browser }) => {
-  const shopper = await (await browser.newContext()).newPage();
-  const number = await buyOne(shopper, 'Kano');
-  const fee = naira(await total(shopper, 'Delivery').textContent());
-  const paid = await total(shopper, 'Paid').textContent();
+test('a new price is asked for again before anybody pays it, and a placed order keeps its own', async ({ page }) => {
+  const { page: buyer } = await shopper(page);
+  const { colorways } = (await (await buyer.request.get('/api/v1/products/relay-vest')).json()).data;
+  const vest = { product_id: 'relay-vest', colour_id: colorways[0].id, size_id: 'm' };
+  const number = await buy(buyer, vest);
+  await buyer.goto('/orders');
+  await buyer.getByRole('link', { name: new RegExp(number) }).click();
+  const paid = await total(buyer, 'Paid').textContent();
 
-  await enterAs(page, 'Store admin');
-  await page.goto('/admin/delivery');
-  await page.getByRole('button', { name: 'Edit Standard, 28 states' }).click();
-  await page.getByLabel('Fee in naira').fill(String(fee + 750));
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByText(`₦${(fee + 750).toLocaleString('en')}`)).toBeVisible();
+  await send(buyer, 'POST', '/cart/items', { ...vest, quantity: 1 });
+  await send(buyer, 'PATCH', '/me', { default_address: { ...HOME, phone: '08031234567' } });
+  await buyer.goto('/checkout');
+  await expect(buyer.getByLabel('Town or city')).toHaveValue('Ikeja');
+  const before = naira(await total(buyer, 'You pay').textContent());
 
-  await shopper.reload();
-  expect(await total(shopper, 'Paid').textContent()).toBe(paid);
-  await addFromShop(shopper, 'market-tote', 'Market Tote');
-  await shopper.goto('/checkout');
-  await fillDetails(shopper, 'Kano');
-  await expect.poll(async () => naira(await total(shopper, 'Delivery').textContent())).toBe(fee + 750);
+  await enter(page);
+  await page.goto('/admin/products');
+  const price = page.getByLabel('Price of Relay Vest in naira');
+  const was = naira(await price.inputValue());
+  await price.fill(String(was + 1500));
+  await price.press('Enter');
+  await expect(page.getByLabel('Price of Relay Vest in naira')).toHaveValue((was + 1500).toLocaleString('en-US'));
 
-  // The order moves along, and the buyer sees it. A made-up member of staff never sees who the buyer is.
+  await buyer.getByRole('button', { name: 'Pay with Paystack' }).click();
+  await expect(buyer.getByText('The total has changed since you opened this page.')).toBeVisible();
+  await expect.poll(async () => naira(await total(buyer, 'You pay').textContent())).toBe(before + 1500);
+  await buyer.getByRole('button', { name: 'Pay with Paystack' }).click();
+  await expect(buyer.getByRole('link', { name: 'Pretend it was paid' })).toBeVisible();
+
+  await buyer.goto('/orders');
+  await buyer.getByRole('link', { name: new RegExp(number) }).click();
+  expect(await total(buyer, 'Paid').textContent()).toBe(paid);
+  await asOwner('PATCH', '/products/relay-vest', { price: { amount: was, currency: 'NGN', placeholder: false } });
+  await buyer.context().close();
+});
+
+test('an order moves along, its buyer sees it, and a refund is written down', async ({ page }) => {
+  const { page: buyer, email } = await shopper(page);
+  const number = await buy(buyer, { product_id: 'market-tote', colour_id: 'natural', size_id: 'one-size' });
+  await enter(page);
   await page.goto('/admin/orders');
+  await page.getByRole('searchbox', { name: 'Search orders' }).fill(email);
+  await expect(page.getByText('1 order', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: number }).click();
-  await expect(page.getByRole('heading', { name: number })).toBeVisible();
-  await expect(page.getByText('ada@example.com')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Start preparing it' }).click();
-  await page.getByRole('button', { name: 'Hand it to the courier' }).click();
-  await expect(page.getByRole('button', { name: 'Mark as delivered' })).toBeVisible();
-  await shopper.goBack();
-  await shopper.goBack();
-  await expect(shopper.getByRole('heading', { name: 'It is on its way' })).toBeVisible();
-  await shopper.context().close();
+  await page.getByLabel('Only the team sees this').fill('Tracking 123');
+  await page.getByRole('button', { name: 'Save the note' }).click();
+  await expect(page.getByRole('button', { name: 'Save the note' })).toBeDisabled();
+  await page.getByRole('button', { name: 'It is on its way' }).click();
+  await expect(page.getByRole('button', { name: 'It was delivered' })).toBeVisible();
+
+  await buyer.goto('/orders');
+  await buyer.getByRole('link', { name: new RegExp(number) }).click();
+  await expect(buyer.getByRole('heading', { name: 'It is on its way' })).toBeVisible();
+  await expect(buyer.getByText('Tracking 123')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Write down a refund' }).click();
+  await page.getByLabel('How much was given back').fill('1,000');
+  await page.getByRole('button', { name: 'Write it down' }).click();
+  await expect(page.getByText('Refund written down')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Refund written down')).toBeVisible();
+
+  await page.goto('/admin/customers');
+  await page.getByRole('searchbox', { name: 'Search customers' }).fill(email);
+  await expect(page.getByRole('row', { name: new RegExp(email) })).toContainText('1');
+  await buyer.context().close();
 });
 
-test('each role sees only its own pages, and the server agrees', async ({ page }) => {
-  await enterAs(page, 'Fulfilment');
+test('a reported design is taken down, and its maker reads why', async ({ page }) => {
+  const { page: maker } = await shopper(page, 'Chidi Eze');
+  await servePictures(maker);
+  const title = `Borrowed logo ${crypto.randomUUID().slice(0, 4)}`;
+  const id = await publishTee(maker, title);
+  const { page: visitor } = await shopper(page);
+  await send(visitor, 'POST', `/lookbook/${id}/report`, { reason: 'copied', note: 'I know this logo.' });
+
+  await enter(page);
+  await page.goto('/admin/designs');
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: title }) });
+  await expect(row.getByText(/I know this logo/)).toBeVisible();
+  await row.getByRole('button', { name: 'Take it down' }).click();
+  await page.getByLabel('Why? The designer reads this').fill('It uses the logo of a brand.');
+  await page.getByRole('dialog').getByRole('button', { name: 'Take it down' }).click();
+  await expect(row).toHaveCount(0);
+
+  await maker.goto('/my-designs');
+  await expect(maker.getByText(/It uses the logo of a brand/)).toBeVisible();
+  await visitor.goto(`/lookbook/community/${id}`);
+  await expect(visitor.getByRole('heading', { name: 'This design is not here' })).toBeVisible();
+  await maker.context().close();
+  await visitor.context().close();
+});
+
+test('the delivery fee counts for the next checkout', async ({ page }) => {
+  const { page: buyer } = await shopper(page);
+  await addFromShop(buyer, 'market-tote', 'Market Tote');
+  await buyer.goto('/cart');
+  const fee = naira(await total(buyer, 'Delivery').textContent());
+  await enter(page);
+  await page.goto('/admin/settings');
+  const box = page.getByLabel('Delivery fee, in naira');
+  await box.fill('a lot');
+  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+  await expect(page.getByText(/^Write an amount in naira/)).toBeVisible();
+  await box.fill(String(fee + 750));
+  await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+  await expect(page.getByText('Saved. It counts from now on.')).toBeVisible();
+  await buyer.reload();
+  await expect.poll(async () => naira(await total(buyer, 'Delivery').textContent())).toBe(fee + 750);
+  await asOwner('PATCH', '/settings', { delivery_fee: fee });
+  await buyer.context().close();
+});
+
+test('studio pieces that are missing come back in one go, pictures and all', async ({ page }) => {
+  test.slow();
+  await asOwner('DELETE', '/products/loft-crew');
+  await enter(page);
+  await page.goto('/admin/products');
+  await expect(page.getByText(/^38 products|^39 products/)).toBeVisible();
+  await page.getByRole('button', { name: 'Add the studio pieces' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Pieces added' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add the studio pieces' })).toBeEnabled({ timeout: 60_000 });
+  await page.getByRole('searchbox', { name: 'Search products' }).fill('loft');
+  await expect(page.getByText('1 product', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Loft Crew' })).toBeVisible();
+  await expect(page.getByText('Photo try-on ready')).toBeVisible();
+  await expect(page.getByPlaceholder('Set a price')).toHaveValue('');
+});
+
+test('somebody who helps sees the shop but not the team, and a shopper gets in nowhere', async ({ page }) => {
+  await enter(page, HELPER);
   const menu = page.getByRole('navigation').first();
   await expect(menu.getByRole('link', { name: 'Orders' })).toBeVisible();
-  for (const name of ['Products', 'Delivery', 'Staff', 'Settings', 'Audit'])
-    await expect(menu.getByRole('link', { name })).toHaveCount(0);
-  await page.goto('/admin/staff');
-  await expect(page.getByText(/cannot open Staff/)).toBeVisible();
-  for (const path of ['staff', 'products', 'audit', 'delivery'])
-    expect((await page.request.get(`/api/shop/admin/${path}`)).status(), path).toBe(403);
-});
+  await expect(menu.getByRole('link', { name: 'Team' })).toHaveCount(0);
+  await page.goto('/admin/team');
+  await expect(page.getByText(/^Only super admins can see and change the team/)).toBeVisible();
 
-test('a shopper’s own account opens nothing', async ({ page }) => {
-  await signUp(page);
-  await expect(page.getByRole('heading', { name: 'Ada Obi' })).toBeVisible();
-  await page.goto('/admin');
-  await expect(page.getByText(/which is not a member of staff/)).toBeVisible();
-  expect((await page.request.get('/api/shop/admin/orders')).status()).toBe(403);
+  const { page: buyer } = await shopper(page);
+  await buyer.goto('/admin');
+  await expect(buyer.getByLabel('Work email')).toBeVisible();
+  expect((await buyer.request.get('/api/v1/admin/orders')).status()).toBe(401);
+  await buyer.context().close();
 });
 
 test('every dashboard page is accessible and fits a phone', async ({ page }) => {
-  // Ten pages, each read from top to bottom.
+  // Eleven pages, each read from top to bottom.
   test.slow();
-  await enterAs(page, 'Owner');
+  const { page: buyer } = await shopper(page);
+  await buy(buyer, { product_id: 'market-tote', colour_id: 'natural', size_id: 'one-size' });
+  const { orders } = (await (await buyer.request.get('/api/v1/orders')).json()).data;
+  const tee = await publishTee(buyer, 'Look at me');
+  const { page: visitor } = await shopper(page);
+  await send(visitor, 'POST', `/lookbook/${tee}/report`, { reason: 'other', note: 'Hm.' });
+
+  await enter(page);
   await page.setViewportSize({ width: 360, height: 740 });
-  const order = '/orders?view=all';
   for (const path of [
     '',
+    '/orders',
+    `/orders/${orders[0].id}`,
     '/products',
     '/products/anchor-tee',
     '/products/new',
-    '/categories',
-    order,
-    '/delivery',
-    '/staff',
-    '/audit',
+    '/customers',
+    '/designs',
+    '/try-ons',
+    '/team',
     '/settings',
   ]) {
     await page.goto(`/admin${path}`);
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    await expectAccessible(page, path);
   }
+  await buyer.context().close();
+  await visitor.context().close();
 });

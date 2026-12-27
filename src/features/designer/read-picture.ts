@@ -4,8 +4,8 @@ const MAX_MB = 15;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /**
- * Reads a picture in this browser tab. It is only sent when the design goes in
- * the cart. The result is self-contained, so it can be undone and brought back.
+ * Reads a picture in this browser tab. It is only sent when the design is
+ * saved. The result is self-contained, so it can be undone and brought back.
  * Throws an Error whose message can be shown as it is.
  */
 export async function readPicture(file: File): Promise<string> {

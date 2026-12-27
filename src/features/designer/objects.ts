@@ -1,6 +1,6 @@
 import type * as Fabric from 'fabric';
 import type { FabricImage, FabricObject } from 'fabric';
-import { dpiOf, isInside, type Mark } from '@/domain/shop/placement';
+import { dpiOf, isInside, type Mark } from '@/domain/design/placement';
 import { ARTBOARD, EXAMPLES, familyOf, FONTS, PRINT_CM, STAMPS, type FontId } from './artboard';
 
 /** The piece of the design that is picked, in terms the controls can show. */
