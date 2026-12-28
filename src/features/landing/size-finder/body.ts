@@ -56,3 +56,6 @@ export function outfitFor(profile: AvatarProfile, sizeId: string): Selection[] {
   ]);
   return jacket ? [jacket, ...rest] : rest;
 }
+
+/** From just over the head to the knee. The jacket is the subject. */
+export const FINDER_SUBJECT = { x: 0, y: 1.16, width: 0.98, height: 1.4 };

@@ -5,10 +5,12 @@ interface TotalsProps {
   sums: { currency: string; subtotal: number; deliveryFee: number | null; total: number };
   /** What the last line is called. */
   label?: string;
+  /** Said in place of a delivery fee that is not known yet. */
+  delivery?: string;
 }
 
-/** A total and what it is made of. The shop did the sums. */
-export function Totals({ sums: { currency, subtotal, deliveryFee, total }, label = 'Total' }: TotalsProps) {
+/** A total and what it is made of. The shop did the sums, except for a guest's basket. */
+export function Totals({ sums: { currency, subtotal, deliveryFee, total }, label = 'Total', delivery }: TotalsProps) {
   const money = (amount: number) => formatPrice({ amount, currency });
   return (
     <div className={styles.totals}>
@@ -17,10 +19,10 @@ export function Totals({ sums: { currency, subtotal, deliveryFee, total }, label
           <dt>Pieces</dt>
           <dd className="numeric">{money(subtotal)}</dd>
         </div>
-        {deliveryFee !== null && (
+        {(deliveryFee !== null || delivery) && (
           <div>
             <dt>Delivery</dt>
-            <dd className="numeric">{deliveryFee === 0 ? 'Free' : money(deliveryFee)}</dd>
+            <dd className="numeric">{deliveryFee === null ? delivery : deliveryFee === 0 ? 'Free' : money(deliveryFee)}</dd>
           </div>
         )}
         <div data-last>

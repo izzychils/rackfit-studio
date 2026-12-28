@@ -1,19 +1,25 @@
 import { catalog } from '@/content';
 import { categorySchema } from '@/domain/catalog/schema';
+import { findLook, leadOf, type Keep } from './look';
 import { openCategories, pieceIndex } from './pieces';
-import type { StudioState } from './store';
+import { lookOn, useStudio, type StudioState } from './store';
 
-type Location = Pick<StudioState, 'stage' | 'category' | 'selection' | 'compareSizeId' | 'room'>;
+type Location = Pick<StudioState, 'stage' | 'category' | 'selection' | 'compareSizeId' | 'room' | 'worn' | 'styled'>;
 
 /**
  * The address bar holds the selection, so a look can be shared, reloaded, or
- * left with the back button. Body measurements are never put in a URL.
+ * left with the back button. While a look is on, its id is there too, and it
+ * goes as soon as anything about the look is changed. Body measurements are
+ * never put in a URL.
  */
-export function toSearch({ stage, category, selection, compareSizeId, room }: Location): string {
+export function toSearch(state: Location): string {
+  const { stage, category, selection, compareSizeId, room } = state;
   const q = new URLSearchParams();
   if (stage === 'browse' || !selection) {
     if (category !== 'tops') q.set('rail', category);
   } else {
+    const look = stage === 'fitting' && lookOn(state);
+    if (look) q.set('look', look.id);
     q.set('item', selection.productId);
     q.set('color', selection.colorId);
     q.set('size', selection.sizeId);
@@ -26,13 +32,33 @@ export function toSearch({ stage, category, selection, compareSizeId, room }: Lo
   return search ? `?${search}` : '';
 }
 
+/** The look an address asks for, and the piece of it to open on. */
+function lookIn(q: URLSearchParams) {
+  const look = findLook(q.get('look'));
+  const lead = look && leadOf(look, q.get('item'));
+  const keep: Keep = q.get('keep') === 'mine' ? 'mine' : 'look';
+  return lead && { look, lead, keep };
+}
+
+/**
+ * Takes the studio to an address. A look in it goes on exactly as it is in the
+ * lookbook, whatever was worn before.
+ */
+export function arrive(search: string): void {
+  const asked = lookIn(new URLSearchParams(search));
+  if (asked) useStudio.getState().wearLook(asked.look, asked.keep);
+  useStudio.getState().hydrate(fromSearch(search));
+}
+
 /** Reads a URL that anyone could have edited. Unknown values fall back. */
 export function fromSearch(search: string): Partial<StudioState> {
   const q = new URLSearchParams(search);
   const itemId = q.get('item');
-  const selection = itemId
-    ? catalog.resolve({ productId: itemId, colorId: q.get('color') ?? undefined, sizeId: q.get('size') ?? undefined })
-    : undefined;
+  const lead = lookIn(q)?.lead;
+  const wanted = lead ?? (itemId ? { productId: itemId, colorId: q.get('color') ?? undefined } : undefined);
+  // A size belongs to the piece that was named, not to another one from the look.
+  const sizeId = wanted?.productId === itemId ? (q.get('size') ?? undefined) : undefined;
+  const selection = wanted && catalog.resolve({ ...wanted, sizeId });
   if (!selection) {
     const category = categorySchema.safeParse(q.get('rail'));
     const open = openCategories();
@@ -44,7 +70,7 @@ export function fromSearch(search: string): Partial<StudioState> {
   const compare = product.sizes.find((s) => s.id === vs && s.id !== size.id)?.id ?? null;
   const room = q.get('room');
   return {
-    stage: room === 'avatar' || room === 'photo' ? 'fitting' : 'detail',
+    stage: lead || room === 'avatar' || room === 'photo' ? 'fitting' : 'detail',
     room: room === 'photo' ? 'photo' : 'avatar',
     category: product.category,
     selection: { productId: product.id, colorId: colorway.id, sizeId: size.id },

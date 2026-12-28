@@ -12,6 +12,31 @@
   justify-self: stretch;
 }
 
+.checks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  line-height: 1.4;
+}
+
+.checks svg {
+  margin-top: 2px;
+  color: var(--alert);
+}
+
+.checks li[data-done='true'] svg {
+  color: var(--good);
+}
+
 .error {
   color: var(--alert);
   font-size: var(--text-s);

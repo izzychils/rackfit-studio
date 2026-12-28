@@ -5,7 +5,7 @@ import { variantKey } from '@/domain/shop/cart';
 import { useMounted } from '@/hooks/use-mounted';
 import styles from './AddToCart.module.css';
 import { isForSale, wanted } from './stock';
-import { useAdd, useCartStore } from './store';
+import { useCartStore } from './store';
 
 interface AddToCartProps {
   selection: Selection;
@@ -15,8 +15,7 @@ interface AddToCartProps {
 
 /** One piece into the cart, in the colour and size that are chosen. */
 export function AddToCart({ selection, tone = 'primary', size = 'medium' }: AddToCartProps) {
-  const { busy, landed } = useCartStore();
-  const add = useAdd();
+  const { busy, landed, add } = useCartStore();
   const live = useMounted();
   const piece = wanted(selection);
   const id = variantKey(piece);

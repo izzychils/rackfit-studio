@@ -42,6 +42,7 @@ export const companionsFor = ({ id, category }: { id: string; category: Category
   EXCEPTIONS[id] ?? COMPANIONS[category];
 
 export interface Look {
+  /** Links carry it, so it is never changed and never used again for another outfit. */
   id: string;
   title: string;
   /** One line on why it works. */
@@ -53,7 +54,7 @@ export interface Look {
   pieces: readonly PieceRef[];
 }
 
-export const LOOKS: readonly Look[] = [
+const looks: readonly Look[] = [
   {
     id: 'soft-landing',
     title: 'Soft Landing',
@@ -139,3 +140,8 @@ export const LOOKS: readonly Look[] = [
     ],
   },
 ];
+
+/** Nothing on the site can change a look while it is running. */
+export const LOOKS: readonly Look[] = Object.freeze(
+  looks.map((look) => Object.freeze({ ...look, pieces: Object.freeze(look.pieces.map((p) => Object.freeze({ ...p }))) })),
+);

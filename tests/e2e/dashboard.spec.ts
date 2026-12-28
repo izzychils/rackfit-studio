@@ -53,6 +53,13 @@ test('a product is made, gets a picture and stock, and is in the shop within a m
     ['L', '112'],
   ] as const)
     await page.getByLabel(`Chest of ${size}`, { exact: true }).fill(chest);
+  // It says what fit advice would still need, as it is being typed.
+  await page.getByRole('checkbox', { name: /^Fit advice/ }).check();
+  await expect(page.getByText(/Mark the points that decide/)).toBeVisible();
+  await page.getByLabel('Chest, from').fill('6');
+  await page.getByLabel('Chest, to').fill('14');
+  await page.getByLabel('Chest is important').check();
+  await expect(page.getByText(/Every size has the points that decide/)).toBeVisible();
   await page.getByRole('button', { name: 'Save and add pictures' }).click();
   await expect(page).toHaveURL(`/admin/products/${id}`);
 

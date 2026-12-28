@@ -5,6 +5,7 @@ import { Section } from '@/components/layout/Section';
 import { ButtonLink } from '@/components/ui';
 import { LOOKS } from '@/content/outfits';
 import { anySamplePrice } from '@/domain/catalog/price';
+import { sourceOf } from '@/domain/fit/trust';
 import { lookStill } from '@/features/looks/wear';
 import { loadCatalog } from '@/content/live';
 import styles from './page.module.css';
@@ -57,7 +58,8 @@ export default async function AboutPage() {
             RackFit Studio was built for HackTheFashion Global ’26.{' '}
             {anySamplePrice(catalog.products)
               ? 'Prices and measurements are samples, and nothing is for sale yet.'
-              : 'Measurements are sample specifications.'}
+              : catalog.products.some((p) => sourceOf(p) !== 'measured') &&
+                'Some measurements are what a piece was drawn to, not what a tape measure said. The advice says which.'}
           </p>
           <ButtonLink href="/how-it-works" tone="secondary" trailing="arrow">
             How the clothes are made

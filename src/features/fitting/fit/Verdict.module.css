@@ -61,6 +61,17 @@
   font-size: 14px;
 }
 
+.source {
+  padding-left: 12px;
+  border-left: 4px solid var(--border);
+  font-size: 14px;
+}
+
+.source b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .compare {
   display: flex;
   align-items: center;

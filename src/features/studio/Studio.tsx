@@ -14,14 +14,14 @@ import { hasWebGl } from '@/lib/webgl';
 import { restoreOutfit, useSavedOutfit } from './persist';
 import { useSelection, useStudio } from './store';
 import styles from './Studio.module.css';
-import { fromSearch, toSearch } from './url';
+import { arrive, toSearch } from './url';
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false });
 
 /** Keeps the address bar and the store saying the same thing. */
 function useAddressBar(): void {
   useEffect(() => {
-    const read = () => useStudio.getState().hydrate(fromSearch(window.location.search));
+    const read = () => arrive(window.location.search);
     restoreOutfit();
     read();
     if (!hasWebGl()) useStudio.getState().setDisplay('list', 'no-webgl');
@@ -62,9 +62,11 @@ export function Studio() {
 
   const photo = stage === 'fitting' && room === 'photo';
   const threeD = display === '3d' && !photo;
+  // The mannequin stands still while the panel beside it scrolls, with 3D or without.
+  const page = !threeD && !(stage === 'fitting' && selection);
 
   return (
-    <div className={styles.studio} data-scroll={!threeD}>
+    <div className={styles.studio} data-scroll={page || photo}>
       <a className={styles.skip} href="#content">
         Skip to the pieces
       </a>

@@ -15,7 +15,9 @@ import {
 } from '../shaders/layer';
 import { printPars, printUniforms, type Print } from '../shaders/print';
 import { wipePars, wipeUniforms, type Wipe } from '../shaders/wipe';
-import { SLOT_POLISH, slotColor, slotSurface, type Slot } from './slots';
+import { SLOT_POLISH, slotLight, slotSurface, type Slot } from './slots';
+
+const slotColor = (slot: Slot, colorway: Colorway, finish: Finish) => new Color().setRGB(...slotLight(slot, colorway, finish));
 
 const after = (chunk: string, code: string) => [`#include <${chunk}>`, `#include <${chunk}>\n${code}`] as const;
 

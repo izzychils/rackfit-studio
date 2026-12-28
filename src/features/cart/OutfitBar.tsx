@@ -5,14 +5,13 @@ import { formatPrice, totalPrice } from '@/domain/catalog/price';
 import { variantKey } from '@/domain/shop/cart';
 import styles from './OutfitBar.module.css';
 import { isForSale, wanted } from './stock';
-import { useAdd, useCartStore } from './store';
+import { useCartStore } from './store';
 
 const named = ({ product, size }: Selection) => (product.sizes.length > 1 ? `${product.name} in ${size.label}` : product.name);
 
 /** The outfit as one thing to buy. Pressing twice never puts a piece in twice. */
 export function OutfitBar({ pieces: outfit, plain = false }: { pieces: readonly Selection[]; plain?: boolean }) {
-  const { busy, failure, landed } = useCartStore();
-  const add = useAdd();
+  const { busy, failure, landed, add } = useCartStore();
   const [asking, setAsking] = useState(false);
   const [added, setAdded] = useState<{ pieces: string; note: string } | null>(null);
   const ready = outfit.filter(isForSale);

@@ -2,8 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ButtonLink, EmptyState, type IconName } from '@/components/ui';
-import { useMounted } from '@/hooks/use-mounted';
-import { signInPath } from './way-back';
+import { WayIn } from './WayIn';
 
 interface SignInFirstProps {
   icon?: IconName;
@@ -14,14 +13,12 @@ interface SignInFirstProps {
 
 /** What a page that belongs to an account shows to somebody without one. */
 export function SignInFirst({ icon = 'user', title, children, whole = false }: SignInFirstProps) {
-  // The address with its filters is only known in the browser.
-  const mounted = useMounted();
   return (
     <EmptyState
       icon={icon}
       title={title}
       whole={whole}
-      action={<ButtonLink href={mounted ? signInPath() : '/sign-in'}>Sign in</ButtonLink>}
+      action={<WayIn>{(href) => <ButtonLink href={href}>Sign in</ButtonLink>}</WayIn>}
     >
       {children}
     </EmptyState>

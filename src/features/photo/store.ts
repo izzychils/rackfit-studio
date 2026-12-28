@@ -143,7 +143,8 @@ export function createPhotoStore({
       run: async (variantId) => {
         const { photo, attempts } = get();
         const before = attempts[variantId];
-        if (!photo || before?.phase === 'sending' || before?.phase === 'waiting') return;
+        // The mannequin is not a person, and a try-on of it would cost somebody one of theirs.
+        if (!photo || photo.practice || before?.phase === 'sending' || before?.phase === 'waiting') return;
         // Retrying a request that never finished reuses its key, so a job the
         // server did start is found again instead of being paid for twice.
         let key = before?.phase === 'failed' && !before.spent ? before.key : newKey();

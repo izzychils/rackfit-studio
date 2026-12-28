@@ -43,15 +43,16 @@ export function Header() {
             </Link>
           )}
           <CartButton />
-          <Button
-            tone="secondary"
-            size="small"
-            icon={display === '3d' ? 'list' : 'rack'}
-            disabled={reason === 'no-webgl'}
-            onClick={() => setDisplay(display === '3d' ? 'list' : '3d')}
-          >
-            {display === '3d' ? 'List view' : '3D view'}
-          </Button>
+          {reason !== 'no-webgl' && (
+            <Button
+              tone="secondary"
+              size="small"
+              icon={display === '3d' ? 'list' : 'rack'}
+              onClick={() => setDisplay(display === '3d' ? 'list' : '3d')}
+            >
+              {display === '3d' ? 'List view' : '3D view'}
+            </Button>
+          )}
         </div>
       </div>
       {browsing && (
@@ -63,11 +64,12 @@ export function Header() {
           ))}
         </nav>
       )}
-      {display === 'list' && (reason === 'slow' || reason === 'no-webgl') && (
+      {/* Only here, where the header is part of the page. Anywhere else it would lie on top of a panel. */}
+      {browsing && display === 'list' && (reason === 'slow' || reason === 'no-webgl') && (
         <p className={styles.notice} role="status">
           {reason === 'slow'
-            ? '3D was running slowly on this device, so this is the list view. '
-            : 'This browser cannot show 3D, so this is the list view.'}
+            ? '3D was running slowly on this device, so these are pictures. The mannequin still wears everything. '
+            : 'This browser cannot show 3D, so these are pictures. The mannequin still wears everything in the fitting room.'}
           {reason === 'slow' && (
             <button type="button" onClick={() => setDisplay('3d')}>
               Use 3D anyway

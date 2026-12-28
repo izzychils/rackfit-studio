@@ -1,0 +1,23 @@
+.waiting {
+  border-radius: var(--radius-m);
+  background: var(--paper-2);
+  animation: wait 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes wait {
+  from {
+    background-color: var(--paper-2);
+  }
+
+  to {
+    background-color: var(--paper);
+  }
+}
+
+.gone {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--border-strong);
+}

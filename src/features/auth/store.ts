@@ -10,6 +10,11 @@ import { authApi } from './client';
 interface AuthState {
   /** `undefined` until the API has said who this is, then an account or null. */
   account: Account | null | undefined;
+  /**
+   * Why somebody who was signed in is not any more, without having asked to be:
+   * their session ran out, or the shop did not answer.
+   */
+  trouble: 'lapsed' | 'no-answer' | null;
   load: () => Promise<void>;
   /** After signing in, or after changing a detail. */
   enter: (account: Account) => void;
@@ -26,15 +31,16 @@ export const visitId = (): string | null => visit.read();
 let asking: Promise<void> | null = null;
 
 export const useAuth = create<AuthState>()((set, get) => {
-  const forget = () => {
+  const forget = (trouble: AuthState['trouble']) => {
     visit.clear();
-    set({ account: null });
+    set({ account: null, trouble });
   };
-  onSessionEnd(forget);
+  onSessionEnd(() => forget('lapsed'));
   return {
     account: undefined,
+    trouble: null,
     load: () => {
-      if (get().account !== undefined) return Promise.resolve();
+      if (get().account !== undefined && get().trouble !== 'no-answer') return Promise.resolve();
       if (!visit.read()) {
         set({ account: null });
         return Promise.resolve();
@@ -42,21 +48,21 @@ export const useAuth = create<AuthState>()((set, get) => {
       // Several parts of a page ask at once. One question is enough.
       return (asking ??= authApi
         .current()
-        .then((account) => set({ account }))
+        .then((account) => set({ account, trouble: null }))
         .catch((error: unknown) => {
           // A shop that does not answer has not signed anybody out. The next page asks again.
-          if (error instanceof ApiFailure && error.status === 401) forget();
-          else set({ account: null });
+          if (error instanceof ApiFailure && error.status === 401) forget('lapsed');
+          else set({ account: null, trouble: 'no-answer' });
         })
         .finally(() => (asking = null)));
     },
     enter: (account) => {
       if (!get().account) visit.write(newKey());
-      set({ account });
+      set({ account, trouble: null });
     },
     signOut: async () => {
       await authApi.signOut();
-      forget();
+      forget(null);
     },
   };
 });

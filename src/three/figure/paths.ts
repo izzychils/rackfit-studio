@@ -1,9 +1,14 @@
 import { assets, displayPath } from '@/content/manifest';
-import type { AvatarProfile } from '@/domain/avatar/profile';
+import type { AvatarProfile, PresetId } from '@/domain/avatar/profile';
 import { previewOf } from '@/domain/catalog/assets';
 import type { Selection } from '@/domain/catalog/catalog';
 import { isFitted } from '@/domain/catalog/kinds';
-import { avatarPath } from './Mannequin';
+
+export function avatarPath(presetId: PresetId): string {
+  const path = assets.avatars[presetId]?.path;
+  if (!path) throw new Error('No avatar asset. Run npm run assets:bake.');
+  return path;
+}
 
 /** Every model a dressed figure is made of. */
 export function figurePaths(profile: AvatarProfile, outfit: readonly Selection[]): string[] {

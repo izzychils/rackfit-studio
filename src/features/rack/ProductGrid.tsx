@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { StillImage } from '@/components/product/StillImage';
 import { formatPrice } from '@/domain/catalog/price';
 import { CATEGORY_LABEL, piecesIn, stillPath } from '@/features/studio/pieces';
 import { useStudio } from '@/features/studio/store';
@@ -17,13 +17,12 @@ export function ProductGrid() {
         {piecesIn(category).map(({ id, product, colorway }, i) => (
           <li key={id}>
             <button type="button" className={styles.card} onClick={() => open({ productId: product.id, colorId: colorway.id })}>
-              <Image
+              <StillImage
                 src={stillPath(product, colorway)}
                 alt=""
-                width={640}
-                height={640}
+                size={640}
                 sizes="(min-width: 900px) 25vw, 50vw"
-                loading={i < 4 ? 'eager' : 'lazy'}
+                eager={i < 8}
               />
               <span className={styles.name}>{product.name}</span>
               <span className={styles.meta}>

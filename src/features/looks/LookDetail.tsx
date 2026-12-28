@@ -19,7 +19,8 @@ export function LookDetail({ look }: { look: Look }) {
     const same = sold?.colorway.id === worn.colorway.id && sold.colorway.available;
     return { ...(sold ?? worn), colorway: worn.colorway, sold: Boolean(sold), same };
   });
-  const total = totalPrice(pieces.filter((p) => p.sold).map((p) => p.product.price));
+  // The same sum the studio makes: only what can be bought, in the colour that is shown.
+  const total = totalPrice(pieces.filter((p) => p.same).map((p) => p.product.price));
   const next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]!;
   return (
     <div className={styles.page}>
@@ -48,7 +49,7 @@ export function LookDetail({ look }: { look: Look }) {
         </ul>
         {total && (
           <p className={styles.total}>
-            {pieces.every((p) => p.sold) ? 'Whole look' : 'Everything in the shop'}{' '}
+            {pieces.every((p) => p.same) ? 'Whole look' : 'Everything in the shop'}{' '}
             <strong className="numeric">
               <Price price={total} />
             </strong>

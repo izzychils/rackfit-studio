@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { Price } from '@/components/product/Price';
 import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
@@ -9,11 +8,12 @@ import { StockNote } from '@/features/cart/StockNote';
 import { SaveButton } from '@/features/saved/SaveButton';
 import { useReportInset } from '@/features/studio/insets';
 import { panelEdge } from '@/features/studio/panel-edge';
-import { isShelved, pieceIndex, piecesIn, stillPath } from '@/features/studio/pieces';
+import { isShelved, pieceIndex, piecesIn } from '@/features/studio/pieces';
 import { useStudio } from '@/features/studio/store';
 import { useTurntable, viewAt } from '@/features/studio/turntable';
 import { PieceSwitcher, useDocked } from '@/features/wardrobe/PieceSwitcher';
 import { ColorPicker } from './ColorPicker';
+import { FlatPiece } from './FlatPiece';
 import { FootLength } from './FootLength';
 import { MeasurementTable } from './MeasurementTable';
 import styles from './ProductPanel.module.css';
@@ -32,17 +32,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
   return (
     <div className={styles.layout} data-flat={flat}>
       {docked && <PieceSwitcher selection={selection} />}
-      {flat && (
-        <Image
-          className={styles.still}
-          src={stillPath(product, colorway)}
-          alt={`${product.name} in ${colorway.label}`}
-          width={900}
-          height={900}
-          sizes="(min-width: 900px) 55vw, 100vw"
-          loading="eager"
-        />
-      )}
+      {flat && <FlatPiece product={product} colorway={colorway} />}
       <section ref={ref} className={styles.panel} data-solid={isShelved(product.category)} aria-labelledby="product-name">
         {!docked && <PieceSwitcher selection={selection} folded />}
         <div className={styles.title}>
@@ -53,7 +43,7 @@ export function ProductPanel({ selection }: { selection: Selection }) {
           <p className={styles.price}>
             <Price price={product.price} /> <StockNote left={stockOf(selection)} />
           </p>
-          {!flat && hangs && <TurnToggle />}
+          {hangs && <TurnToggle />}
           <div className={styles.save}>
             <SaveButton ids={{ productId: product.id, colorId: colorway.id, sizeId: size.id }} name={product.name} />
           </div>

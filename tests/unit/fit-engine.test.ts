@@ -10,6 +10,7 @@ import {
 } from '@/domain/avatar/profile';
 import type { Product, SizeSpec } from '@/domain/catalog/schema';
 import { compareSizes, evaluateFit, suggestSize } from '@/domain/fit/engine';
+import { onTheLine, sourceOf } from '@/domain/fit/trust';
 import { explainPoint, roomLabel, VERDICT_LABEL } from '@/domain/fit/words';
 
 const bomber = catalog.find('halo-bomber')!;
@@ -146,5 +147,37 @@ describe('suggestSize', () => {
   it('stays quiet when the seller gave no size chart', () => {
     const bare = { ...bomber, sizes: bomber.sizes.map((s) => ({ ...s, garment: {} })) };
     expect(suggestSize(bare, man, () => true)).toBeNull();
+  });
+});
+
+describe('how far the advice can be trusted', () => {
+  it('says when a centimetre would change the answer', () => {
+    // The M has 10 cm of room at a 98 cm chest and is meant to have between 8 and 18.
+    const at = (chest: number) => onTheLine(bomber, size('m'), { ...man, chest });
+    const flips = [92, 94, 96, 98, 100, 102, 104].map(at);
+    expect(flips).toContain(true);
+    expect(flips).toContain(false);
+    for (const chest of [92, 96, 100, 104]) {
+      const verdict = (c: number) => evaluateFit(bomber, size('m'), { ...man, chest: c }).overall;
+      // One centimetre less of body is one centimetre more of cloth, as long as the chest decides.
+      if (verdict(chest - 1) !== verdict(chest)) expect(at(chest)).toBe(true);
+    }
+  });
+
+  it('is not so jumpy that every size of every piece is called close', () => {
+    const all = catalog.products.filter((p) => p.modes.includes('fit')).flatMap((p) => p.sizes.map((s) => onTheLine(p, s, man)));
+    expect(all.filter(Boolean).length / all.length).toBeLessThan(0.45);
+  });
+
+  it('has nothing to call close without a chart', () => {
+    expect(onTheLine(bomber, { ...size('m'), garment: {} }, man)).toBe(false);
+  });
+
+  it('goes by the least certain size, and never calls a sample measured', () => {
+    expect(sourceOf(bomber)).toBe('sample-spec');
+    const measured = { ...bomber, sizes: bomber.sizes.map((s) => ({ ...s, provenance: 'measured' as const })) };
+    expect(sourceOf(measured)).toBe('measured');
+    expect(sourceOf({ ...measured, sizes: [...measured.sizes, { ...size('m'), provenance: 'estimated' }] })).toBe('estimated');
+    for (const p of catalog.products) expect(sourceOf(p), p.id).not.toBe('measured');
   });
 });

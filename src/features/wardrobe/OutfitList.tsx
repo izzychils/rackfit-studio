@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Price } from '@/components/product/Price';
 import { Icon, Switch } from '@/components/ui';
 import { catalog } from '@/content';
@@ -7,7 +8,7 @@ import { stockOf } from '@/features/cart/stock';
 import { StockNote } from '@/features/cart/StockNote';
 import { useOutfit } from '@/features/studio/companions';
 import { openCategories, stillPath } from '@/features/studio/pieces';
-import { useStudio } from '@/features/studio/store';
+import { lookOn, useStudio } from '@/features/studio/store';
 import styles from './OutfitList.module.css';
 import { CATEGORY_OF, usePicker } from './picker';
 
@@ -15,7 +16,9 @@ import { CATEGORY_OF, usePicker } from './picker';
 export function OutfitList() {
   const styled = useStudio((s) => s.styled);
   const outfit = useOutfit();
-  const { setStyled, swap, takeOff } = useStudio.getState();
+  const look = useStudio(lookOn);
+  const own = useStudio((s) => s.own);
+  const { setStyled, swap, takeOff, putOwnBack } = useStudio.getState();
   const current = outfit[0]?.product.id ?? '';
   const used = outfit.map((s) => placeOf(s.product));
   const open = openCategories();
@@ -30,6 +33,21 @@ export function OutfitList() {
           Whole outfit
         </Switch>
       </div>
+      {(look || own) && (
+        <div className={styles.look}>
+          {look && (
+            <p>
+              <Link href={`/lookbook/${look.id}`}>{look.title}</Link>, just as it is in the lookbook
+            </p>
+          )}
+          {own && (
+            <button type="button" onClick={putOwnBack}>
+              <Icon name="undo" size={15} />
+              Put my own outfit back
+            </button>
+          )}
+        </div>
+      )}
       <ul>
         {outfit.map((piece, i) => {
           const { product, colorway, size } = piece;

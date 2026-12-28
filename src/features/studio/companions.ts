@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { wardrobe } from '@/content';
+import { catalog, wardrobe } from '@/content';
 import { assets } from '@/content/manifest';
 import { companionsFor } from '@/content/outfits';
 import type { Selection } from '@/domain/catalog/catalog';
@@ -8,6 +8,12 @@ import { dress, wearing } from '@/domain/styling/outfit';
 import { useSelection, useStudio } from './store';
 
 const NOTHING: readonly Selection[] = [];
+
+/** The same piece at the shop's own price, if the shop sells exactly this. */
+function asSold(piece: Selection): Selection {
+  const sold = catalog.resolve({ productId: piece.product.id, colorId: piece.colorway.id, sizeId: piece.size.id });
+  return sold?.colorway.id === piece.colorway.id && sold.size.id === piece.size.id ? sold : piece;
+}
 
 /** Everything the avatar wears besides the piece being tried, in sizes for this body. */
 export function useCompanions(): readonly Selection[] {
@@ -22,7 +28,7 @@ export function useCompanions(): readonly Selection[] {
       const piece = wardrobe.find(id);
       return piece && placeOf(piece);
     });
-    return dress(wardrobe, assets, profile, pieces, [placeOf(product)]);
+    return dress(wardrobe, assets, profile, pieces, [placeOf(product)]).map(asSold);
   }, [selection, profile, styled, worn]);
 }
 

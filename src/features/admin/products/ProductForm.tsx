@@ -4,6 +4,7 @@ import { wardrobe } from '@/content';
 import { assetKindSchema, finishSchema, type AssetKind, type Finish, type Mode } from '@/domain/catalog/schema';
 import { Panel } from '../parts/Panel';
 import panel from '../parts/Panel.module.css';
+import { AdviceChecks } from './AdviceChecks';
 import { FitGuide } from './FitGuide';
 import styles from './products.module.css';
 import { wearsPhotos } from './read-fields';
@@ -77,6 +78,7 @@ export function ProductForm({ fields, set, errorFor, priceHint, children }: Prod
         <Ways {...part} shaped={shaped} />
       </Panel>
       {fields.modes.includes('fit') && <FitGuide {...part} />}
+      {(fields.modes.includes('fit') || fields.category === 'shoes') && <AdviceChecks fields={fields} />}
       <Panel title="More">
         {!shaped && (
           <div className={panel.row}>

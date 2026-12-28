@@ -23,8 +23,11 @@ const bodySchema = z.object({
 });
 
 const pieceSchema = z.object({ productId: z.string(), colorId: z.string().optional(), sizeId: z.string().optional() });
+const slotsSchema = z.record(z.string(), pieceSchema.nullable());
 export const savedSchema = z.object({
-  slots: z.record(z.string(), pieceSchema.nullable()),
+  slots: slotsSchema,
+  /** What was on before a look took its place. */
+  own: slotsSchema.nullable().default(null),
   /** Null until the shopper changes the body themselves. */
   body: z.unknown(),
   /** The piece they were trying last. */
@@ -39,6 +42,7 @@ export type Saved = z.output<typeof savedSchema>;
 
 export const NOTHING_SAVED: Saved = {
   slots: {},
+  own: null,
   body: null,
   last: null,
   styled: true,
@@ -70,13 +74,25 @@ export function toBody(body: unknown): AvatarProfile | null {
   return read.success ? { ...defaultProfile(read.data.presetId), ...read.data } : null;
 }
 
+function slotsOf(worn: Worn): Saved['slots'] {
+  const slots: Saved['slots'] = {};
+  for (const place of PLACES) if (worn[place] !== undefined) slots[place] = worn[place] ?? null;
+  return slots;
+}
+
 /** The outfit as it stands, with the piece being tried in its own place. */
 export function toSaved(
-  s: Pick<StudioState, 'profile' | 'bodyChosen' | 'styled' | 'follow' | 'unit'>,
+  s: Pick<StudioState, 'profile' | 'bodyChosen' | 'styled' | 'follow' | 'unit' | 'own'>,
   worn: Worn,
   last: SelectionIds | null,
 ): Omit<Saved, 'bodyFrom'> {
-  const slots: Saved['slots'] = {};
-  for (const place of PLACES) if (worn[place] !== undefined) slots[place] = worn[place] ?? null;
-  return { slots, body: s.bodyChosen ? s.profile : null, last, styled: s.styled, follow: s.follow, unit: s.unit };
+  return {
+    slots: slotsOf(worn),
+    own: s.own && slotsOf(s.own),
+    body: s.bodyChosen ? s.profile : null,
+    last,
+    styled: s.styled,
+    follow: s.follow,
+    unit: s.unit,
+  };
 }

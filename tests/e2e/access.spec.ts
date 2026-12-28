@@ -10,6 +10,7 @@ const PAGES = [
   ['designer', '/design'],
   ['how it works', '/how-it-works'],
   ['about', '/about'],
+  ['for shops', '/for-shops'],
   ['help', '/help'],
   ['saved', '/saved'],
   ['account', '/account'],

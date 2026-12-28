@@ -27,7 +27,14 @@ describe('an outfit that comes back', () => {
   });
 
   it('survives being written down and read again', () => {
-    const state = { profile: defaultProfile('man'), bodyChosen: true, styled: false, follow: true, unit: 'in' as const };
+    const state = {
+      profile: defaultProfile('man'),
+      bodyChosen: true,
+      styled: false,
+      follow: true,
+      unit: 'in' as const,
+      own: null,
+    };
     const worn = toWorn({ upper: { productId: 'anchor-tee' } });
     const saved = {
       ...toSaved(state, worn, { productId: 'anchor-tee', colorId: 'ink', sizeId: 'm' }),

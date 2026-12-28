@@ -1,7 +1,7 @@
 import { catalog } from '@/content';
 import type { Selection } from '@/domain/catalog/catalog';
 import { leftOf } from '@/domain/catalog/stock';
-import type { Wanted } from './waiting';
+import type { Wanted } from '@/domain/shop/basket';
 
 /**
  * How many are left, as far as this page knows. An outfit may hold a piece from

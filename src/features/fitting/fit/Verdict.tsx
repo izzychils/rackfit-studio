@@ -1,6 +1,7 @@
 import { Button, Switch } from '@/components/ui';
 import type { Product } from '@/domain/catalog/schema';
 import type { FitComparison, FitResult, Suggestion } from '@/domain/fit/engine';
+import { SOURCE, STRETCH_UNKNOWN } from '@/domain/fit/trust';
 import { explainPoint } from '@/domain/fit/words';
 import { FIT_POINT_INFO, type FitPoint, type Unit } from '@/domain/measurements';
 import { useStudio } from '@/features/studio/store';
@@ -11,6 +12,8 @@ interface VerdictProps {
   result: FitResult;
   comparison: FitComparison | null;
   suggestion: Suggestion | null;
+  /** A centimetre more or less would change the answer. */
+  close: boolean;
   unit: Unit;
 }
 
@@ -31,11 +34,12 @@ function certainty({ basis, missing }: Suggestion): string {
 }
 
 /** The answer first, then why, then how sure it is. */
-export function Verdict({ product, result, comparison, suggestion, unit }: VerdictProps) {
+export function Verdict({ product, result, comparison, suggestion, close, unit }: VerdictProps) {
   const { selectSize, selectCompareSize, setFollow } = useStudio.getState();
   const compareSizeId = useStudio((s) => s.compareSizeId);
   const follow = useStudio((s) => s.follow);
   const other = comparison?.b;
+  const source = SOURCE[result.provenance];
   const isSuggested = suggestion?.size.id === result.sizeId;
   const why = result.points
     .filter((p) => p.critical)
@@ -51,6 +55,7 @@ export function Verdict({ product, result, comparison, suggestion, unit }: Verdi
         ))}
       </div>
       {other ? <p>{comparison.why(unit)}</p> : why.map((line) => <p key={line}>{line}</p>)}
+      {!other && close && <p>It is close: one centimetre more or less would change this answer.</p>}
 
       {suggestion && (
         <div className={styles.suggestion}>
@@ -76,6 +81,11 @@ export function Verdict({ product, result, comparison, suggestion, unit }: Verdi
           </Switch>
         </div>
       )}
+
+      <p className={styles.source}>
+        <b>{source.title}</b> {source.text}
+        {product.stretch === null && ` ${STRETCH_UNKNOWN}`}
+      </p>
 
       {product.sizes.length > 1 && (
         <label className={styles.compare}>

@@ -7,6 +7,8 @@ export interface PreparedPhoto {
   url: string;
   width: number;
   height: number;
+  /** Our own mannequin instead of a person. It is only for trying things out, and is never sent anywhere. */
+  practice?: true;
   release: () => void;
 }
 

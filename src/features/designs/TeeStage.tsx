@@ -12,8 +12,9 @@ import { stillPath } from '@/features/studio/pieces';
 import styles from './TeeStage.module.css';
 
 const DesignScene = dynamic(() => import('@/features/designer/DesignScene'), { ssr: false });
+const DesignDrawn = dynamic(() => import('@/features/designer/DesignDrawn'), { ssr: false });
 
-/** Somebody's design on the moving tee, hung up or on the mannequin. Its picture stands in where there is no 3D. */
+/** Somebody's design on the moving tee, hung up or on the mannequin. Its picture stands in until it is there. */
 export function TeeStage({ design, worn }: { design: CommunityDesign; worn: boolean }) {
   const { print, draw, version } = usePrint(worn ? WORN_SHOULDER : 0);
   const [state, setState] = useState<'loading' | 'printed' | 'failed'>('loading');
@@ -51,9 +52,15 @@ export function TeeStage({ design, worn }: { design: CommunityDesign; worn: bool
   );
   // A bare tee would be a lie, so without the artwork the picture stays.
   if (state !== 'printed' || !print) return <div className={styles.flat}>{picture}</div>;
+  const tee = { selection, print, version, worn };
   return (
-    <LiveStage className={styles.stage} picture={picture} over={(ready) => ready && <p className={styles.hint}>Drag to turn</p>}>
-      {(controls) => <DesignScene selection={selection} print={print} version={version} worn={worn} {...controls} />}
+    <LiveStage
+      className={styles.stage}
+      picture={picture}
+      over={(ready) => ready && <p className={styles.hint}>Drag to turn</p>}
+      drawn={(controls) => <DesignDrawn {...tee} {...controls} />}
+    >
+      {(controls) => <DesignScene {...tee} {...controls} />}
     </LiveStage>
   );
 }

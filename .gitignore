@@ -22,7 +22,7 @@ playwright-report*/
 *.log
 .claude/
 
-# Local reference material (third-party videos and the PRD). Not ours to publish.
+# Local reference material (third-party videos). Not ours to publish.
 ref/
 
 # scratch

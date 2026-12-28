@@ -1,4 +1,4 @@
-import { MathUtils, type PerspectiveCamera } from 'three';
+import type { PerspectiveCamera } from 'three';
 
 /** Space covered by panels and headers, in CSS pixels. */
 export interface Insets {
@@ -34,7 +34,7 @@ export function frame(
   const freeWidth = Math.max(80, size.width - insets.left - insets.right);
   const freeHeight = Math.max(80, size.height - insets.top - insets.bottom);
   const metresPerPixel = Math.max(subject.width / freeWidth, subject.height / freeHeight);
-  const z = (size.height * metresPerPixel) / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2));
+  const z = (size.height * metresPerPixel) / 2 / Math.tan((camera.fov * Math.PI) / 360);
   const slack = freeHeight * metresPerPixel - subject.height;
   const align = subject.align ?? 0.5;
   const screenCentreX = insets.left + freeWidth / 2 - size.width / 2;

@@ -22,7 +22,7 @@ const STALE = new Set(['CART_CHANGED', 'PRICE_CHANGED', 'SOLD_OUT', 'NOT_ENOUGH'
 export function CheckoutPage() {
   const router = useRouter();
   const account = useAccount();
-  const { cart, failure, load } = useCart();
+  const { cart, guest, basket, failure, load } = useCart();
   const [mistakes, setMistakes] = useState<Mistakes>({});
   const [paying, setPaying] = useState(false);
   /** One key for one total. Pressing again after a lost answer is still the same order. */
@@ -32,6 +32,7 @@ export function CheckoutPage() {
     return (
       <SignInFirst icon="lock" title="Sign in to check out">
         Your order lives in your account, so you can always find it again.
+        {guest && cart && cart.count > 0 && ' Everything in your cart comes with you.'}
       </SignInFirst>
     );
   if (!cart || !account)
@@ -104,6 +105,11 @@ export function CheckoutPage() {
         <h2>Your order</h2>
         <OrderLines lines={cart.lines} currency={cart.currency} />
         <Totals sums={cart} label="You pay" />
+        {basket.length > 0 && (
+          <p className={styles.notice} role="status">
+            {basket.map((i) => i.name).join(' and ')} could not come along. <Link href="/cart">See why in your cart</Link>
+          </p>
+        )}
         {!cart.ready && (
           <p className={styles.notice} role="status">
             {cart.lines.some((l) => l.problem) ? (

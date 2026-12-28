@@ -1,4 +1,6 @@
+import { useEffect, type RefObject } from 'react';
 import { create } from 'zustand';
+import type { Angle } from '@/hooks/use-drag-turn';
 
 export type View = 'front' | 'side' | 'back';
 
@@ -44,4 +46,34 @@ export function viewAt(angle: number): View {
   const a = ((angle % TURN) + TURN) % TURN;
   if (a < Math.PI / 4 || a > TURN - Math.PI / 4) return 'front';
   return Math.abs(a - Math.PI) < Math.PI / 4 ? 'back' : 'side';
+}
+
+/** The turntable, for a view that only draws when it has to. */
+export const TURNTABLE: Angle = {
+  read: () => useTurntable.getState().angle,
+  watch: (changed) => useTurntable.subscribe((now, before) => now.angle !== before.angle && changed()),
+};
+
+/** Sideways drags on an element turn the turntable, until the returned function is called. */
+export function turnByDragging(element: HTMLElement): () => void {
+  const { signal, abort } = controller();
+  let last: number | null = null;
+  element.addEventListener('pointerdown', (e) => void (last = e.isPrimary ? e.clientX : null), { signal });
+  const move = (e: PointerEvent) => {
+    if (last === null) return;
+    useTurntable.getState().turnBy((e.clientX - last) * 0.011);
+    last = e.clientX;
+  };
+  window.addEventListener('pointermove', move, { signal });
+  for (const end of ['pointerup', 'pointercancel'] as const) window.addEventListener(end, () => (last = null), { signal });
+  return abort;
+}
+
+export function useDragTurntable(ref: RefObject<HTMLElement | null>): void {
+  useEffect(() => (ref.current ? turnByDragging(ref.current) : undefined), [ref]);
+}
+
+function controller() {
+  const made = new AbortController();
+  return { signal: made.signal, abort: () => made.abort() };
 }

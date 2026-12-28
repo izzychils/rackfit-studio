@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { PRESETS, statureOf, type AvatarProfile } from '@/domain/avatar/profile';
+import type { AvatarProfile } from '@/domain/avatar/profile';
 import type { Selection } from '@/domain/catalog/catalog';
-import { anchorPosition, ATTACHMENTS } from '../garment/anchors';
+import { anchorPosition } from '../garment/anchors';
+import { ATTACHMENTS, heldAt, heldScale, stanceOf } from '../garment/attachments';
 import { useModel } from '../garment/loader';
-import { avatarPath } from './Mannequin';
+import { avatarPath } from './paths';
 import { Attached } from './Worn';
 
 interface FixedProps {
@@ -18,18 +19,12 @@ interface FixedProps {
 /** Shoes, hats, glasses and bags: one size, held at a point on the body. */
 export function Fixed({ selection, profile, still, lift, giveWay }: FixedProps) {
   const { scene } = useModel(avatarPath(profile.presetId));
-  const scale = PRESETS[profile.presetId].heightCm / PRESETS.man.heightCm;
   const spots = useMemo(() => {
-    const widen = (profile.dimensions.shoulder - PRESETS[profile.presetId].range.shoulder[0]) / 200;
-    const stature = statureOf(profile);
-    return (ATTACHMENTS[selection.product.asset.kind] ?? []).map((a) => {
-      const p = anchorPosition(scene, a.anchor);
-      const [dx, dy, dz] = a.offset ?? [0, 0, 0];
-      // Hands move out with the shoulders.
-      const side = a.anchor.startsWith('hand') ? Math.sign(p.x) * widen : 0;
-      const y = a.grounded ? p.y : p.y * stature + lift;
-      return { ...a, position: [p.x + dx + side, y + dy, p.z + dz] as const };
-    });
+    const stance = stanceOf(profile, lift);
+    return (ATTACHMENTS[selection.product.asset.kind] ?? []).map((a) => ({
+      ...a,
+      position: heldAt(anchorPosition(scene, a.anchor), a, stance),
+    }));
   }, [scene, selection, profile, lift]);
   return spots.map((spot) => (
     <Attached
@@ -37,7 +32,7 @@ export function Fixed({ selection, profile, still, lift, giveWay }: FixedProps) 
       selection={selection}
       still={still}
       position={spot.position}
-      scale={scale}
+      scale={heldScale(profile)}
       yaw={spot.yaw ?? 0}
       mirrored={spot.mirrored ?? false}
       giveWay={giveWay}

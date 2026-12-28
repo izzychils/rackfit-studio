@@ -157,6 +157,7 @@ test('one piece is swapped for another of a different kind without leaving the r
 test('a look from the lookbook is worn in the studio', async ({ page }) => {
   await page.goto('/lookbook/cold-start');
   await page.getByRole('link', { name: 'Wear it in the studio' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Summit Puffer' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Take off / })).toHaveCount(3);
 });
@@ -164,6 +165,8 @@ test('a look from the lookbook is worn in the studio', async ({ page }) => {
 test('a suggestion says whose body it is for', async ({ page }) => {
   await page.goto('/studio?item=halo-bomber&size=m&room=avatar&vs=xxl');
   await expect(page.getByText(/An estimate for this mannequin, not for you/)).toBeVisible();
+  // And whose numbers the size chart holds.
+  await expect(page.getByText(/^Not measured on a real piece\./)).toBeVisible();
   for (const [label, cm] of [
     ['Chest or bust', '98'],
     ['Waist', '84'],
@@ -208,6 +211,7 @@ test('shoes open from the shelf, and a foot length picks their size', async ({ p
   await openPiece(page, /^Orbit Low, Bone/);
   await page.getByRole('textbox', { name: 'Your foot length' }).fill('270');
   await expect(page.getByText('EU 43 is cut for a foot 5 mm longer than yours.')).toBeVisible();
+  await expect(page.getByText(/This compares length only/)).toBeVisible();
   await page.getByRole('button', { name: 'See it on the avatar' }).click();
   await expect(page.getByRole('button', { name: 'Whole outfit' })).toBeVisible();
 });
@@ -220,7 +224,11 @@ test('everything works as a list, without 3D', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Anchor Tee in Chalk' })).toBeVisible();
   await page.getByRole('button', { name: 'Try it on a body' }).click();
   await expect(page.getByRole('heading', { name: 'Measurements' })).toBeVisible();
+  const beside = page.getByRole('slider', { name: 'Body volume, beside the mannequin' });
+  await expect(beside).toBeVisible();
   await page.getByRole('combobox', { name: 'Compare side by side with' }).selectOption('XXL');
+  // It would stand in front of the first of the two.
+  await expect(beside).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: /^M\..*XXL\./ })).toBeVisible();
 });
 
@@ -247,6 +255,24 @@ test('a photo goes nowhere without an account, and trying ends when the day is u
   // The picture made on the device still works without Clothsy.
   await page.getByLabel('Choose a photo').setInputFiles(photo);
   await expect(page.getByText('AI photo try-on is not connected on this site yet.')).toBeVisible();
+});
+
+test('the photo room can be tried on our mannequin, which is never sent', async ({ page }) => {
+  await signedIn(page);
+  const sent: string[] = [];
+  page.on('request', (r) => r.method() === 'POST' && r.url().includes('/try-on') && sent.push(r.url()));
+  await page.goto('/studio?item=halo-bomber&room=photo');
+  await page.getByRole('button', { name: /Try it on our mannequin/ }).click();
+  const preview = page.getByRole('group', { name: /^The mannequin with Halo Bomber/ });
+  await expect(preview).toBeVisible({ timeout: 40_000 });
+  await expect(preview.locator('img[src*="halo-bomber"]')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Whole body' })).toBeChecked();
+  await expect(page.getByText(/there is nobody to make an AI picture of/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Send it/ })).toHaveCount(0);
+  expect(sent).toEqual([]);
+  // A photo of a person takes its place, and can be sent as before.
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: await portrait() });
+  await expect(page.getByRole('button', { name: /^Send it/ })).toBeVisible();
 });
 
 test('a body is only kept in the account when somebody says so', async ({ page }) => {

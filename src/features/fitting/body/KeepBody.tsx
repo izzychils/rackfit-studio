@@ -3,7 +3,7 @@ import { Button } from '@/components/ui';
 import type { AvatarProfile } from '@/domain/avatar/profile';
 import type { Unit } from '@/domain/measurements';
 import { useAccount } from '@/features/auth/store';
-import { signInPath } from '@/features/auth/way-back';
+import { WayIn } from '@/features/auth/WayIn';
 import { isKept, useKeptBody } from '@/features/studio/kept-body';
 import { useStudio } from '@/features/studio/store';
 import styles from './BodyCard.module.css';
@@ -15,8 +15,8 @@ export function KeepBody({ profile, unit }: { profile: AvatarProfile; unit: Unit
   if (!account)
     return (
       <p className={styles.note}>
-        Your numbers stay in this browser. <Link href={account === null ? signInPath() : '/sign-in'}>Sign in</Link> if you want to
-        save them to an account. They are never put in a link.
+        Your numbers stay in this browser. <WayIn>{(href) => <Link href={href}>Sign in</Link>}</WayIn> if you want to save them to
+        an account. They are never put in a link.
       </p>
     );
   const same = isKept(kept, profile, unit);

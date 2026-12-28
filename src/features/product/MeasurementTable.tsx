@@ -1,4 +1,5 @@
 import type { GarmentMeasurements, Product } from '@/domain/catalog/schema';
+import { SOURCE, sourceOf } from '@/domain/fit/trust';
 import styles from './MeasurementTable.module.css';
 
 const ROWS: readonly (readonly [keyof GarmentMeasurements, string])[] = [
@@ -18,18 +19,19 @@ interface MeasurementTableProps {
   activeSizeId: string;
 }
 
-export function MeasurementTable({ product: { sizes }, activeSizeId }: MeasurementTableProps) {
+export function MeasurementTable({ product, activeSizeId }: MeasurementTableProps) {
+  const { sizes } = product;
   const rows = ROWS.filter(([key]) => sizes.some((s) => s.garment[key]));
   if (rows.length === 0) return null;
-  const note = sizes.every((s) => s.provenance === 'measured')
-    ? 'Finished garment, in centimetres, as the seller measured it.'
-    : 'Finished garment, in centimetres. These are the specifications the sample was cut to, not tape measurements of stock.';
+  const { title, text } = SOURCE[sourceOf(product)];
   return (
     <details className={styles.details}>
       <summary>All measurements</summary>
       <div className={styles.scroll}>
         <table className="numeric">
-          <caption>{note}</caption>
+          <caption>
+            The piece itself, in centimetres. {title} {text}
+          </caption>
           <thead>
             <tr>
               <td />

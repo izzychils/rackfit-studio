@@ -3,12 +3,13 @@
 Put an outfit together on a body like yours, see how each size should fit, make it your own, and buy it in one go. Built for HackTheFashion Global '26.
 
 - **Studio.** Dress a mannequin set to your measurements, one place on the body at a time. Everything you put on stays on, also after a reload.
-- **Fit in plain words.** The body's measurements move with the slider, and each size says whether it should fit and why.
+- **Fit in plain words.** The body's measurements move with the slider, and each size says whether it should fit, why, and whether anybody has measured the real piece.
+- **Works without 3D.** On an old phone the same figures are drawn on an ordinary canvas: every size, every body, the whole outfit, and a design on its tee.
 - **Shop, lookbook and product pages.** 39 pieces, with search and filters, and six outfits you can walk around.
-- **On my photo.** Take a picture with the camera or upload one. The outfit is laid over it on your own device. If you agree, the photo goes to [Clothsy AI](https://clothsyai.fabricvton.com/docs) for a labelled AI preview.
+- **On my photo.** Take a picture with the camera or upload one. The outfit is laid over it on your own device. Or try it on the mannequin first. If you agree, the photo goes to [Clothsy AI](https://clothsyai.fabricvton.com/docs) for a labelled AI preview.
 - **Design a tee.** Words, stamps and pictures on a grid with snapping, undo and exact positions, printed on moving cloth. Keep it, or publish it in the lookbook for everybody to try on.
-- **Buy it.** One cart for pieces and whole outfits, paid on [Paystack](https://paystack.com)'s own page. Orders can be followed, paid later or cancelled.
-- **Dashboard.** At `/admin`: products and pictures, prices, stock, orders, customers, designs people reported, photo try-ons and the team.
+- **Buy it.** One cart for pieces and whole outfits, filled without an account and paid on [Paystack](https://paystack.com)'s own page. Orders can be followed, paid later or cancelled.
+- **Dashboard.** At `/admin`: products and pictures, prices, stock, orders, customers, designs people reported, photo try-ons and the team. `/for-shops` shows it to people without a sign-in.
 
 This repository is the website only. Accounts, stock, orders, payments, designs and photo try-on belong to the RackFit API, which lives in a repository of its own.
 
@@ -50,19 +51,21 @@ To open the shop, sign in at `/admin`:
 1. **Products**: press "Add the studio pieces" once. It sends all 39 pieces with their colours, sizes and garment pictures.
 2. Give every piece a price in naira. The ones it starts with are samples, and a piece with a sample price cannot be bought.
 3. Open each piece and write down its stock. New pieces have none, so they are sold out.
-4. **Settings**: set the delivery fee. Nobody can check out before that. 0 means free.
+4. Measure the finished pieces, type the numbers in under "Sizes" and say that they were measured. Until then shoppers read that nobody has.
+5. **Settings**: set the delivery fee. Nobody can check out before that. 0 means free.
 
 While the API is down, or older than this site, the shop shows its built-in pieces and says that the rest is not open yet.
 
 ## Commands
 
-| Command                 | What it does                                                              |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `npm run check`         | Lint, types and unit tests                                                |
-| `npm run api:stand-in`  | A copy of the API on this computer, for trying things out                 |
-| `npm run test:e2e`      | Full journeys in Chromium, against the stand-in                           |
-| `npm run assets:bake`   | Rebuilds the 3D garments from the catalogue's measurements. Takes a while |
-| `npm run assets:stills` | Re-photographs each colour and look, for the pages and for Clothsy        |
+| Command                    | What it does                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `npm run check`            | Lint, types and unit tests                                                              |
+| `npm run api:stand-in`     | A copy of the API on this computer, for trying things out                               |
+| `npm run test:e2e`         | Full journeys in Chromium, against the stand-in                                         |
+| `npm run assets:bake`      | Rebuilds the 3D garments from the catalogue's measurements. Takes a while               |
+| `npm run assets:stills`    | Re-photographs each colour and look, for the pages and for Clothsy                      |
+| `npm run assets:shop-tour` | Takes the pictures on `/for-shops` from the dashboard, with the stand-in's made-up shop |
 
 ## Add a garment
 

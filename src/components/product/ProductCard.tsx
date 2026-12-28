@@ -7,6 +7,7 @@ import { SaveButton } from '@/features/saved/SaveButton';
 import { pictureOf } from '@/features/studio/pieces';
 import { Price } from './Price';
 import styles from './ProductCard.module.css';
+import { StillImage } from './StillImage';
 
 interface ProductCardProps {
   product: Product;
@@ -34,7 +35,7 @@ export function ProductCard({
     <article className={styles.card}>
       <div className={styles.picture}>
         {front ? (
-          <Image src={front} alt="" width={450} height={450} className={styles.first} priority={priority} />
+          <StillImage src={front} alt="" size={450} className={styles.first} eager={priority} />
         ) : (
           <Icon name="rack" size={54} />
         )}

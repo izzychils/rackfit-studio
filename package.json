@@ -20,7 +20,8 @@
     "api:stand-in": "node tests/stand-in/server.ts",
     "check": "npm run lint && npm run typecheck && npm run test",
     "assets:bake": "node tools/assets/bake.ts",
-    "assets:stills": "node tools/assets/stills.ts"
+    "assets:stills": "node tools/assets/stills.ts",
+    "assets:shop-tour": "playwright test --config tests/shop-tour/playwright.config.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

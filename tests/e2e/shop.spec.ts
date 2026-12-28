@@ -13,21 +13,28 @@ import {
   total,
 } from './helpers.ts';
 
-test('a piece waits while somebody signs in, becomes an order, and is paid after a declined card', async ({ page }) => {
-  const email = await signedIn(page);
-  await page.context().clearCookies();
-  await page.goto('/shop/orbit-low');
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page).toHaveURL(/\/sign-in\?next=/);
-  await signIn(page, email);
-  // Back where it was pressed, and what was asked for has happened.
+test('a cart is filled without an account, comes along through sign-in, and is paid after a declined card', async ({
+  page,
+  browser,
+}) => {
+  // Somebody with an account, in a browser that does not know them.
+  const elsewhere = await browser.newContext();
+  const email = await signedIn(await elsewhere.newPage());
+  await elsewhere.close();
+  await addFromShop(page, 'orbit-low', 'Orbit Low');
   await expect(page).toHaveURL(/\/shop\/orbit-low/);
   await expect(page.getByRole('link', { name: /^Cart/ })).toHaveAccessibleName(/1/);
 
   await page.goto('/cart');
   await page.getByRole('button', { name: 'One more Orbit Low' }).click();
   await expect(page.getByRole('group', { name: 'How many of Orbit Low' })).toContainText('2');
+  const soFar = naira(await total(page, 'So far').textContent());
   await page.getByRole('link', { name: 'Check out' }).click();
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
+  await expect(page.getByText('The 2 pieces in your cart come with you.')).toBeVisible();
+  await signIn(page, email);
+  await expect(page).toHaveURL('/checkout');
+  expect(naira(await total(page, 'Pieces').textContent())).toBe(soFar);
 
   // Nothing is sent before every box makes sense, and the first wrong one is focused.
   const pay = page.getByRole('button', { name: 'Pay with Paystack' });
@@ -47,6 +54,83 @@ test('a piece waits while somebody signs in, becomes an order, and is paid after
   expect(naira(await total(page, 'Paid').textContent())).toBe(sum);
   await page.goto('/cart');
   await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible();
+});
+
+test('an outfit picked by a stranger is in the cart once they have made an account', async ({ page }) => {
+  await page.goto('/studio?look=soft-landing&item=halo-bomber&room=avatar&vs=none');
+  await page.getByRole('button', { name: 'Add outfit to cart' }).click();
+  await expect(page.getByText('Everything is in your cart.')).toBeVisible();
+  // A reload loses nothing, and pressing it again never doubles anything.
+  await page.reload();
+  await page.getByRole('button', { name: 'Add outfit to cart' }).click();
+  await expect(page.getByText('Everything is in your cart.')).toBeVisible();
+  await page.goto('/cart');
+  const lines = page.getByRole('listitem').filter({ has: page.getByRole('group', { name: /^How many/ }) });
+  await expect(lines).toHaveCount(4);
+  expect(naira(await total(page, 'So far').textContent())).toBe(105_000);
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Check out' }).click();
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await expect(page).toHaveURL(/\/sign-up/);
+  const email = newEmail();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Ada Obi');
+  await page.getByRole('textbox', { name: 'Email' }).fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/confirm-email/);
+  await page.getByLabel('Six-digit code').fill(await codeFor(email));
+  await page.getByRole('button', { name: 'Confirm and sign in' }).click();
+  await expect(page).toHaveURL('/checkout');
+  expect(naira(await total(page, 'Pieces').textContent())).toBe(105_000);
+
+  // It is in the account now, and no longer in this browser.
+  const { items } = ((await (await page.request.get('/api/v1/cart')).json()) as { data: { items: unknown[] } }).data;
+  expect(items).toHaveLength(4);
+  expect(await page.evaluate(() => localStorage.getItem('rackfit.basket'))).toBeNull();
+});
+
+test('signing in comes back to the page it was asked for on, also when a link led there', async ({ page }) => {
+  await page.goto('/shop?category=shoes');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Your designs' }).click();
+  const signIn = page.getByRole('main').getByRole('link', { name: 'Sign in' });
+  await expect(signIn).toHaveAttribute('href', '/sign-in?next=%2Fmy-designs');
+  await signIn.click();
+  await expect(page.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/sign-up?next=%2Fmy-designs');
+});
+
+test('what the shop will not take after signing in stays, and says why', async ({ page }) => {
+  await signedIn(page);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('filled')) return;
+    sessionStorage.setItem('filled', '1');
+    const piece = (productId: string, colorId: string, sizeId: string, name: string) => ({
+      productId,
+      colorId,
+      sizeId,
+      name,
+      quantity: 1,
+      refused: null,
+    });
+    localStorage.setItem(
+      'rackfit.basket',
+      JSON.stringify([
+        piece('summit-puffer', 'ember', 's', 'Summit Puffer'),
+        piece('market-tote', 'natural', 'one-size', 'Market Tote'),
+      ]),
+    );
+  });
+  await page.goto('/cart');
+  await expect(page.getByRole('group', { name: 'How many of Market Tote' })).toBeVisible();
+  const left = page.getByRole('region', { name: 'One piece did not make it into your cart' });
+  await expect(left).toContainText('Summit Puffer');
+  await expect(left).toContainText(/sold out|not for sale/);
+  await expectAccessible(page);
+  await page.reload();
+  await expect(left).toBeVisible();
+  await left.getByRole('button', { name: 'Remove Summit Puffer' }).click();
+  await expect(left).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'How many of Market Tote' })).toContainText('1');
 });
 
 test('an order nobody paid for can be paid later, or cancelled', async ({ page }) => {
@@ -160,6 +244,22 @@ test('an account is made with a code from an email, and moves saved pieces along
   await expect(page.getByRole('heading', { name: 'Nothing saved yet' })).toBeVisible();
 });
 
+test('a password never ends up in the address, however early somebody presses', async ({ page }) => {
+  // The scripts never arrive, as on a very slow line.
+  await page.route(/\/_next\/static\/.*\.js/, () => undefined);
+  for (const [path, action] of [
+    ['/sign-in', 'Sign in'],
+    ['/sign-up', 'Create account'],
+  ] as const) {
+    await page.goto(path, { waitUntil: 'commit' });
+    await page.getByLabel('Password').fill('made-up-password');
+    await expect(page.getByRole('main').getByRole('button', { name: action })).toBeDisabled();
+    await page.getByLabel('Password').press('Enter');
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(path);
+  }
+});
+
 test('a forgotten password is replaced with a code', async ({ page }) => {
   const email = await signedIn(page);
   await page.context().clearCookies();
@@ -167,6 +267,8 @@ test('a forgotten password is replaced with a code', async ({ page }) => {
   await signIn(page, email, 'not the password');
   await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
   await page.getByRole('link', { name: 'Forgotten your password?' }).click();
+  // Both pages have a box for an email.
+  await expect(page.getByRole('heading', { name: 'Forgotten it?' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByRole('button', { name: 'Send me a code' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui';
+import { useMounted } from '@/hooks/use-mounted';
 import styles from './AuthForm.module.css';
 
 /** The frame every sign-in page shares. */
@@ -27,6 +28,9 @@ export function Finish({
   problem: string | undefined;
   children: ReactNode;
 }) {
+  // Before the page's script is here the browser would send the form by itself, with the password in the address.
+  // While the button is off neither a press nor the Enter key does that.
+  const listening = useMounted();
   return (
     <>
       {problem && (
@@ -34,7 +38,7 @@ export function Finish({
           {problem}
         </p>
       )}
-      <Button type="submit" size="large" block disabled={busy}>
+      <Button type="submit" size="large" block disabled={busy || !listening}>
         {busy ? 'One moment…' : children}
       </Button>
       <p role="status" className={styles.slow}>

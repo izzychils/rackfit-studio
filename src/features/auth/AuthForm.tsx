@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { FormEvent } from 'react';
 import { TextField } from '@/components/ui';
 import { loginSchema, registerSchema } from '@/domain/shop/account';
-import { useMounted } from '@/hooks/use-mounted';
+import { ComesWithYou } from '@/features/cart/ComesWithYou';
 import { isClean, mistakesIn } from '@/lib/form';
 import styles from './AuthForm.module.css';
 import { authApi } from './client';
@@ -14,6 +14,7 @@ import { useAuth } from './store';
 import { useSend } from './use-send';
 import { waitingEmail } from './waiting-email';
 import { keepingNext, nextPath } from './way-back';
+import { StillGoing } from './WayIn';
 
 /** Signing in and signing up. A new account has to enter the code from its email next. */
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
@@ -22,8 +23,6 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const { mistakes, setMistakes, busy, slow, send } = useSend();
   const joining = mode === 'sign-up';
   const other = joining ? '/sign-in' : '/sign-up';
-  // Where they were going is in the address, which only the browser knows.
-  const mounted = useMounted();
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,9 +53,12 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     <AuthPanel
       title={joining ? 'Make yourself a rail' : 'Good to see you'}
       lead={
-        joining
-          ? 'An account keeps your cart, your orders, your saved pieces and your designs in one place.'
-          : 'Sign in to pick up where you left off.'
+        <>
+          {joining
+            ? 'An account keeps your cart, your orders, your saved pieces and your designs in one place.'
+            : 'Sign in to pick up where you left off.'}
+          <ComesWithYou />
+        </>
       }
     >
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
@@ -85,7 +87,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       </form>
       <p className={styles.other}>
         {joining ? 'Already have an account? ' : 'New here? '}
-        <Link href={mounted ? keepingNext(other) : other}>{joining ? 'Sign in' : 'Create an account'}</Link>
+        <StillGoing to={other}>{(href) => <Link href={href}>{joining ? 'Sign in' : 'Create an account'}</Link>}</StillGoing>
       </p>
       {!joining && (
         <p className={styles.other}>

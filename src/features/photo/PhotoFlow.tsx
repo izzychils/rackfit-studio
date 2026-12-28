@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui';
 import type { Selection } from '@/domain/catalog/catalog';
 import { useAccount } from '@/features/auth/store';
+import { useStudio } from '@/features/studio/store';
 import { Capture } from './Capture';
 import { OverlayPreview } from './overlay/OverlayPreview';
 import styles from './PhotoFlow.module.css';
@@ -12,6 +13,7 @@ import { PrivacyNote } from './PrivacyNote';
 import { Progress } from './Progress';
 import { ResultView } from './ResultView';
 import { SendPanel, SignInPanel } from './SendPanel';
+import { practicePhoto } from './practice';
 import { usePhotos } from './store';
 
 interface PhotoFlowProps {
@@ -55,9 +57,16 @@ export function PhotoFlow({ piece, outfit, onAvatar }: PhotoFlowProps) {
             // eslint-disable-next-line @next/next/no-img-element
             <img className={styles.chosen} src={photo.url} alt="The photo you chose" width={photo.width} height={photo.height} />
           )}
-          <Capture />
-          {photo && refused && <p className={styles.quiet}>{refused}</p>}
+          <Capture {...(outfit && { practice: () => practicePhoto(useStudio.getState().profile) })} />
+          {photo && !photo.practice && refused && <p className={styles.quiet}>{refused}</p>}
+          {photo?.practice && (
+            <p className={styles.quiet}>
+              This is our mannequin at the measurements in the studio, so there is nobody to make an AI picture of. Use a photo of
+              a person for that.
+            </p>
+          )}
           {photo &&
+            !photo.practice &&
             !refused &&
             status &&
             (status.signInFirst ? <SignInPanel /> : <SendPanel key={photo.url} piece={piece} status={status} />)}

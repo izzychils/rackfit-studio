@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
-import { catalog, wardrobe } from '@/content';
+import { catalog } from '@/content';
+import { LOOKS, type Look } from '@/content/outfits';
 import {
   applyBuild,
   applyVolume,
@@ -13,10 +15,11 @@ import {
   type SkinToneId,
 } from '@/domain/avatar/profile';
 import type { Selection, SelectionIds } from '@/domain/catalog/catalog';
-import { conflictsWith, placeOf, type Place } from '@/domain/catalog/kinds';
+import { conflictsWith, placeOf, PLACES, type Place } from '@/domain/catalog/kinds';
 import type { Category } from '@/domain/catalog/schema';
 import type { Unit } from '@/domain/measurements';
-import { inTheWay, type PieceRef, type Worn } from '@/domain/styling/outfit';
+import { inTheWay, type Worn } from '@/domain/styling/outfit';
+import { addLook, isLook, lookProfile, wornAs, type Keep } from './look';
 import { pieceIndex, piecesIn } from './pieces';
 
 /**
@@ -61,6 +64,8 @@ export interface StudioState {
   styled: boolean;
   /** What the shopper has put on so far. It stays on while they try something else. */
   worn: Worn;
+  /** The outfit a look took the place of, so it can be put back on. */
+  own: Worn | null;
   /** A dress takes the place of a top and trousers, so it asks first. */
   asking: Question | null;
   /** Changes to the suggested size whenever the body changes. Off means the same garment stays on. */
@@ -84,8 +89,10 @@ export interface StudioActions {
   /** The answer to the question about taking something off. */
   answer: (yes: boolean) => void;
   takeOff: (place: Place) => void;
-  /** Puts on a whole outfit at once, on the body it was styled for. */
-  wear: (pieces: readonly PieceRef[], profile: AvatarProfile) => void;
+  /** Puts on a look exactly as it is in the lookbook, instead of what is on or together with it. */
+  wearLook: (look: Look, keep: Keep) => void;
+  /** Back to the outfit from before the look. */
+  putOwnBack: () => void;
   selectColor: (colorId: string) => void;
   selectSize: (sizeId: string) => void;
   selectCompareSize: (sizeId: string | null) => void;
@@ -120,6 +127,7 @@ function initialState(): StudioState {
     bodyChosen: false,
     styled: true,
     worn: {},
+    own: null,
     asking: null,
     follow: false,
     unit: 'cm',
@@ -148,9 +156,11 @@ const isSkirted = (productId: string): boolean => {
 };
 
 /** The body a piece opens on. The shopper's own choice always wins. */
-function startingBody({ bodyChosen, profile }: StudioState, productId: string): AvatarProfile {
+function startingBody(state: StudioState, productId: string): AvatarProfile {
+  const { bodyChosen, profile } = state;
   if (bodyChosen) return profile;
-  const presetId = isSkirted(productId) ? 'woman' : 'man';
+  const outfit = Object.values(wornNow(state)).flatMap((p) => p?.productId ?? []);
+  const presetId = lookOn(state)?.preset ?? ([productId, ...outfit].some(isSkirted) ? 'woman' : 'man');
   return profile.presetId === presetId ? profile : defaultProfile(presetId, profile.skinToneId);
 }
 
@@ -158,13 +168,19 @@ function startingBody({ bodyChosen, profile }: StudioState, productId: string): 
  * Keeps the piece on the avatar on, for when something else is tried next. A
  * size nobody chose is left out, so a change of body can still change it.
  */
-export function wornNow({ stage, selection, worn }: StudioState): Worn {
+export function wornNow({ stage, selection, worn }: Pick<StudioState, 'stage' | 'selection' | 'worn'>): Worn {
   const product = stage === 'fitting' && selection ? catalog.find(selection.productId) : undefined;
   if (!product || !selection) return worn;
   const { productId, colorId, sizeId } = selection;
   const chosen = sizeId !== product.defaultSizeId;
   const place = placeOf(product);
   return { ...without(worn, conflictsWith(place)), [place]: { productId, colorId, ...(chosen && { sizeId }) } };
+}
+
+/** The look that is on, if what is on is exactly one of them. */
+export function lookOn(state: Pick<StudioState, 'stage' | 'selection' | 'worn' | 'styled'>): Look | undefined {
+  const worn = wornNow(state);
+  return state.styled ? LOOKS.find((look) => isLook(worn, look)) : undefined;
 }
 
 const without = (worn: Worn, places: readonly Place[]): Worn => {
@@ -241,14 +257,30 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
     get().enterRoom('avatar');
   },
 
-  wear: (pieces, profile) => {
-    const worn: Worn = {};
-    for (const piece of pieces) {
-      const product = wardrobe.find(piece.productId);
-      if (product) worn[placeOf(product)] = piece;
-    }
-    set({ worn, profile, styled: true, bodyChosen: true });
-  },
+  wearLook: (look, keep) =>
+    set((s) => {
+      const mine = wornNow(s);
+      // The address says which piece of it to open on.
+      const next = { selection: null, compareSizeId: null, asking: null, styled: true };
+      // Already on, so the sizes that were chosen stay.
+      if (isLook(mine, look)) return { ...next, worn: mine };
+      const theirs = PLACES.some((p) => mine[p]) && !LOOKS.some((l) => isLook(mine, l));
+      return {
+        ...next,
+        worn: keep === 'mine' ? addLook(mine, look) : wornAs(look),
+        own: theirs ? mine : s.own,
+        ...(!s.bodyChosen && { profile: lookProfile(look) }),
+      };
+    }),
+
+  putOwnBack: () =>
+    set((s) => {
+      const pieces = PLACES.flatMap((p) => s.own?.[p] ?? []);
+      const first = pieces.map((p) => catalog.resolve(p)).find((p) => p !== undefined);
+      if (!s.own || !first) return { own: null };
+      const before = { ...s, selection: null, worn: s.own };
+      return { ...opened(first, before), own: null, profile: startingBody(before, first.product.id) };
+    }),
 
   takeOff: (place) => set((s) => ({ worn: { ...s.worn, [place]: null } })),
 
@@ -318,10 +350,12 @@ export const useStudio = create<StudioState & StudioActions>()((set, get) => ({
     }),
 }));
 
-/** The current selection as catalogue objects. */
+/** The current selection as catalogue objects. It stays the same object until something changes, or whatever is drawn from it would be drawn again on every render. */
 export function useSelection(): Selection | null {
   const ids = useStudio((s) => s.selection);
-  return ids ? (catalog.resolve(ids) ?? null) : null;
+  const { version } = catalog;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the version stands for everything the shop lists
+  return useMemo(() => (ids ? (catalog.resolve(ids) ?? null) : null), [ids, version]);
 }
 
 /** Where the body volume slider sits for the current dimensions. */

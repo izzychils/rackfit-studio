@@ -57,7 +57,7 @@ export function OverlayPreview({ photo, pieces }: { photo: PreparedPhoto; pieces
         style={{ aspectRatio: `${photo.width} / ${photo.height}`, ['--shape' as string]: photo.width / photo.height }}
         role="group"
         tabIndex={0}
-        aria-label={`Your photo with ${pieces.map((p) => p.product.name).join(', ')} on it. Arrow keys move ${what}, plus and minus resize.`}
+        aria-label={`${photo.practice ? 'The mannequin' : 'Your photo'} with ${pieces.map((p) => p.product.name).join(', ')} on it. Arrow keys move ${what}, plus and minus resize.`}
         {...hands}
       >
         {/* Local pictures of the shopper. The image optimiser cannot and should not fetch them. */}
@@ -148,7 +148,8 @@ export function OverlayPreview({ photo, pieces }: { photo: PreparedPhoto; pieces
         </Button>
       </div>
       <p className={styles.note}>
-        Made on your device: this photo has not been sent anywhere. It shows the look, not the fit. For sizes, use the mannequin.
+        Made on your device: {photo.practice ? 'this picture' : 'this photo'} has not been sent anywhere. It shows the look, not
+        the fit. For sizes, use the avatar.
       </p>
     </div>
   );

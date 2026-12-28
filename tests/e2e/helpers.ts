@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, type Route } from '@playwright/test';
+import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import sharp from 'sharp';
 import { OWNER } from '../stand-in/state.ts';
 
@@ -87,6 +87,29 @@ export async function servePictures(page: Page): Promise<void> {
     hand(route, new URL(route.request().url()).searchParams.get('url')!),
   );
 }
+
+/** A browser that cannot do 3D, like an old phone. */
+export const without3d = (page: Page): Promise<unknown> =>
+  page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return kind.startsWith('webgl') ? null : real.call(this, kind, ...rest);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+
+/** What is on a canvas right now: how much of it is filled, and something that changes whenever the picture does. */
+export const drawnOn = (canvas: Locator): Promise<{ filled: number; mark: string }> =>
+  canvas.evaluate((element: HTMLCanvasElement) => {
+    const small = document.createElement('canvas');
+    small.width = 60;
+    small.height = 60;
+    const context = small.getContext('2d')!;
+    if (element.width > 0 && element.height > 0) context.drawImage(element, 0, 0, 60, 60);
+    const { data } = context.getImageData(0, 0, 60, 60);
+    let filled = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]! > 100) filled++;
+    return { filled: filled / 3600, mark: small.toDataURL() };
+  });
 
 export async function addFromShop(page: Page, id: string, name: string): Promise<void> {
   await page.goto(`/shop/${id}`);

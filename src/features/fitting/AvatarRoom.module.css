@@ -6,6 +6,7 @@
   bottom: 47dvh;
   left: 0;
   pointer-events: none;
+  container: stage / inline-size;
 }
 
 .slots {
@@ -146,19 +147,50 @@
   background: rgb(255 255 255 / 0.86);
 }
 
-.flat {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 0 var(--gutter) 20px;
-  color: var(--ink-2);
-  font-size: 14px;
-  text-align: center;
+/* The mannequin where there is no 3D. Sideways drags turn it. */
+.drawn {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
 }
 
-.flat img {
-  width: min(70vw, 340px);
-  height: auto;
+.drawn:active {
+  cursor: grabbing;
+}
+
+.meanwhile {
+  position: absolute;
+  inset: 12% 0 auto;
+  width: auto;
+  max-width: min(60%, 420px);
+  height: 62%;
+  margin: 0 auto;
+  object-fit: contain;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.lost {
+  position: absolute;
+  inset: 0 var(--gutter) 60px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.lost img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .panel {
@@ -177,12 +209,6 @@
   border-top: var(--border-width) solid var(--border);
   border-radius: var(--radius-l) var(--radius-l) 0 0;
   background: var(--card);
-}
-
-.panel[data-flat='true'] {
-  position: static;
-  height: auto;
-  overflow: visible;
 }
 
 .title {
@@ -242,8 +268,7 @@
     font-size: 13px;
   }
 
-  .panel,
-  .panel[data-flat='true'] {
+  .panel {
     position: absolute;
     inset: 16px 16px 16px auto;
     gap: 22px;
@@ -253,20 +278,6 @@
     overflow-y: auto;
     border: var(--border-width) solid var(--border);
     border-radius: var(--radius-l);
-  }
-
-  .panel[data-flat='true'] {
-    min-height: calc(100dvh - 32px);
-  }
-
-  .flat {
-    width: calc(100vw - 476px);
-    min-height: calc(100dvh - 60px);
-    align-content: center;
-  }
-
-  .flat img {
-    width: min(60%, 560px);
   }
 
   .title h1 {

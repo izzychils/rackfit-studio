@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import type { Product } from '@/domain/catalog/schema';
 import { FOOT_LENGTH_MM, footwearGuidance, type FootwearGuidance } from '@/domain/fit/footwear';
+import { SOURCE, sourceOf } from '@/domain/fit/trust';
 import { useStudio } from '@/features/studio/store';
 import styles from './FootLength.module.css';
 
@@ -28,6 +29,7 @@ export function FootLength({ product }: { product: Product }) {
   const mm = Number(text);
   const valid = text !== '' && mm >= FOOT_LENGTH_MM.min && mm <= FOOT_LENGTH_MM.max;
   const guidance = valid ? footwearGuidance(product, mm) : null;
+  const source = SOURCE[sourceOf(product)];
   return (
     <div className={styles.foot}>
       <label htmlFor={id}>Your foot length</label>
@@ -53,7 +55,13 @@ export function FootLength({ product }: { product: Product }) {
           Choose EU {guidance.size.label}
         </button>
       )}
-      <p>The 3D shoe comes in one size. It shows the look, not the fit.</p>
+      <p>
+        This compares length only. The seller has not said how wide this shoe is or how it is shaped inside, so a wide or narrow
+        foot may need another size.
+      </p>
+      <p>
+        <b>{source.title}</b> {source.text} The 3D shoe comes in one size and shows the look, not the fit.
+      </p>
     </div>
   );
 }

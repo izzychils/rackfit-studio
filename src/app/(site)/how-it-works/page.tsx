@@ -41,7 +41,12 @@ const LIMITS = [
   {
     title: 'The numbers',
     yes: 'Compare your body with the garment in centimetres.',
-    no: 'Are sample specifications, not a tape measure on the piece you will get.',
+    no: 'Are only as good as the size chart. Where nobody has measured a finished piece, the advice says so.',
+  },
+  {
+    title: 'The shoes',
+    yes: 'Look your foot length up in that shoe’s own chart.',
+    no: 'Do not know how wide your foot is, or how the shoe is shaped inside.',
   },
   {
     title: 'The photo',

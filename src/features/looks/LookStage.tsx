@@ -9,6 +9,7 @@ import styles from './LookStage.module.css';
 import { lookStill } from './wear';
 
 const LookScene = dynamic(() => import('./LookScene'), { ssr: false });
+const LookDrawn = dynamic(() => import('./LookDrawn'), { ssr: false });
 
 interface LookStageProps {
   look: Look;
@@ -17,7 +18,7 @@ interface LookStageProps {
   className?: string;
 }
 
-/** A look in 3D. The photograph stands in until it is ready, or for good. */
+/** A look that can be turned, in 3D or drawn. The photograph stands in until it is ready. */
 export function LookStage({ look, priority = false, className }: LookStageProps) {
   return (
     <LiveStage
@@ -32,6 +33,7 @@ export function LookStage({ look, priority = false, className }: LookStageProps)
           priority={priority}
         />
       }
+      drawn={(controls) => <LookDrawn look={look} {...controls} />}
     >
       {(controls) => <LookScene look={look} {...controls} />}
     </LiveStage>

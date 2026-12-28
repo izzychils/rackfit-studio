@@ -10,8 +10,9 @@ import { pictureOf } from '@/features/studio/pieces';
 import styles from './ProductStage.module.css';
 
 const ProductScene = dynamic(() => import('./ProductScene'), { ssr: false });
+const ProductDrawn = dynamic(() => import('./ProductDrawn'), { ssr: false });
 
-/** One piece you can turn. The photograph stands in until 3D is ready, and stays for a piece without a 3D shape. */
+/** One piece you can turn. The photograph stands in until it is ready, and stays for a piece without a 3D shape. */
 export function ProductStage({ product, colorway }: { product: Product; colorway: Colorway }) {
   const src = pictureOf(product.id, colorway.id);
   const picture = src ? (
@@ -26,6 +27,7 @@ export function ProductStage({ product, colorway }: { product: Product; colorway
       start={product.asset.kind === 'shoe' ? 0.8 : 0.25}
       picture={picture}
       over={(ready) => ready && <p className={styles.hint}>Drag to turn</p>}
+      drawn={(controls) => <ProductDrawn product={product} colorway={colorway} {...controls} />}
     >
       {(controls) => <ProductScene product={product} colorway={colorway} {...controls} />}
     </LiveStage>

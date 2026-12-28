@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { LiveStage } from '@/components/stage/LiveStage';
 import { ButtonLink, Segments, Slider } from '@/components/ui';
 import { glanceAt, nearest } from '@/domain/fit/glance';
+import { SOURCE, sourceOf } from '@/domain/fit/trust';
 import { FIT_POINT_INFO, formatLength as length, type Unit } from '@/domain/measurements';
 import { useStudio } from '@/features/studio/store';
 import { bodyFor, CHEST_MAX, CHEST_MIN, CHEST_START, JACKET } from './body';
@@ -15,10 +16,12 @@ import { SizePicker } from './SizePicker';
 import { explain, headline } from './words';
 
 const FinderScene = dynamic(() => import('./FinderScene'), { ssr: false });
+const FinderDrawn = dynamic(() => import('./FinderDrawn'), { ssr: false });
 const UNITS = [
   { value: 'cm', label: 'cm' },
   { value: 'in', label: 'in' },
 ] as const satisfies readonly { value: Unit; label: string }[];
+const { title: SOURCE_TITLE, text: SOURCE_TEXT } = SOURCE[sourceOf(JACKET)];
 const LONGEST = Math.max(CHEST_MAX, ...JACKET.sizes.map((s) => s.garment.chest ?? 0));
 
 /** Set your chest, see which size of one jacket suits it, and see it worn. */
@@ -81,7 +84,9 @@ export function SizeFinder() {
           >
             Compare {size.label} and {other.label} side by side
           </ButtonLink>
-          <p>This looks at the chest. The studio also checks shoulders and waist.</p>
+          <p>
+            This looks at the chest. The studio also checks shoulders and waist. {SOURCE_TITLE} {SOURCE_TEXT}
+          </p>
         </div>
       </div>
 
@@ -100,7 +105,7 @@ export function SizeFinder() {
         over={(ready) => (
           <>
             <p className={styles.tag}>
-              {/* Without 3D the picture is always the M, so it does not claim to be anything else. */}
+              {/* The picture that stands in at first is always the M, so it does not claim to be anything else. */}
               {ready ? `Size ${size.label} on a ${length(chest, unit)} chest` : `${JACKET.name}, size M`}
             </p>
             {ready && size.glance === 'too-small' && (
@@ -108,6 +113,7 @@ export function SizeFinder() {
             )}
           </>
         )}
+        drawn={(controls) => <FinderDrawn chest={chest} sizeId={size.sizeId} {...controls} />}
       >
         {(controls) => <FinderScene chest={chest} sizeId={size.sizeId} {...controls} />}
       </LiveStage>

@@ -13,7 +13,7 @@
   line-height: 1.3;
 }
 
-/* Two mannequins leave no room beside them on a phone. The panel has the same numbers. */
+/* It would stand in front of the first of two mannequins, unless the stage is very wide. The panel has the same numbers. */
 .live[data-crowded='true'] {
   display: none;
 }
@@ -46,7 +46,7 @@
   font-weight: 600;
 }
 
-@media (min-width: 560px) {
+@container stage (min-width: 1240px) {
   .live[data-crowded='true'] {
     display: block;
   }

@@ -1,9 +1,13 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { LOOKS } from '@/content/outfits';
 import type { SelectionIds } from '@/domain/catalog/catalog';
+import { PLACES } from '@/domain/catalog/kinds';
+import type { Worn } from '@/domain/styling/outfit';
 import { useAuth, visitId, whenAccountChanges } from '@/features/auth/store';
 import { storedValue } from '@/lib/storage';
 import { useKeptBody } from './kept-body';
+import { isLook } from './look';
 import { NOTHING_SAVED, savedSchema, toBody, toSaved, toWorn, type Saved } from './saved';
 import { useStudio, wornNow } from './store';
 
@@ -18,12 +22,22 @@ export function restoreOutfit(): void {
   const body = toBody(saved.body);
   useStudio.getState().hydrate({
     worn: toWorn(saved.slots),
+    own: saved.own && toWorn(saved.own),
     styled: saved.styled,
     follow: saved.follow,
     unit: saved.unit,
     ...(body && { profile: body, bodyChosen: true }),
   });
   useLastTried.setState({ last: saved.last });
+}
+
+/**
+ * The outfit somebody put together themselves, which a look would take the
+ * place of. Null when there is nothing to ask about.
+ */
+export function ownOutfit(): Worn | null {
+  const worn = toWorn(local.read().slots);
+  return PLACES.some((p) => worn[p]) && !LOOKS.some((look) => isLook(worn, look)) ? worn : null;
 }
 
 /** Keeps the outfit and the body in this browser. */
@@ -57,6 +71,8 @@ async function takeBody(): Promise<void> {
 
 function startSaving(): () => void {
   const stops = [useStudio.subscribe(save), whenAccountChanges((id) => (id ? void takeBody() : useKeptBody.getState().forget()))];
+  // What a link has just put on counts as well.
+  save();
   void useAuth.getState().load();
   return () => stops.forEach((stop) => stop());
 }

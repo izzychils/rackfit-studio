@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Wordmark } from '@/components/layout/Wordmark';
 import { Button, Switch, TextField } from '@/components/ui';
@@ -53,7 +54,10 @@ export function SignIn() {
             {busy ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
-        <p className={styles.small}>Forgot your password? A super admin can add you again with a new one.</p>
+        <p className={styles.small}>
+          Forgot your password? A super admin can add you again with a new one. Not on the team?{' '}
+          <Link href="/for-shops">See what the dashboard does</Link>.
+        </p>
       </div>
     </main>
   );

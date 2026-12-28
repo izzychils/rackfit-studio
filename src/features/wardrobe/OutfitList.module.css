@@ -20,6 +20,40 @@
   line-height: 1.1;
 }
 
+.look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-m);
+  color: var(--ink-2);
+  background: var(--paper);
+  font-size: var(--text-s);
+}
+
+.look a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.look button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.look button:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
 .outfit li[data-current='true'] {
   border-color: var(--ink);
   background: var(--card);

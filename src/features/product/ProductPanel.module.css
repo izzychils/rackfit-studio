@@ -39,12 +39,6 @@
   }
 }
 
-.still {
-  width: min(100%, 420px);
-  height: auto;
-  margin: 0 auto;
-}
-
 .title {
   position: relative;
   display: grid;
@@ -151,11 +145,6 @@
 
   .layout[data-flat='true'] .panel {
     min-height: calc(100dvh - 32px);
-  }
-
-  .still {
-    width: min(calc(100vw - 520px), calc(100dvh - 120px));
-    margin: 0 0 0 max(32px, calc((100vw - 440px - (100dvh - 120px)) / 2));
   }
 
   @keyframes arrive-side {

@@ -2,11 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Segments, Switch } from '@/components/ui';
 import { wardrobe } from '@/content';
 import { ColorPicker } from '@/features/product/ColorPicker';
-import { faceTo, useDragTurn } from '@/hooks/use-drag-turn';
+import { angleOf, faceTo, useDragTurn } from '@/hooks/use-drag-turn';
 import { useMounted } from '@/hooks/use-mounted';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { stillPath } from '@/features/studio/pieces';
@@ -24,6 +24,7 @@ import { useArtboard } from './use-artboard';
 import { usePrint } from './use-print';
 
 const DesignScene = dynamic(() => import('./DesignScene'), { ssr: false });
+const DesignDrawn = dynamic(() => import('./DesignDrawn'), { ssr: false });
 
 const OPTIONS = [
   { value: 'front', label: 'Front' },
@@ -67,11 +68,12 @@ function Board({ from }: { from: SavedTee | null }) {
   );
   const [side, setSide] = useState<Side>('front');
   const [worn, setWorn] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'3d' | 'both' | null>(null);
   const [ready, setReady] = useState(false);
   const board = useRef<HTMLCanvasElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const turn = useDragTurn(view);
+  const angle = useMemo(() => angleOf(turn), [turn]);
   const still = useReducedMotion();
   const { print, draw, version } = usePrint(worn ? WORN_SHOULDER : 0);
   const zoom = useGuides((s) => s.zoom);
@@ -136,6 +138,12 @@ function Board({ from }: { from: SavedTee | null }) {
     e.preventDefault();
   };
 
+  const fail = (how: '3d' | 'both') => () => {
+    setReady(false);
+    setFailed(how);
+  };
+  const shown = { selection, version, worn, onReady: () => setReady(true) };
+
   const showSide = (next: Side) => {
     setSide(next);
     // The shirt turns to the side being drawn on.
@@ -190,24 +198,18 @@ function Board({ from }: { from: SavedTee | null }) {
             {!ready && (
               <Image className={styles.still} src={stillPath(product, selection.colorway)} alt="" width={640} height={640} />
             )}
-            {print && !failed && hasWebGl() ? (
-              <DesignScene
-                selection={selection}
+            {print && failed === null && hasWebGl() ? (
+              <DesignScene {...shown} print={print} turn={turn} still={still} onFail={fail('3d')} />
+            ) : print && failed !== 'both' ? (
+              <DesignDrawn
+                {...shown}
                 print={print}
-                version={version}
-                worn={worn}
-                turn={turn}
-                still={still}
-                onReady={() => setReady(true)}
-                onFail={() => {
-                  setReady(false);
-                  setFailed(true);
-                }}
+                angle={angle}
+                label={`Your design on the ${selection.colorway.label} tee`}
+                onFail={fail('both')}
               />
             ) : (
-              <p className={styles.fallback}>
-                This browser cannot show the 3D tee. Your design still works, and you can download it.
-              </p>
+              <p className={styles.fallback}>The tee did not load. Your design is safe, and you can still download it.</p>
             )}
           </div>
           <div className={styles.foot}>

@@ -2,27 +2,30 @@
 
 import { Button, ButtonLink, Card, EmptyState, Skeleton } from '@/components/ui';
 import { SignInFirst } from '@/features/auth/SignInFirst';
-import { useAccount } from '@/features/auth/store';
+import { useAuth } from '@/features/auth/store';
+import { signInPath } from '@/features/auth/way-back';
 import styles from './CartPage.module.css';
 import { CartRow } from './CartRow';
+import { LeftBehind } from './LeftBehind';
 import { useCart } from './store';
 import { Totals } from './Totals';
 
 export function CartPage() {
-  const account = useAccount();
-  const { cart, busy, failure, load, setQuantity } = useCart();
+  const trouble = useAuth((s) => s.trouble);
+  const { cart, guest, basket, busy, failure, load, setQuantity } = useCart();
+  const empty = cart?.lines.length === 0;
 
-  if (account === null)
+  if (guest && empty && trouble === 'lapsed')
     return (
       <SignInFirst icon="cart" title="Sign in to see your cart">
-        Your cart lives in your account, so it is the same on every device.
+        You have been signed out. What was in your cart is still there.
       </SignInFirst>
     );
-
-  if (!cart && failure)
+  const silent = guest && empty && trouble === 'no-answer';
+  if (silent || (!cart && failure))
     return (
       <EmptyState icon="alert" title="The cart did not load" action={<Button onClick={() => void load()}>Try again</Button>}>
-        {failure} Nothing in it has been lost.
+        {failure ?? 'The shop is not answering.'} Nothing in it has been lost.
       </EmptyState>
     );
   if (!cart)
@@ -32,7 +35,7 @@ export function CartPage() {
         <Skeleton height={104} />
       </div>
     );
-  if (cart.lines.length === 0)
+  if (empty && (guest || basket.length === 0))
     return (
       <EmptyState
         icon="cart"
@@ -43,10 +46,16 @@ export function CartPage() {
             <ButtonLink href="/studio" tone="secondary">
               Dress the mannequin
             </ButtonLink>
+            {guest && (
+              <ButtonLink href={signInPath('/cart')} tone="secondary">
+                Sign in
+              </ButtonLink>
+            )}
           </div>
         }
       >
         Anything you add from the shop, the studio or the lookbook lands here.
+        {guest && ' You do not need an account until you pay. If you have one, sign in to see what you saved in it.'}
       </EmptyState>
     );
 
@@ -58,6 +67,12 @@ export function CartPage() {
             {failure}
           </p>
         )}
+        {guest && trouble === 'lapsed' && (
+          <p className={styles.quiet} role="status">
+            You have been signed out, so this is only what you added since. Sign in and the rest is back.
+          </p>
+        )}
+        {!guest && <LeftBehind />}
         <ul className={styles.lines}>
           {cart.lines.map((line) => (
             <CartRow
@@ -80,9 +95,9 @@ export function CartPage() {
       </div>
       <Card className={styles.summary!}>
         <h2>Your order</h2>
-        <Totals sums={cart} />
+        <Totals sums={cart} {...(guest && { label: 'So far', delivery: 'Added at checkout' })} />
         {cart.ready ? (
-          <ButtonLink href="/checkout" size="large" block trailing="arrow">
+          <ButtonLink href={guest ? signInPath('/checkout') : '/checkout'} size="large" block trailing="arrow">
             Check out
           </ButtonLink>
         ) : (
@@ -97,7 +112,11 @@ export function CartPage() {
             </Button>
           </>
         )}
-        <p className={styles.quiet}>You pay on Paystack’s own page. RackFit never sees your card.</p>
+        <p className={styles.quiet}>
+          {guest
+            ? 'You sign in or make an account at the next step, and these pieces come with you. You pay on Paystack’s own page.'
+            : 'You pay on Paystack’s own page. RackFit never sees your card.'}
+        </p>
       </Card>
     </div>
   );

@@ -43,7 +43,22 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
       },
       {
         title: 'Are the measurements exact?',
-        body: <p>They are exact for the 3D piece. They are sample specifications, so a finished garment may differ a little.</p>,
+        front: true,
+        body: (
+          <p>
+            They are exact for the piece you see on the mannequin. Whether a finished one matches depends on whether somebody has
+            measured it, and the advice says so every time. Until then, take it as a guide and not as a promise.
+          </p>
+        ),
+      },
+      {
+        title: 'Does it work for shoes?',
+        body: (
+          <p>
+            Only for length. Type in how long your foot is and it finds the size in that shoe’s own chart. It does not know how
+            wide the shoe is or how it is shaped inside, so a wide or narrow foot may need another size.
+          </p>
+        ),
       },
     ],
   },
@@ -56,7 +71,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         body: (
           <p>
             The first preview is made on your own device. The photo is sent only if you ask for the AI picture, tick both boxes
-            and press send. RackFit does not keep it. The full story is on the <Link href="/privacy">privacy page</Link>.
+            and press send. RackFit does not keep it. To look around first, use our mannequin instead of a photo. The full story
+            is on the <Link href="/privacy">privacy page</Link>.
           </p>
         ),
       },
@@ -129,8 +145,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         front: true,
         body: (
           <p>
-            Not to look around, use the mannequin or draw a tee. You need one to buy, to save things for later, to publish a
-            design, and for the AI picture on your own photo.
+            Not to look around, use the mannequin, draw a tee or fill a cart. You need one to pay, to save things for later, to
+            publish a design, and for the AI picture on your own photo. What is in your cart comes with you when you sign in.
           </p>
         ),
       },
@@ -138,8 +154,8 @@ export const QUESTIONS: readonly { title: string; items: readonly Question[] }[]
         title: 'The 3D view is slow, or missing',
         body: (
           <p>
-            RackFit switches to a list when a device struggles. You can switch yourself with “List view” in the studio. Everything
-            except the moving cloth is there.
+            Then RackFit draws the clothes without it. The mannequin still takes your measurements, wears every size, and can be
+            turned around. Only the moving cloth is missing. You can switch yourself with “List view” in the studio.
           </p>
         ),
       },

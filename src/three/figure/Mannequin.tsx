@@ -1,19 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Mesh, type BufferGeometry } from 'three';
-import { assets } from '@/content/manifest';
-import { MORPHS, SKIN_TONES, type AvatarProfile, type PresetId } from '@/domain/avatar/profile';
+import { MORPHS, SKIN_TONES, type AvatarProfile } from '@/domain/avatar/profile';
 import { useModel } from '../garment/loader';
 import { adoptMorphs, requireMorphs, setMorphs } from '../garment/morphs';
 import { BodyMaterial } from '../materials/body-material';
 import { useCompiled } from '../scene/use-compiled';
 import { easeInfluences, type Influences } from './influences';
-
-export function avatarPath(presetId: PresetId): string {
-  const path = assets.avatars[presetId]?.path;
-  if (!path) throw new Error('No avatar asset. Run npm run assets:bake.');
-  return path;
-}
+import { avatarPath } from './paths';
 
 interface MannequinProps {
   profile: AvatarProfile;
