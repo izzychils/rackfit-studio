@@ -7,12 +7,15 @@ import { Failed, Notice } from '../parts/Notice';
 import panel from '../parts/Panel.module.css';
 import { useAction } from '../use-resource';
 
+/** The API wants at least this much. */
+const SHORTEST_NOTE = 3;
+
 /** Writes down money that was given back at Paystack. Nothing here can move money. */
 export function Refund({ order, onChange }: { order: AdminOrder; onChange: () => void }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(String(order.total));
   const [note, setNote] = useState('');
-  const [problem, setProblem] = useState<string>();
+  const [problems, setProblems] = useState<{ amount?: string; note?: string }>({});
   const { busy, error, run, fieldError } = useAction();
   if (order.refund !== null)
     return <Notice>{formatPrice({ amount: order.refund, currency: order.currency })} was given back.</Notice>;
@@ -26,11 +29,13 @@ export function Refund({ order, onChange }: { order: AdminOrder; onChange: () =>
     );
   const save = () => {
     const read = readAmount(amount);
-    if (!read) return setProblem('Write an amount, like 45000.');
-    setProblem(undefined);
-    void run(() => orders.refund(order.id, { amount: read, ...(note.trim() && { note: note.trim() }) })).then(
-      (done) => done && onChange(),
-    );
+    const why = note.trim();
+    setProblems({
+      ...(!read && { amount: 'Write an amount, like 45000.' }),
+      ...(why.length < SHORTEST_NOTE && { note: 'Write a few words about why.' }),
+    });
+    if (!read || why.length < SHORTEST_NOTE) return;
+    void run(() => orders.refund(order.id, { amount: read, note: why })).then((done) => done && onChange());
   };
   return (
     <div className={panel.stack}>
@@ -39,10 +44,16 @@ export function Refund({ order, onChange }: { order: AdminOrder; onChange: () =>
         label="How much was given back"
         inputMode="decimal"
         value={amount}
-        error={problem ?? fieldError('amount')}
+        error={problems.amount ?? fieldError('amount')}
         onChange={(e) => setAmount(e.currentTarget.value)}
       />
-      <TextField label="Note (optional)" maxLength={500} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
+      <TextField
+        label="Why, and how it was given back"
+        maxLength={500}
+        value={note}
+        error={problems.note ?? fieldError('note')}
+        onChange={(e) => setNote(e.currentTarget.value)}
+      />
       {error && <Failed error={error} />}
       <div className={panel.row}>
         <Button size="small" disabled={busy} onClick={save}>

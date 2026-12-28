@@ -1,4 +1,4 @@
-import { no, ok, paged } from '../replies.ts';
+import { invalid, no, ok, paged } from '../replies.ts';
 import { moveStock, publicOrder } from '../shop/orders.ts';
 import { now, shopperOf, state } from '../state.ts';
 import type { Ask, Order } from '../types.ts';
@@ -59,6 +59,7 @@ export function orders(ask: Ask): Response | null {
   const order = state.orders.find((o) => o.id === id);
   if (!order) return no(404, 'Order not found.');
   if (act === 'refund') {
+    if (String(ask.body['note']).length < 3) return invalid({ note: 'Say why in at least 3 characters.' });
     const total = order.subtotal + order.delivery_fee;
     Object.assign(order, { refund_amount: Number(ask.body['amount'] ?? total), refunded_at: now(), attention: null });
   } else if (ask.method === 'PATCH') {

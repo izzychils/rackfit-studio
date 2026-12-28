@@ -35,11 +35,13 @@ Checked on 28 December, by reading only. `https://api-rackfit-studio.onrender.co
 - `/lookbook` and the photo status answer, and photo try-on says it is `live`.
 - `/cart`, `/orders`, `/admin/orders` and `/admin/settings` answer, and ask for a sign-in.
 
+Everything the site sends was compared with the rules at `/openapi.json`: 594 requests from the browser tests, and the rest by hand. Two did not fit and are corrected. A note to the courier went out under the wrong name, and a refund could be written down without the reason the API wants. The stand-in now also refuses a body with a field the API does not know, or without one it needs (`tests/stand-in/rules.ts`).
+
 Nothing was signed in to, bought or sent there. All 215 sizes still say `sample-spec`, so shoppers read that nobody has measured the real pieces. That changes per piece in the dashboard.
 
 ## What the API would need for finer sizing
 
-The site shows these gaps instead of guessing. Each needs a field on the API first, and then a box in the dashboard:
+The site shows these gaps instead of guessing. Each needs a field on the API first, and then a box in the dashboard. [RackFit_Backend_Update_Guide.pdf](RackFit_Backend_Update_Guide.pdf) describes them for the backend's developer:
 
 | Missing                                                         | What it is for                                                             |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------- |

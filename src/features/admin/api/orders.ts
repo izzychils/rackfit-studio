@@ -62,7 +62,7 @@ export const orders = {
       z.union([z.object({ order: adminOrderSchema }).transform((r) => r.order), adminOrderSchema]),
     ),
   change: (order: string, body: OrderChange) => adminCall(`/orders/${id(order)}`, json('PATCH', body), ignored),
-  /** Writes down a refund that was made at Paystack. It moves no money. */
-  refund: (order: string, body: { amount: number; note?: string }) =>
+  /** Writes down a refund that was made at Paystack, and why. It moves no money. */
+  refund: (order: string, body: { amount: number; note: string }) =>
     adminCall(`/orders/${id(order)}/refund`, json('POST', body), ignored),
 };

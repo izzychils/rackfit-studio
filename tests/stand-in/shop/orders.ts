@@ -72,7 +72,7 @@ function place(me: Shopper, ask: Ask, host: string): Response {
     subtotal: cart.subtotal,
     delivery_fee: cart.delivery_fee,
     delivery_address: address,
-    customer_note: (ask.body['customer_note'] as string | undefined) ?? null,
+    customer_note: (ask.body['note'] as string | undefined) ?? null,
     pay_before: new Date(Date.now() + HOUR).toISOString(),
     cancel_reason: null,
     refund_amount: null,

@@ -69,7 +69,7 @@ export function CheckoutPage() {
         address: addressSchema.parse(address),
         expected_total: cart.total,
         idempotency_key: pressed.current.key,
-        ...(note && { customer_note: note }),
+        ...(note && { note }),
       });
       // Paystack can be down. The order stands, and its own page has a way to pay.
       if (payAt) window.location.assign(payAt);

@@ -43,6 +43,7 @@ test('a cart is filled without an account, comes along through sign-in, and is p
   await fillAddress(page);
   const sum = naira(await total(page, 'Pieces').textContent()) + naira(await total(page, 'Delivery').textContent());
   expect(naira(await total(page, 'You pay').textContent())).toBe(sum);
+  await page.getByLabel(/^Anything the courier should know/).fill('The gate is green.');
 
   await pay.click();
   await page.getByRole('link', { name: 'Pretend the card was declined' }).click();
@@ -52,6 +53,7 @@ test('a cart is filled without an account, comes along through sign-in, and is p
   await expect(page.getByRole('heading', { name: 'Thank you, it is paid for' })).toBeVisible();
   await page.getByRole('link', { name: /^Follow order RF-/ }).click();
   expect(naira(await total(page, 'Paid').textContent())).toBe(sum);
+  await expect(page.getByText('The gate is green.')).toBeVisible();
   await page.goto('/cart');
   await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible();
 });

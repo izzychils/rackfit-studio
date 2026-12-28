@@ -140,6 +140,10 @@ test('an order moves along, its buyer sees it, and a refund is written down', as
 
   await page.getByRole('button', { name: 'Write down a refund' }).click();
   await page.getByLabel('How much was given back').fill('1,000');
+  // The API wants a reason, so the form asks for one before it sends anything.
+  await page.getByRole('button', { name: 'Write it down' }).click();
+  await expect(page.getByText('Write a few words about why.')).toBeVisible();
+  await page.getByLabel('Why, and how it was given back').fill('The strap was torn. Sent back in Paystack.');
   await page.getByRole('button', { name: 'Write it down' }).click();
   await expect(page.getByText('Refund written down')).toBeVisible();
   await page.reload();

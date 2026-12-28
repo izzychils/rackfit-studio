@@ -9,6 +9,7 @@
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import { admin } from './admin/index.ts';
 import { no, ok, refuse } from './replies.ts';
+import { misfit } from './rules.ts';
 import { accounts } from './shop/accounts.ts';
 import { cart } from './shop/cart.ts';
 import { designs } from './shop/designs.ts';
@@ -57,10 +58,12 @@ async function answer(request: Request, headers: IncomingHttpHeaders): Promise<R
   const path = pathname.slice('/api/v1'.length);
   if (path === '/health') return ok('Service is healthy.', { ok: true, photo_try_on: 'simulated', cache: 'ok' });
   const ask = await read(request, headers, path.startsWith('/admin') ? path.slice('/admin'.length) : path, searchParams);
-  if (path.startsWith('/admin')) return admin(ask);
+  const wrong = misfit(ask.method, path, ask.body);
+  if (path.startsWith('/admin')) return wrong ?? admin(ask);
   if (ask.method !== 'GET' && !ORIGINS.includes(headers.origin))
     return refuse(403, 'FORBIDDEN', 'That request came from somewhere else and was blocked.');
   return (
+    wrong ??
     products(ask) ??
     accounts(ask) ??
     cart(ask) ??

@@ -4,8 +4,8 @@ import { nothing, shop } from '@/lib/shop-api';
 
 interface NewOrder {
   address: Address;
-  /** Said only when there is something to say. */
-  customer_note?: string;
+  /** Said only when there is something to say. The order gives it back as customer_note. */
+  note?: string;
   /** The total on the page. The shop refuses if it has changed since. */
   expected_total: number;
   /** One per checkout, so pressing twice is one order. */
